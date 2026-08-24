@@ -431,7 +431,7 @@ def add_tactical_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> N
         "일일 피해 측정과 보상 정산 규칙",
     )
 
-    draw_header(c, "01 / BATTLE & DATA", "전투 종료와 보상 데이터", "누적 피해량을 기록하고 결과 등급으로 회차 지급량을 결정합니다.", 2, total)
+    draw_header(c, "01 / COMBAT & DATA", "전투 종료와 보상 데이터", "누적 피해량을 기록하고 결과 등급으로 회차 지급량을 결정합니다.", 2, total)
     draw_table(c, styles, MARGIN_X, 378,
         ["전투 항목", "처리"],
         [
@@ -749,7 +749,7 @@ def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> None
         [
             ["층 참조값", "stage_ref_id", "integer", "미션 효과가 적용되는 층 지정."],
             ["진행 연결값", "next_stage_id", "integer", "선행 층과 다음 층의 관계 확인."],
-            ["편성 제한 목록", "formation_rules", "integer", "속성과 희귀도 제한값을 구분자(세미콜론 등)로 복수 입력."],
+            ["편성 제한 목록", "formation_rules", "string", "속성과 희귀도 제한값을 구분자(세미콜론 등)로 복수 입력."],
             ["보상 참조값", "first_clear_reward_id<br/>repeat_reward_id", "integer", "최초 보상과 반복 보상을 구분."],
             ["달성 단계별 효과", "mission_effect_id<br/>mission_effect_value", "integer · float", "달성 단계에 대응하는 효과 한 건과 적용값 지정."],
         ], [130, 180, 120, 418], row_padding=5.2)
