@@ -70,7 +70,7 @@
   <div class="shell shell--narrow">
     <div class="doc">
       <section class="doc-block" id="combat-rules">
-        <div class="doc-block__label"><h2>01 · 전투 규칙</h2><p>피해량 측정을 위한 진입과 종료 조건.</p></div>
+        <div class="doc-block__label"><h2>01 전투 규칙</h2><p>피해량 측정을 위한 진입과 종료 조건.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">도전 횟수보다 한 번의 결과를 기록</h3>
           <div class="table-wrap"><table class="spec"><caption>진입과 종료</caption><thead><tr><th scope="col">항목</th><th scope="col">처리</th></tr></thead><tbody>
@@ -85,7 +85,7 @@
       </section>
 
       <section class="doc-block" id="reward-fields">
-        <div class="doc-block__label"><h2>02 · 보상 데이터</h2><p>등급 판정과 지급에 필요한 대표 항목.</p></div>
+        <div class="doc-block__label"><h2>02 보상 데이터</h2><p>등급 판정과 지급에 필요한 대표 항목.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">대표 항목과 역할</h3>
           <div class="table-wrap"><table class="spec"><caption>대표 항목</caption><thead><tr><th scope="col">항목</th><th scope="col">컬럼명</th><th scope="col">형식</th><th scope="col">용도</th></tr></thead><tbody>
@@ -98,7 +98,7 @@
       </section>
 
       <section class="doc-block" id="settlement">
-        <div class="doc-block__label"><h2>03 · 보상 정산</h2><p>최고 기록과 이번 결과를 다른 기준으로 사용.</p></div>
+        <div class="doc-block__label"><h2>03 보상 정산</h2><p>최고 기록과 이번 결과를 다른 기준으로 사용.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">상한과 회차 지급량의 기준 분리</h3>
           <div class="table-wrap"><table class="spec"><caption>적용 기준</caption><thead><tr><th scope="col">계산 대상</th><th scope="col">적용 기준</th></tr></thead><tbody>
@@ -115,7 +115,7 @@
       </section>
 
       <section class="doc-block" id="daily-reset">
-        <div class="doc-block__label"><h2>04 · 일일 초기화</h2><p>서버 업데이트 시점에 일일 상태를 초기화.</p></div>
+        <div class="doc-block__label"><h2>04 일일 초기화</h2><p>서버 업데이트 시점에 일일 상태를 초기화.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">서버 기준 Daily 초기화</h3>
           <div class="table-wrap"><table class="spec"><caption>초기화 처리</caption><thead><tr><th scope="col">시점</th><th scope="col">처리</th></tr></thead><tbody>
@@ -126,11 +126,11 @@
       </section>
 
       <section class="doc-block" id="responsibility">
-        <div class="doc-block__label"><h2>05 · 처리 위치</h2><p>클라이언트와 서버의 담당 범위.</p></div>
+        <div class="doc-block__label"><h2>05 처리 위치</h2><p>클라이언트와 서버의 담당 범위.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">결과 산출과 지급 처리</h3>
           <div class="split split--pair">
-            <div class="split__col"><h4 class="split__label">클라이언트</h4><ul class="facts"><li>전투 종료까지 누적 대미지를 선계산한다.</li><li>적의 실드 버프가 흡수한 피해는 누적 피해량에 포함하지 않는다.</li><li>독·출혈 등 디버프 피해는 누적 피해량에 포함한다.</li><li>선계산한 대미지와 결과를 패킷으로 전송한다.</li></ul></div>
+            <div class="split__col"><h4 class="split__label">클라이언트</h4><ul class="facts"><li>전투 종료까지 누적 대미지를 선계산한다.</li><li>적의 실드 버프가 흡수한 피해는 누적 피해량에 포함하지 않는다.</li><li>독, 출혈 등 디버프 피해는 누적 피해량에 포함한다.</li><li>선계산한 대미지와 결과를 패킷으로 전송한다.</li></ul></div>
             <div class="split__col"><h4 class="split__label">서버</h4><ul class="facts"><li>클라이언트의 대미지 결과 패킷을 받아 이용자 정보를 갱신한다.</li><li>최고 기록과 누적 지급 상태를 갱신한다.</li><li>남은 상한을 반영해 보상을 지급한다.</li></ul></div>
           </div>
           <blockquote class="callout">처리 순서: 클라이언트 대미지 선계산 → 결과 패킷 전송 → 서버 이용자 정보 갱신.</blockquote>
@@ -138,7 +138,7 @@
       </section>
 
       <section class="doc-block" id="checks">
-        <div class="doc-block__label"><h2>06 · 테스트 케이스(QA)</h2><p>결과 패킷과 지급 상태의 검증 항목.</p></div>
+        <div class="doc-block__label"><h2>06 테스트 케이스(QA)</h2><p>결과 패킷과 지급 상태의 검증 항목.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">테스트 케이스(QA)</h3>
           <div class="table-wrap"><table class="spec"><caption>결과 검증</caption><thead><tr><th scope="col">검사</th><th scope="col">판정</th></tr></thead><tbody>
@@ -155,7 +155,7 @@
 
   <div class="shell shell--narrow"><div class="case-footer"><div class="case-footer__row"><div><p class="case-footer__label">다음 문서</p><p class="case-footer__title">타워</p></div><a class="arrow-link" href="tower.html">문서 열기</a></div></div></div>
 </main>
-<footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">System &amp; Combat Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML · CSS · JavaScript · WebGL</span></div></div></footer>
-<script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=16" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
+<footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">System &amp; Combat Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
+<script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=17" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
 </body>
 </html>

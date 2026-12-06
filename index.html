@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>이남경 · 시스템 / 전투 기획 포트폴리오</title>
-<meta name="description" content="시스템 · 전투 기획자 이남경. 수집형 RPG의 전투 규칙과 데이터 제작, 카드 기반 생존 게임 Fire Vow: Dark Fantasy 1인 개발.">
+<title>이남경, 콘텐츠 &amp; 시스템 기획 포트폴리오</title>
+<meta name="description" content="시스템, 전투 기획자 이남경. 수집형 RPG의 전투 규칙과 데이터 제작, 카드 기반 생존 게임 Fire Vow: Dark Fantasy 1인 개발.">
 <meta name="author" content="이남경">
 <meta name="color-scheme" content="dark light">
 
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="이남경 · 시스템 / 전투 기획 포트폴리오">
-<meta property="og:description" content="수집형 RPG의 전투 규칙·데이터 제작과 카드 기반 생존 게임 1인 개발 경력.">
+<meta property="og:title" content="이남경, 콘텐츠 &amp; 시스템 기획 포트폴리오">
+<meta property="og:description" content="수집형 RPG의 전투 규칙, 데이터 제작과 카드 기반 생존 게임 1인 개발 경력.">
 <meta property="og:image" content="https://dlskarudrud-ops.github.io/assets/images/portfolio-og.png">
 <meta property="og:url" content="https://dlskarudrud-ops.github.io/">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="assets/css/global.css?v=16">
-<link rel="stylesheet" href="assets/css/home.css?v=17">
+<link rel="stylesheet" href="assets/css/home.css?v=26">
 <link rel="stylesheet" href="assets/css/print.css?v=15" media="print">
 
 <script>
@@ -41,6 +41,7 @@
     root.classList.remove("no-js");
   })();
 </script>
+<link rel="stylesheet" href="assets/css/workshop-preview.css?v=5">
 </head>
 
 <body>
@@ -50,15 +51,14 @@
   <div class="shell nav__inner">
     <a class="nav__brand" href="index.html">
       이남경
-      <span class="nav__brand-role">System &amp; Combat Design</span>
+      <span class="nav__brand-role">Content &amp; Systems Design</span>
     </a>
     <nav class="nav__links" aria-label="주요 섹션" data-spy>
       <a class="nav__link" href="#profile">프로필</a>
-      <a class="nav__link" href="#practical">실무 포트폴리오</a>
       <a class="nav__link" href="#skills">역량</a>
+      <a class="nav__link" href="#practical">실무 포트폴리오</a>
       <a class="nav__link" href="#experience">경력</a>
       <a class="nav__link" href="#work">프로젝트</a>
-      <a class="nav__link" href="#documents">문서</a>
       <a class="nav__link" href="#contact">연락</a>
     </nav>
     <div class="nav__actions">
@@ -73,11 +73,10 @@
 
 <nav class="mobile-menu" id="mobile-menu" data-menu aria-label="모바일 메뉴" aria-hidden="true">
   <a href="#profile">프로필</a>
-  <a href="#practical">실무 포트폴리오</a>
   <a href="#skills">역량</a>
+  <a href="#practical">실무 포트폴리오</a>
   <a href="#experience">경력</a>
   <a href="#work">프로젝트</a>
-  <a href="#documents">문서</a>
   <a href="#contact">연락</a>
 </nav>
 
@@ -91,12 +90,12 @@
     <div class="shell hero__inner">
       <div class="hero__top">
         <div class="hero__identity">
-          <span class="eyebrow">System &amp; Combat Designer</span>
+          <span class="eyebrow">Content &amp; Systems Designer</span>
 
           <h1 class="hero__name">이남경</h1>
 
           <div class="hero__role-row">
-            <p class="hero__name-role">시스템 · 전투 기획</p>
+            <p class="hero__name-role">콘텐츠 &amp; 시스템 기획자</p>
 
             <button type="button" class="mode-switch" data-theme-toggle aria-pressed="true" aria-label="테마 전환">
               <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -108,22 +107,23 @@
             </button>
           </div>
 
-          <p class="hero__summary">
-            라이브 서비스, 수집형 RPG, 카드 기반 생존 게임을 거치며
-            <b>전투 규칙과 데이터 구조, 제작 흐름</b>을 설계해 왔습니다.
-          </p>
-
-          <div class="btn-row">
-            <a class="btn btn--primary" href="#work">프로젝트 보기</a>
-            <a class="btn btn--secondary" href="resume.html">이력서</a>
-            <a class="btn btn--secondary" href="documents/career.html">경력 기술서</a>
+          <div>
+            <p class="hero__summary">
+              게임 개발에 필요한 모든 요소를 이해하고 경험한 <b>기획자</b>입니다.
+            </p>
+            <div class="hero__experience">
+              <p><strong>기획</strong>　전투와 콘텐츠 규칙을 설계, HTML 프로토타입으로 화면 흐름과 플레이를 검증</p>
+              <p><strong>개발</strong>　유저별로 저장할 데이터의 범위를 설계, 각종 반복 작업 자동화 및 밸런스 툴 제작</p>
+              <p><strong>아트</strong>　3D Mesh, Animation Key, Particle 지식 기반 명확한 연출 기획서 작성, 아트 툴 제작</p>
+            </div>
           </div>
+
         </div>
 
         <div class="hero__contact">
           <div class="system-loop" aria-hidden="true">
             <div class="system-loop__head">
-              <span>System loop</span>
+              <span class="system-loop__label">GameDev Loop</span>
               <span class="system-loop__state">Iterate</span>
             </div>
             <div class="system-loop__track">
@@ -147,7 +147,7 @@
             </a>
             <div>
               <span class="contact__label">Status</span>
-              <span class="contact__value">Fire Vow 정식 출시 준비 · 시스템 / 전투 기획 포지션 구직 중</span>
+              <span class="contact__value">더슈퍼펄스 &amp; 블랙스톰 재직</span>
             </div>
           </div>
         </div>
@@ -156,11 +156,11 @@
       <dl class="hero__rail">
         <div>
           <dt>Experience</dt>
-          <dd>3년 3개월 · 시스템 전투 기획</dd>
+          <dd>회사 재직: 3년 6개월<br>1인 개발: 10개월 (공동 개발 포함)</dd>
         </div>
         <div>
           <dt>Representative</dt>
-          <dd>Project_Taimanin&nbsp;Squad · Fire&nbsp;Vow:&nbsp;Dark&nbsp;Fantasy</dd>
+          <dd>Project_Taimanin&nbsp;Squad, Fire&nbsp;Vow:&nbsp;Dark&nbsp;Fantasy</dd>
         </div>
         <div>
           <dt>Engine</dt>
@@ -170,83 +170,197 @@
     </div>
   </section>
 
+  <section class="section section--tight" id="documents" aria-labelledby="career-documents-heading">
+    <div class="shell">
+      <div class="section-head section-head--indexed" data-reveal>
+        <span class="section-index">00</span>
+        <h2 class="section-head__title" id="career-documents-heading">이력서 &amp; 경력 기술서</h2>
+      </div>
+      <div class="docs" data-reveal-group="50">
+        <div class="docs__row" data-reveal>
+          <div class="docs__info">
+            <h3 class="docs__title">이력서</h3>
+          </div>
+          <div class="docs__actions">
+            <a class="btn btn--secondary" href="resume.html">웹으로 보기</a>
+            <a class="btn btn--quiet" href="pdf/dark/resume.pdf" data-pdf-variant data-pdf-label="이력서" target="_blank" rel="noopener">PDF로 보기</a>
+          </div>
+        </div>
+        <div class="docs__row" data-reveal>
+          <div class="docs__info">
+            <h3 class="docs__title">경력 기술서</h3>
+          </div>
+          <div class="docs__actions">
+            <a class="btn btn--secondary" href="documents/career.html">웹으로 보기</a>
+            <a class="btn btn--quiet" href="pdf/dark/career.pdf" data-pdf-variant data-pdf-label="경력 기술서" target="_blank" rel="noopener">PDF로 보기</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="profile">
     <div class="shell">
       <div class="section-head section-head--indexed" data-reveal>
         <span class="section-index">01</span>
         <span class="eyebrow">Profile</span>
         <h2 class="section-head__title section-head__title--wide">
-          기획 규칙과 콘텐츠 데이터를 설계합니다.
+          다양한 장르의 경험으로 프로젝트의 목표 지향점을 제시합니다.
         </h2>
       </div>
 
       <div class="profile">
+        <div class="profile__projects" data-reveal>
+          <div class="profile__project">
+            <p class="profile__copy">
+              <strong>미공개 프로젝트</strong>, <span class="profile__genre">힐링 캐쥬얼 게임</span><br>
+              더슈퍼펄스 &amp; 블랙스톰에서 기획을 맡고 있습니다.
+            </p>
+            <dl class="profile__scope" aria-label="미공개 프로젝트 담당 범위">
+              <div>
+                <dt>1인 기획</dt>
+                <dd>HTML 프로토타이핑, 마일스톤 계획</dd>
+                <dd>시스템, 콘텐츠, UI, 밸런싱, 연출, 아트리소스</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="profile__project">
+            <p class="profile__copy">
+              <strong>Fire Vow: Dark Fantasy</strong>, <span class="profile__genre">생존 시뮬레이션</span><br>
+              카드 기반 생존 시스템을 설계하고, 5개 언어 데모를 거쳐 정식 출시했습니다.
+            </p>
+            <dl class="profile__scope" aria-label="Fire Vow 담당 범위">
+              <div>
+                <dt>1인 개발</dt>
+                <dd>개발과 기획</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="profile__project">
+            <p class="profile__copy">
+              <strong>Project_Taimanin Squad</strong>, <span class="profile__genre">서브컬쳐 RPG</span><br>
+              전투 효과의 발동 단계, 대상, 조건, 실행 규칙을 설계하고 전체 데이터 테이블의 50% 이상을 작성했습니다.
+            </p>
+            <dl class="profile__scope" aria-label="Project_Taimanin Squad 담당 범위">
+              <div>
+                <dt class="numeral">2년 8개월 <span class="profile__scope-detail">총 40인 프로젝트</span></dt>
+                <dd>시스템 / 전투 메인 기획</dd>
+                <dd>캐릭터 300+ 설계</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="profile__project">
+            <p class="profile__copy">
+              <strong>아이러브마트, 용사여관</strong>, <span class="profile__genre">여성향 소셜 네트워크 게임</span><br>
+              웹이벤트, 추가 콘텐츠, BM을 기획했습니다.
+            </p>
+            <dl class="profile__scope" aria-label="아이러브마트, 용사여관 담당 범위">
+              <div>
+                <dt>라이브 서비스 기획</dt>
+                <dd>한국, 일본 서비스 대응, 유럽 퍼블리셔 협업</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
         <div class="profile__body" data-reveal>
           <p>
-            2022년 글로벌 모바일 게임의 라이브 서비스 기획으로 시작해, 약 40명 규모의
-            모바일 수집형 RPG <strong>Project_Taimanin Squad</strong>에서 2년 8개월간 시스템 / 전투
-            메인 기획을 맡았습니다. 발동 단계 · 대상 규칙 · 조건 · 실행 기능을 분리한
-            <strong>전투 효과 데이터 규칙</strong>을 설계하고,
-            전체 데이터 테이블의 50% 이상을 작성했습니다.
-          </p>
-          <p>
-            현재는 카드 기반 다크 판타지 생존 게임
-            <strong>Fire Vow: Dark Fantasy</strong>를 1인으로 개발 중입니다. 회사에서 일하던
-            방식 그대로 Excel 기반 테이블과 Unity 6.5 엔진으로 제작했고,
-            한 · 영 · 중 · 일 · 독 5개 언어로 Stove · Steam 데모를 출품했습니다.
-          </p>
-          <p>
-            시스템은 <strong>유지보수성 · 확장성 · 완결성</strong>을 기준으로 설계합니다.
-            처음 본 사람도 테이블의 의도와 영향 범위를 읽을 수 있게 만들고, 새 콘텐츠는
-            구조를 고치지 않고 데이터를 더해 수용하며, 인벤토리가 가득 찬 상태의 보상이나
-            일일 초기화 시점에 UI를 열어둔 유저 같은 예외까지 기획 단계에서 규칙으로
-            정의합니다.
-          </p>
-          <p>
-            아트 리소스와 기획 데이터의 오류는 검증 도구로 확인하고, 반복 검수를 자동화해 제작 비용과 오류 가능성을 줄입니다. 이를 통해 콘텐츠를 빠르게 확장하면서도 데이터의 안정성을 유지합니다.
+            시스템은 <strong>유지보수성, 확장성, 완결성</strong>을 기준으로 설계합니다.
+            데이터만 추가해 콘텐츠를 확장할 수 있게 하고, 보상과 초기화의 예외를 정리합니다. 반복 검수는 도구로 자동화합니다.
           </p>
 
         </div>
 
-        <div class="profile__aside" data-reveal="right">
-          <dl class="scope">
-            <div>
-              <dt class="numeral">2년 8개월</dt>
-              <dd>Project_Taimanin Squad<br>시스템 / 전투 메인 기획</dd>
-            </div>
-            <div>
-              <dt class="numeral">300+</dt>
-              <dd>설계한 캐릭터 전투 데이터</dd>
-            </div>
-            <div>
-              <dt class="numeral">41종</dt>
-              <dd>턴제 상태이상<br>버프 17 · 디버프 24</dd>
-            </div>
-            <div>
-              <dt class="numeral">13개</dt>
-              <dd>Fire Vow 데이터 테이블</dd>
-            </div>
-          </dl>
-
-          <p class="meta">
-            수치는 모두 실제 담당 범위이며, 각 프로젝트 페이지와 원본 PDF에서
-            동일한 기준으로 확인할 수 있습니다.
-          </p>
-        </div>
+        <p class="profile__note meta" data-reveal>
+          수치는 모두 실제 담당 범위이며, 각 프로젝트 페이지와 원본 PDF에서
+          동일한 기준으로 확인할 수 있습니다.
+        </p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="shell">
+      <div class="section-head section-head--indexed" data-reveal>
+        <span class="section-index">02</span>
+        <span class="eyebrow">Core Capabilities</span>
+        <h2 class="section-head__title">핵심 역량</h2>
+        <p class="section-head__note">
+          <strong>HTML 기반 빠른 프로토타이핑, 시스템 구조화, 프로젝트 마일스톤 계획</strong><br>
+          Fire Vow는 기획부터 구현, 검수, 출시까지 맡았고, 회사에서는 모바일 게임의 라이브 운영을 맡았습니다.
+          구현 코드는 AI를 활용해 제작했으며, 데이터 구조와 UI 하이어라키 설계는 직접 담당했습니다.
+        </p>
+      </div>
+
+      <div class="skills" data-reveal-group="70">
+        <section class="skills__group" data-reveal>
+          <h3 class="skills__title">Game Design</h3>
+          <ul class="skills__list">
+            <li><b>전투 시스템 설계</b><span>발동 시점, 대상, 조건, 기능을 조합하는 규칙, 모듈화된 하나의 테이블로 작업</span></li>
+            <li><b>캐릭터, 보스 전투</b><span>스킬 구조, 체력 구간 패턴 전환, 파티 조합 대응</span></li>
+            <li><b>성장, 콘텐츠 시스템</b><span>인연, 고유 무기, 속성 연구, 로그라이트, 타워, 도전 모드</span></li>
+            <li><b>밸런스, 난이도</b><span>능력치와 효과 조합 및 스테이지 밸런싱</span></li>
+            <li><b>서바이벌, 서사 설계</b><span>텍스트로 이루어진 전투, 인격 스탯, 엔딩 자격 분기</span></li>
+          </ul>
+        </section>
+
+        <section class="skills__group" data-reveal>
+          <h3 class="skills__title">Implementation</h3>
+          <ul class="skills__list">
+            <li><b>데이터 파이프라인</b><span>Excel 테이블을 Unity로 Import하는 기능 제작</span></li>
+            <li><b>내부 툴 제작</b><span>데이터 무결성 검사, FBX, Magica 유틸리티, 반복 작업 자동화</span></li>
+            <li><b>HTML 프로토타이핑</b><span>컨텐츠 시안을 자체 작성하여 직관적인 이해와 재미를 빠르게 검증</span></li>
+            <li><b>클라이언트와 서버를 구분하는 시스템 기획</b><span>입력 반응과 화면 연출은 클라이언트에서, 재화, 경쟁, 판정 검증과 상태 동기화는 서버에서 처리하도록 파트별 구분 및 해킹 중요도 판단</span></li>
+          </ul>
+        </section>
+
+        <section class="skills__group" data-reveal>
+          <h3 class="skills__title">Production</h3>
+          <ul class="skills__list">
+            <li><b>마일스톤 계획</b><span>개발 단계별 콘텐츠 범위, 리소스 수량과 추가 작업 정리</span></li>
+            <li><b>시스템 설계, 제작 가이드</b><span>파트별 제작 기준, 온보딩, 빌드 가이드 문서화</span></li>
+            <li><b>외주 관리</b><span>규격, 검수 기준, 담당 파트 경계 문서화</span></li>
+            <li><b>라이브 서비스 대응</b><span>이슈 대응, 배포 단위 정리, 웹이벤트, BM 기획</span></li>
+            <li><b>다국어, 글로벌</b><span>5개 언어 원빌드 대응, 지역별 서비스 조건 관리</span></li>
+            <li><b>협업</b><span>퍼블리셔 일정, 요건 조율</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="workshop-prototype" aria-labelledby="workshop-heading">
+    <div class="shell">
+      <div class="section-head" data-reveal>
+        <h2 class="section-head__title" id="workshop-heading">캐주얼 여성향 꾸미기 게임 프로토타이핑 예시</h2>
+      </div>
+      <iframe class="workshop-preview__frame print-hide" title="작업실, 8×8 배치" src="prototypes/small-workshop/index.html?embedded" loading="lazy"></iframe>
     </div>
   </section>
 
   <section class="section section--inset" id="practical">
     <div class="shell">
       <div class="section-head section-head--indexed" data-reveal>
-        <span class="section-index">02</span>
+        <span class="section-index">03</span>
         <span class="eyebrow">Practical Portfolio</span>
         <h2 class="section-head__title">실무 포트폴리오</h2>
-        <p class="section-head__note">전투 데이터, 연출과 콘텐츠 규칙을 문서별로 정리했습니다. 문서 내부의 테이블 · 컬럼명과 리소스 명칭은 보안을 위해 변경했으며, 포트폴리오용으로 재구성했습니다.</p>
+        <p class="section-head__note">전투 데이터, 연출과 콘텐츠 규칙을 문서별로 정리했습니다. 문서 내부의 테이블, 컬럼명과 리소스 명칭은 보안을 위해 변경했으며, 포트폴리오용으로 재구성했습니다.</p>
       </div>
 
       <div class="docs" data-reveal-group="50">
+        <div class="docs__row" data-reveal>
+          <div class="docs__info">
+            <h3 class="docs__title">타워 <span class="tag">콘텐츠</span> <span class="tag">시스템</span> <span class="tag">UI</span></h3>
+            <p class="docs__desc">타워 시스템과 UI 기획서</p>
+          </div>
+          <div class="docs__actions">
+            <a class="btn btn--secondary" href="documents/tower.html">웹으로 보기</a>
+            <a class="btn btn--quiet" href="pdf/dark/tower.pdf" data-pdf-variant data-pdf-label="타워" target="_blank" rel="noopener">PDF로 보기</a>
+          </div>
+        </div>
         <div class="docs__row" data-reveal>
           <div class="docs__info">
             <h3 class="docs__title">전투 모듈 테이블 <span class="tag">전투 데이터</span> <span class="tag">시스템</span></h3>
@@ -281,76 +395,6 @@
           </div>
         </div>
 
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">타워 <span class="tag">콘텐츠</span> <span class="tag">시스템</span></h3>
-            <p class="docs__desc">무한한 층 또는 높은 층을 올라가는 던전의 콘텐츠 기획서</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/tower.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/tower.pdf" data-pdf-variant data-pdf-label="타워" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">타워 UI <span class="tag">UI</span></h3>
-            <p class="docs__desc">무한한 층 또는 높은 층을 올라가는 던전의 UI 목업</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/tower-ui.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/tower-ui.pdf" data-pdf-variant data-pdf-label="타워 UI" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="skills">
-    <div class="shell">
-      <div class="section-head section-head--indexed" data-reveal>
-        <span class="section-index">03</span>
-        <span class="eyebrow">Core Capabilities</span>
-        <h2 class="section-head__title">핵심 역량</h2>
-        <p class="section-head__note">
-          실제로 설계하고 문서로 남긴 범위만 적었습니다.
-          구현 코드는 AI를 활용해 제작했으며, 데이터 구조와 UI 하이어라키 설계는 직접 담당했습니다.
-        </p>
-      </div>
-
-      <div class="skills" data-reveal-group="70">
-        <section class="skills__group" data-reveal>
-          <h3 class="skills__title">Game Design</h3>
-          <ul class="skills__list">
-            <li><b>전투 시스템 설계</b><span>발동 시점 · 대상 · 조건 · 기능을 조합하는 규칙, 모듈화된 하나의 테이블로 작업</span></li>
-            <li><b>상태이상 설계</b><span>중첩 · 갱신 · 시전자 종속 · 표시와 해제의 규칙 및 유지 턴 개념 정리</span></li>
-            <li><b>캐릭터 · 보스 전투</b><span>스킬 구조, 체력 구간 패턴 전환, 파티 조합 대응</span></li>
-            <li><b>성장 · 콘텐츠 시스템</b><span>인연 · 고유 무기 · 속성 연구 · 로그라이트 · 타워 · 도전 모드</span></li>
-            <li><b>밸런스 · 난이도</b><span>능력치와 효과 조합 및 스테이지 밸런싱</span></li>
-            <li><b>서바이벌 · 서사 설계</b><span>텍스트로 이루어진 전투, 인격 스탯, 엔딩 자격 분기</span></li>
-          </ul>
-        </section>
-
-        <section class="skills__group" data-reveal>
-          <h3 class="skills__title">Implementation</h3>
-          <ul class="skills__list">
-            <li><b>데이터 파이프라인</b><span>Excel 테이블을 Unity로 Import하는 기능 제작</span></li>
-            <li><b>내부 툴 제작</b><span>데이터 무결성 검사, FBX · Magica 유틸리티, 반복 작업 자동화</span></li>
-            <li><b>프로토타이핑</b><span>기획 데이터가 실제 플레이까지 도달하는 경로 검증</span></li>
-            <li><b>클라이언트와 서버를 구분하는 시스템 기획</b><span>입력 반응과 화면 연출은 클라이언트에서, 재화·경쟁·판정 검증과 상태 동기화는 서버에서 처리하도록 파트별 구분 및 해킹 중요도 판단</span></li>
-          </ul>
-        </section>
-
-        <section class="skills__group" data-reveal>
-          <h3 class="skills__title">Production</h3>
-          <ul class="skills__list">
-            <li><b>시스템 설계 · 제작 가이드</b><span>파트별 제작 기준, 온보딩, 빌드 가이드 문서화</span></li>
-            <li><b>외주 관리</b><span>규격 · 검수 기준 · 담당 파트 경계 문서화</span></li>
-            <li><b>라이브 서비스 대응</b><span>이슈 대응, 배포 단위 정리, 웹이벤트 · BM 기획</span></li>
-            <li><b>다국어 · 글로벌</b><span>5개 언어 원빌드 대응, 지역별 서비스 조건 관리</span></li>
-            <li><b>협업</b><span>퍼블리셔 일정 · 요건 조율</span></li>
-          </ul>
-        </section>
       </div>
     </div>
   </section>
@@ -371,19 +415,35 @@
       <div class="timeline" data-reveal-group="60">
 
         <article class="timeline__item timeline__item--has-actions" data-reveal>
+          <div class="timeline__period">2026.09.07 — 현재</div>
+          <div class="timeline__main">
+            <h3 class="timeline__title">더슈퍼펄스 &amp; 블랙스톰</h3>
+            <p class="timeline__role"><b>미공개 프로젝트 1인 기획</b>, 캐주얼 게임</p>
+            <ul class="facts">
+              <li>HTML 프로토타입으로 화면 이동과 예외 상태 확인</li>
+              <li>시스템, 콘텐츠, UI, 연출과 아트 리소스 기획 담당</li>
+              <li>개발 단계별 기능 범위, 리소스 수량과 추가 작업 정리</li>
+            </ul>
+          </div>
+          <div class="timeline__actions" role="group" aria-label="현재 프로젝트 자료">
+            <a class="btn btn--secondary" href="projects/unreleased-project.html">담당 사례</a>
+          </div>
+        </article>
+
+        <article class="timeline__item timeline__item--has-actions" data-reveal>
           <div class="timeline__period">
-            2026.06 — 현재
+            2026.06 — 2026.11.10
             <span>Solo</span>
           </div>
           <div class="timeline__main">
             <h3 class="timeline__title">Fire Vow: Dark Fantasy</h3>
             <p class="timeline__role">
-              <b>1인 단독 개발</b> · 카드 기반 다크 판타지 생존 게임 · Unity 6.5
+              <b>1인 단독 개발</b>, 카드 기반 다크 판타지 생존 게임, Unity 6.5
             </p>
             <ul class="facts">
-              <li>13개 데이터 테이블로 <strong>카드 · 맵 · 드랍 · 레시피 · 전투 · 엔딩</strong>을 정의</li>
-              <li>부위별 상처 · 붕대, 노드 그래프 텍스트 전투, 인격 스탯 기반 엔딩 분기 설계</li>
-              <li>한 · 영 · 중 · 일 · 독 5개 언어로 Stove · Steam 데모 출품, 정식 출시 대기</li>
+              <li>13개 데이터 테이블로 <strong>카드, 맵, 드랍, 레시피, 전투, 엔딩</strong>을 정의</li>
+              <li>부위별 상처, 붕대, 노드 그래프 텍스트 전투, 인격 스탯 기반 엔딩 분기 설계</li>
+              <li>한, 영, 중, 일, 독 5개 언어로 Stove, Steam 데모 출품 후 정식 출시</li>
             </ul>
           </div>
           <div class="timeline__actions" role="group" aria-label="Fire Vow 자료">
@@ -400,10 +460,10 @@
           <div class="timeline__main">
             <h3 class="timeline__title">Survival Game (가제)</h3>
             <p class="timeline__role">
-              <b>공동 2인 개발 · 단독 인수</b> · 신작 기획 · 데이터 구조 정리
+              <b>공동 2인 개발, 단독 인수</b>, 신작 기획, 데이터 구조 정리
             </p>
             <ul class="facts">
-              <li>2인 체제로 착수한 신작의 기획 · 데이터 구조와 진행 상태를 단독으로 정리</li>
+              <li>2인 체제로 착수한 신작의 기획, 데이터 구조와 진행 상태를 단독으로 정리</li>
               <li>단독 개발이 가능한 범위로 기획을 재배치하고 Fire Vow 프로젝트로 전환</li>
             </ul>
           </div>
@@ -412,20 +472,21 @@
         <article class="timeline__item timeline__item--has-actions" data-reveal>
           <div class="timeline__period">
             2023.05 — 2025.12
-            <span>Main</span>
+            <span class="timeline__role-label">Combat &amp; System Main</span>
           </div>
           <div class="timeline__main">
             <h3 class="timeline__title">Project_Taimanin Squad</h3>
             <p class="timeline__role">
-              <b>시스템 / 전투 메인 기획</b> · 모바일 수집형 RPG · 약 40명 규모 ·
-              Pre-OBT까지 데이터 적용 · 정식 출시 2026.03
+              <b>시스템 / 전투 메인 기획</b>, 모바일 수집형 RPG, 약 40명 규모
             </p>
             <ul class="facts">
-              <li>발동 단계 · 대상 · 조건 · 실행 기능을 조합하는 <strong>전투 효과 데이터 규칙</strong> 설계</li>
-              <li>41종 상태이상(버프 17 / 디버프 24)의 중첩 · 갱신 등 규칙 정의와 신규 종류 생성 기획</li>
-              <li>인연 · 고유 무기 · 속성 연구 · 로그라이트 · 타워 등 성장 · 콘텐츠 10개 이상 설계</li>
-              <li>전체 데이터 테이블의 50% 이상 작성, 제작 툴 · 외주 규격 · 빌드 가이드 문서 담당</li>
+              <li>발동 단계, 대상, 조건, 실행 기능을 조합하는 <strong>전투 효과 데이터 규칙</strong> 설계</li>
+              <li>41종 상태이상(버프 17 / 디버프 24)의 중첩, 갱신 등 규칙 정의와 신규 종류 생성 기획</li>
+              <li>인연, 고유 무기, 속성 연구, 로그라이트, 타워 등 성장, 콘텐츠 10개 이상 설계</li>
+              <li>전체 데이터 테이블의 50% 이상 작성, 제작 툴, 외주 규격, 빌드 가이드 문서 담당</li>
+              <li>Pre-OBT까지 데이터 적용</li>
             </ul>
+            <p class="meta">프로젝트 정식 출시 2026.03</p>
           </div>
           <div class="timeline__actions" role="group" aria-label="Project_Taimanin Squad 자료">
             <a class="btn btn--secondary" href="projects/project-taimanin-squad.html" aria-label="Project_Taimanin Squad 웹으로 보기">웹으로 보기</a>
@@ -439,14 +500,14 @@
             <span>Live</span>
           </div>
           <div class="timeline__main">
-            <h3 class="timeline__title">아이러브마트 · 용사 여관</h3>
+            <h3 class="timeline__title">아이러브마트, 용사 여관</h3>
             <p class="timeline__role">
-              <b>라이브 서비스 기획</b> · 한국 · 일본 서비스 대응, 유럽 퍼블리셔 협업
+              <b>라이브 서비스 기획</b>, 한국, 일본 서비스 대응, 유럽 퍼블리셔 협업
             </p>
             <ul class="facts">
-              <li>한국 라이브 이슈 대응과 웹이벤트 · 추가 콘텐츠 · BM 기획</li>
+              <li>한국 라이브 이슈 대응과 웹이벤트, 추가 콘텐츠, BM 기획</li>
               <li>일본 라이브 서비스 대응과 한국 런칭 콘텐츠 이식</li>
-              <li>유럽 퍼블리셔와 일정 · 요건 · 콘텐츠 범위 조율</li>
+              <li>유럽 퍼블리셔와 일정, 요건, 콘텐츠 범위 조율</li>
             </ul>
           </div>
         </article>
@@ -476,10 +537,10 @@
 
           <div class="work-card__body">
             <div class="work-card__head">
-              <span class="eyebrow">Mobile Collectible RPG · 2023.05 — 2025.12</span>
+              <span class="eyebrow">Mobile Collectible RPG, 2023.05 — 2025.12</span>
               <h3 class="work-card__title">Project_Taimanin Squad</h3>
               <p class="work-card__context">
-                약 40명 규모 프로젝트에서 전투 효과, 성장 · 콘텐츠 시스템과
+                약 40명 규모 프로젝트에서 전투 효과, 성장, 콘텐츠 시스템과
                 데이터를 관리하고 기획했습니다.
               </p>
 
@@ -492,8 +553,9 @@
                   </div>
                 </div>
                 <span class="work-card__role-value">
-                  시스템 / 전투 메인 기획 — 모듈화된 하나의 전투 테이블 설계, 상태이상, 캐릭터 · 보스 전투 스킬 기획
-                  <br><span class="meta">전체 데이터 테이블의 50% 이상 작성 · Pre-OBT까지 데이터 적용 · 정식 출시 2026.03</span>
+                  시스템 / 전투 메인 기획 — 모듈화된 하나의 전투 테이블 설계, 상태이상, 캐릭터, 보스 전투 스킬 기획
+                  <br><span class="meta">전체 데이터 테이블의 50% 이상 작성, Pre-OBT까지 데이터 적용</span>
+                  <br><span class="meta">프로젝트 정식 출시 2026.03</span>
                 </span>
               </div>
             </div>
@@ -502,8 +564,8 @@
               <div class="tags">
                 <span class="tag">모듈화된 전투 테이블</span>
                 <span class="tag">41종 상태이상</span>
-                <span class="tag">캐릭터 300+</span>
-                <span class="tag">보스 20+</span>
+                <span class="tag">캐릭터 전투 데이터 300+</span>
+                <span class="tag">보스 전투 데이터 20+</span>
                 <span class="tag">내부 툴</span>
               </div>
             </div>
@@ -521,10 +583,10 @@
 
           <div class="work-card__body">
             <div class="work-card__head">
-              <span class="eyebrow">Solo Development · 2026.06 — 현재</span>
+              <span class="eyebrow">Solo Development, 2026.06 — 2026.11.10</span>
               <h3 class="work-card__title">Fire Vow: Dark Fantasy</h3>
               <p class="work-card__context">
-                저주받은 변경에서 카드로 탐험하고 제작하며 밤 · 공포 · 허기 · 상처를
+                저주받은 변경에서 카드로 탐험하고 제작하며 밤, 공포, 허기, 상처를
                 버텨 마왕성에 닿는 15일의 생존 서사. 무엇을 얻었는가보다
                 어떻게 살아남았는가를 기록합니다.
               </p>
@@ -538,7 +600,7 @@
                   </div>
                 </div>
                 <span class="work-card__role-value">
-                  1인 단독 개발 — 기획 · 시스템 · 데이터 · 밸런스 · 시나리오 · UI 흐름 설계
+                  1인 단독 개발 — 기획, 시스템, 데이터, 밸런스, 시나리오, UI 흐름 설계
                   <br><span class="meta">클라이언트 구현, 아트워크, 사운드는 AI를 활용하고 방향을 직접 디렉션</span>
                 </span>
               </div>
@@ -570,7 +632,7 @@
             </div>
           </div>
           <p>
-            상황 · 목표 · 문제 · 대응 · 결과와 한계 · 다음 원칙의 여섯 항목으로
+            상황, 목표, 문제, 대응, 결과와 한계, 다음 원칙의 여섯 항목으로
             세 프로젝트를 회고했습니다. 해결하지 못한 한계도 함께 기록했습니다.
           </p>
         </article>
@@ -578,148 +640,17 @@
     </div>
   </section>
 
-  <section class="section section--inset" id="documents">
-    <div class="shell">
-      <div class="section-head section-head--indexed" data-reveal>
-        <span class="section-index">06</span>
-        <span class="eyebrow">Documents</span>
-        <h2 class="section-head__title">문서</h2>
-        <p class="section-head__note">
-          웹 버전이 기본 열람 경로이고, PDF는 인쇄용으로 함께 제공합니다.
-          PDF는 현재 테마에 맞춰 다크 / 화이트 버전이 연결됩니다.
-        </p>
-      </div>
-
-      <div class="docs" data-reveal-group="50">
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">이력서 <span class="tag">1p</span></h3>
-            <p class="docs__desc">경력 · 담당 범위 · 핵심 역량을 한 장으로 정리한 요약본.</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="resume.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/resume.pdf" data-pdf-variant data-pdf-label="이력서" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">경력 기술서 <span class="tag">5p</span></h3>
-            <p class="docs__desc">네 개 프로젝트의 기간 · 역할 · 담당 범위와 대표 기여.</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="#experience">경력 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/career.pdf" data-pdf-variant data-pdf-label="경력 기술서" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">Project_Taimanin Squad 시스템 &amp; 전투 설계 <span class="tag">12p</span></h3>
-            <p class="docs__desc">전투 테이블 및 콘텐츠, 41종 상태이상, 성장 · 콘텐츠 10종</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="projects/project-taimanin-squad.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/project-taimanin-squad.pdf" data-pdf-variant data-pdf-label="Project_Taimanin Squad" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">Fire Vow: Dark Fantasy 1인 개발 <span class="tag">16p</span></h3>
-            <p class="docs__desc">데이터 기반 생존 루프, 부위 상처, 텍스트 전투, 인격 스탯과 엔딩 설계.</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="projects/fire-vow.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/fire-vow.pdf" data-pdf-variant data-pdf-label="Fire Vow" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">포스트모템 <span class="tag">4p</span></h3>
-            <p class="docs__desc">세 프로젝트를 상황 · 목표 · 문제 · 대응 · 결과와 한계 · 다음 원칙으로 회고.</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/postmortem.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/postmortem.pdf" data-pdf-variant data-pdf-label="포스트모템" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <h3 class="docs__group-title" data-reveal>실무 포트폴리오</h3>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">전투 모듈 테이블 <span class="tag">전투 데이터</span> <span class="tag">시스템</span></h3>
-            <p class="docs__desc">발동 단계, 대상, 조건과 실행 기능을 조합하는 전투 효과 테이블 기획서</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/combat-module-table.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/combat-module-table.pdf" data-pdf-variant data-pdf-label="전투 모듈 테이블" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">캐릭터 연출 <span class="tag">전투 데이터</span> <span class="tag">연출</span></h3>
-            <p class="docs__desc">모바일 서브컬처 수집형 RPG 캐릭터의 연출 기획서</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/combat-presentation.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/combat-presentation.pdf" data-pdf-variant data-pdf-label="캐릭터 연출" target="_blank" rel="noopener">PDF로 보기</a>
-            <a class="btn btn--quiet" href="pptx/combat-presentation.pptx" download>PPTX</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">턴 제한 피해 측정 콘텐츠 <span class="tag">콘텐츠</span> <span class="tag">시스템</span></h3>
-            <p class="docs__desc">일일 피해 측정 던전의 콘텐츠 기획서</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/turn-limit-damage-measure.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/turn-limit-damage-measure.pdf" data-pdf-variant data-pdf-label="턴 제한 피해 측정 콘텐츠" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">타워 <span class="tag">콘텐츠</span> <span class="tag">시스템</span></h3>
-            <p class="docs__desc">무한한 층 또는 높은 층을 올라가는 던전의 콘텐츠 기획서</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/tower.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/tower.pdf" data-pdf-variant data-pdf-label="타워" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-
-        <div class="docs__row" data-reveal>
-          <div class="docs__info">
-            <h3 class="docs__title">타워 UI <span class="tag">UI</span></h3>
-            <p class="docs__desc">무한한 층 또는 높은 층을 올라가는 던전의 UI 목업</p>
-          </div>
-          <div class="docs__actions">
-            <a class="btn btn--secondary" href="documents/tower-ui.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/tower-ui.pdf" data-pdf-variant data-pdf-label="타워 UI" target="_blank" rel="noopener">PDF로 보기</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
   <section class="section section--tight" id="contact">
     <div class="shell">
       <div class="section-head section-head--indexed" data-reveal>
-        <span class="section-index">07</span>
+        <span class="section-index">06</span>
         <span class="eyebrow">Contact</span>
         <h2 class="section-head__title">연락</h2>
       </div>
 
       <div class="contact">
         <p class="contact__statement" data-reveal>
-          기획 규칙과 콘텐츠 데이터를 설계합니다.
+          게임 개발에 필요한 모든 요소를 이해하고 경험한 기획자입니다.
         </p>
 
         <div class="contact__list" data-reveal="right">
@@ -737,7 +668,7 @@
           </a>
           <div>
             <span class="contact__label">Status</span>
-            <span class="contact__value">Fire Vow 정식 출시 준비 · 시스템 / 전투 기획 포지션 구직 중</span>
+            <span class="contact__value">더슈퍼펄스 &amp; 블랙스톰 재직</span>
           </div>
         </div>
       </div>
@@ -750,7 +681,7 @@
     <div class="footer__inner">
       <div>
         <div class="footer__name">이남경</div>
-        <div class="footer__role">System &amp; Combat Designer</div>
+        <div class="footer__role">Content &amp; Systems Designer</div>
       </div>
       <div class="footer__links">
         <a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a>
@@ -760,15 +691,16 @@
     </div>
     <div class="footer__colophon">
       <span>© <span data-year>2026</span> 이남경. All rights reserved.</span>
-      <span>Built with HTML · CSS · JavaScript · WebGL</span>
+      <span>Built with HTML, CSS, JavaScript, WebGL</span>
     </div>
   </div>
 </footer>
 
 <script src="assets/js/theme.js?v=15" defer></script>
-<script src="assets/js/main.js?v=16" defer></script>
+<script src="assets/js/main.js?v=17" defer></script>
 <script src="assets/js/motion.js?v=15" defer></script>
 <script src="assets/js/webgl/ambient-scene.js?v=15" type="module"></script>
 <script src="assets/js/webgl/scene.js?v=15" type="module"></script>
+<script src="assets/js/workshop-preview.js?v=3" defer></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>타워 — 이남경</title>
-<meta name="description" content="월간 타워의 층 진행, 재도전, 보상, 미션, 순위와 초기화 규칙을 정리한 문서.">
+<meta name="description" content="타워의 층 선택, 보상, 미션, 시즌 정산을 확인하는 HTML 프로토타입과 시스템 설계.">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ko_KR">
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
 <link rel="stylesheet" href="../assets/css/project.css?v=16">
+<link rel="stylesheet" href="../assets/css/tower-prototype.css?v=3">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 <script>
   (function () {
@@ -62,17 +63,106 @@
     <div class="shell shell--narrow">
       <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../index.html#practical">실무 포트폴리오</a><span aria-hidden="true">/</span><span aria-current="page">타워</span></nav>
       <h1 class="page-hero__title">타워</h1>
-      <p class="page-hero__lede">입장 재화를 사용해 층을 순서대로 공략하고, 최초·반복 보상, 층별 미션, 월간 순위와 초기화를 함께 처리하는 콘텐츠다.</p>
+      <p class="page-hero__lede">층을 오르며 보상을 받고, 미션을 달성하면 강화 효과가 열립니다. 층 선택과 보상, 시즌 정산 규칙을 화면으로 확인할 수 있습니다.</p>
       <div class="btn-row print-hide" style="margin-top: var(--space-5);"><a class="btn btn--primary" href="../pdf/dark/tower.pdf" data-pdf-variant data-pdf-label="타워" target="_blank" rel="noopener">PDF로 보기</a></div>
     </div>
   </section>
 
-  <div class="shell shell--narrow">
+  <div class="shell tower-document">
     <div class="doc">
+      <section class="doc-block tower-overview" id="overview-screen">
+        <div class="doc-block__label"><h2 id="data-contract">타워 UI 프로토타입</h2><p>입장권, 성장 재료, 강화 효과와 순위는 예시 값입니다.</p></div>
+        <div class="doc-block__body">
+          <div class="tower-demo print-hide" data-tower-demo hidden>
+            <div class="tower-game" aria-label="타워 게임 화면">
+              <header class="tower-game__head">
+                <div class="tower-game__mark"><span aria-hidden="true">◆</span><strong>타워</strong></div>
+                <dl class="tower-game__resources">
+                  <div><dt>입장권</dt><dd data-tower-tickets></dd></div>
+                  <div><dt>시즌</dt><dd data-tower-season></dd></div>
+                </dl>
+              </header>
+              <div class="tower-game__body">
+                <nav class="tower-floor" aria-label="층 선택">
+                  <button type="button" class="tower-floor__move" data-tower-move="1" aria-label="위쪽 층 보기">↑</button>
+                  <ol class="tower-floor__list" data-tower-floors reversed></ol>
+                  <button type="button" class="tower-floor__move" data-tower-move="-1" aria-label="아래쪽 층 보기">↓</button>
+                </nav>
+                <div class="tower-field">
+                  <div class="tower-field__top">
+                    <div class="tower-record">
+                      <span class="tower-record__portrait" aria-hidden="true"></span>
+                      <dl><dt>내 최고 기록</dt><dd data-tower-best></dd></dl>
+                    </div>
+                    <button type="button" class="tower-button tower-button--quiet" data-tower-open="rank" aria-haspopup="dialog">랭킹 보상</button>
+                  </div>
+                  <div class="tower-field__focus">
+                    <div class="tower-stage">
+                      <p class="tower-stage__status" data-tower-floor-status></p>
+                      <h3 data-tower-floor-title></h3>
+                      <p data-tower-floor-copy></p>
+                    </div>
+                    <div class="tower-budget">
+                      <div><label for="tower-material">시즌 성장 재료</label><strong data-tower-material></strong></div>
+                      <progress id="tower-material" max="100" value="68"></progress>
+                      <p data-tower-budget-copy></p>
+                    </div>
+                  </div>
+                  <div class="tower-field__footer">
+                    <div class="tower-effects">
+                      <div class="tower-effects__head">
+                        <strong>타워 강화 효과</strong><span data-tower-effect-summary></span>
+                      </div>
+                      <div class="tower-effects__nodes" data-tower-effects></div>
+                    </div>
+                    <div class="tower-actions">
+                      <p class="tower-actions__message" data-tower-feedback role="status"></p>
+                      <div class="tower-actions__buttons">
+                        <button type="button" class="tower-button" data-tower-action="repeat">반복 전투</button>
+                        <button type="button" class="tower-button tower-button--primary" data-tower-action="progress">다음 층 도전</button>
+                        <button type="button" class="tower-button tower-button--primary" data-tower-action="mission" hidden>미션 재도전</button>
+                        <button type="button" class="tower-button tower-button--primary" data-tower-action="reenter" hidden>타워 재입장</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <section class="tower-tools" aria-labelledby="tower-tools-title">
+              <div><h3 id="tower-tools-title">상태 검증</h3><p>재료 상한, 미완료 미션, 시즌 종료 등 확인할 상태를 선택합니다.</p></div>
+              <div class="tower-tools__row">
+                <label for="tower-case">검증 시나리오</label>
+                <select id="tower-case" data-tower-case>
+                  <option value="normal">기본 진행</option>
+                  <option value="near-cap">재료 상한 직전</option>
+                  <option value="cap">재료 상한 도달</option>
+                  <option value="mission">미션 재도전 가능</option>
+                  <option value="effects">강화 효과 전부 획득</option>
+                  <option value="ticket">입장권 부족</option>
+                  <option value="closed">시즌 종료, 보상 대기</option>
+                  <option value="paid">이전 시즌 보상 지급 완료</option>
+                </select>
+                <button type="button" data-tower-undo disabled>이전 상태 복원</button>
+                <button type="button" data-tower-reset>처음부터</button>
+              </div>
+            </section>
+            <dialog class="tower-dialog" aria-labelledby="tower-dialog-title" data-tower-dialog>
+              <div class="tower-dialog__head">
+                <h3 id="tower-dialog-title" data-tower-dialog-title></h3>
+                <button type="button" class="tower-button tower-dialog__close" data-tower-close aria-label="팝업 닫기" autofocus>×</button>
+              </div>
+              <div class="tower-dialog__body" data-tower-dialog-body></div>
+            </dialog>
+          </div>
+          <noscript><p>타워를 조작하려면 JavaScript를 켜 주세요.</p></noscript>
+        </div>
+      </section>
+
       <section class="doc-block" id="progress">
-        <div class="doc-block__label"><h2>01 · 진행 규칙</h2><p>현재 진행 상태에 따라 입장 가능한 층을 제한.</p></div>
+        <div class="doc-block__label"><h2>01 진행 규칙</h2><p>현재 진행 상태에 따라 입장 가능한 층을 제한.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">진행, 반복 보상, 미션 재도전의 구분</h3>
+          <p class="case-prose">층을 고르면 입장 상태와 보상이 바뀝니다. 다음 층 도전, 반복 전투, 미션 재도전 버튼을 선택한 층에 맞춰 표시합니다.</p>
           <div class="table-wrap"><table class="spec"><caption>입장 가능한 층</caption><thead><tr><th scope="col">구분</th><th scope="col">대상 층</th><th scope="col">목적</th></tr></thead><tbody>
             <tr><th scope="row">진행</th><td>다음 미클리어 층</td><td>다음 층을 열고 최초 보상과 반복 보상을 함께 획득.</td></tr>
             <tr><th scope="row">재도전</th><td>가장 최근에 클리어한 층</td><td>반복 보상 획득.</td></tr>
@@ -83,24 +173,11 @@
         </div>
       </section>
 
-      <section class="doc-block" id="fields">
-        <div class="doc-block__label"><h2>02 · 데이터 항목</h2><p>층 진행과 미션 효과를 설명하는 대표 항목.</p></div>
-        <div class="doc-block__body">
-          <h3 class="h3">진행, 보상, 미션을 연결하는 값</h3>
-          <div class="table-wrap"><table class="spec"><caption>대표 항목</caption><thead><tr><th scope="col">항목</th><th scope="col">컬럼명</th><th scope="col">형식</th><th scope="col">용도</th></tr></thead><tbody>
-            <tr><th scope="row">층 참조값</th><td><code>stage_ref_id</code></td><td>integer</td><td>미션 효과가 적용되는 층 지정.</td></tr>
-            <tr><th scope="row">진행 연결값</th><td><code>next_stage_id</code></td><td>integer</td><td>선행 층과 다음 층의 관계 확인.</td></tr>
-            <tr><th scope="row">편성 제한 목록</th><td><code>formation_rules</code></td><td>string</td><td>속성과 희귀도 제한값을 구분자(세미콜론 등)로 복수 입력.</td></tr>
-            <tr><th scope="row">보상 참조값</th><td><code>first_clear_reward_id</code><br><code>repeat_reward_id</code></td><td>integer</td><td>최초 보상과 반복 보상을 구분.</td></tr>
-            <tr><th scope="row">달성 단계별 효과</th><td><code>mission_effect_id</code><br><code>mission_effect_value</code></td><td>integer · float</td><td>달성 단계에 대응하는 효과 한 건과 적용값 지정.</td></tr>
-          </tbody></table></div>
-        </div>
-      </section>
-
       <section class="doc-block" id="rewards">
-        <div class="doc-block__label"><h2>03 · 보상과 미션</h2><p>최초·반복 보상과 층 목표 효과의 처리.</p></div>
+        <div class="doc-block__label"><h2>02 보상과 미션</h2><p>최초, 반복 보상과 층 목표 효과의 처리.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">클리어 경로에 따라 지급 항목을 분리</h3>
+          <p class="case-prose">선택한 층의 보상과 이번 시즌에 더 받을 수 있는 성장 재료를 함께 표시합니다. 강화 효과를 누르면 단계별 조건과 현재 적용 중인 효과를 확인할 수 있습니다.</p>
           <div class="table-wrap"><table class="spec"><caption>보상 처리</caption><thead><tr><th scope="col">상황</th><th scope="col">지급</th><th scope="col">추가 처리</th></tr></thead><tbody>
             <tr><th scope="row">다음 층 최초 클리어</th><td>최초 보상 + 반복 보상</td><td>진행 상태와 순위 기록 갱신.</td></tr>
             <tr><th scope="row">최근 클리어 층 재도전</th><td>반복 보상</td><td>월간 재료 상한 확인.</td></tr>
@@ -111,14 +188,15 @@
             <div class="split__col"><h4 class="split__label">재료 상한</h4><ul class="facts"><li>스테이지 보상으로 얻는 전용 성장 재료에 월간 상한을 적용한다.</li><li>다른 획득 경로는 별도 규칙으로 처리한다.</li><li>상한 검사는 반복 보상 위치를 대상으로 한다.</li></ul></div>
             <div class="split__col"><h4 class="split__label">층 미션</h4><ul class="facts"><li>특정 층에 단계별 목표를 둔다.</li><li>달성 단계에 해당하는 효과 하나만 적용한다.</li><li>미션 성공 판정과 달성 단계는 클라이언트에서 계산해 서버로 결과만 패킷을 전송한다.</li></ul></div>
           </div>
-          <blockquote class="callout">최초·보조·추가 보상 위치에 같은 재료를 넣는 경우 상한 검사 범위를 서버와 다시 확인해야 한다.</blockquote>
+          <blockquote class="callout">최초, 보조, 추가 보상 위치에 같은 재료를 넣는 경우 상한 검사 범위를 서버와 다시 확인해야 한다.</blockquote>
         </div>
       </section>
 
       <section class="doc-block" id="ranking">
-        <div class="doc-block__label"><h2>04 · 순위 판정</h2><p>클리어 직후 기록을 아래 순서로 비교.</p></div>
+        <div class="doc-block__label"><h2>03 순위 판정</h2><p>클리어 직후 기록을 아래 순서로 비교.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">동률을 해소하는 비교 순서</h3>
+          <p class="case-prose">랭킹 보상 팝업에는 순위 구간별 보상과 이전 시즌 보상 지급 상태를 표시합니다.</p>
           <div class="table-wrap"><table class="spec"><caption>순위 비교</caption><thead><tr><th scope="col">순서</th><th scope="col">기준</th><th scope="col">우선 기록</th></tr></thead><tbody>
             <tr><th scope="row">1</th><td>도달 층</td><td>더 높은 층.</td></tr>
             <tr><th scope="row">2</th><td>클리어 턴 수</td><td>더 적은 턴.</td></tr>
@@ -129,9 +207,10 @@
       </section>
 
       <section class="doc-block" id="reset">
-        <div class="doc-block__label"><h2>05 · 월간 초기화</h2><p>진행·미션·보상·순위 상태를 월 단위로 교체.</p></div>
+        <div class="doc-block__label"><h2>04 월간 초기화</h2><p>진행, 미션, 보상, 순위 상태를 월 단위로 교체.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">초기화 대상과 전투 귀속 시점</h3>
+          <p class="case-prose">시즌이 끝나면 전투 버튼을 닫고 타워 재입장을 표시합니다. 재입장하면 이전 시즌 보상을 받은 뒤 새 시즌이 시작됩니다.</p>
           <ul class="facts">
             <li>층 진행과 클리어 기록을 초기화한다.</li>
             <li>스테이지 보상으로 획득한 전용 재료 수량을 초기화한다.</li>
@@ -143,9 +222,35 @@
         </div>
       </section>
 
-      <section class="doc-block" id="checks">
-        <div class="doc-block__label"><h2>06 · 테스트 케이스(QA)</h2><p>검증 조건과 추가 확인 사항.</p></div>
+      <section class="doc-block" id="fields">
+        <div class="doc-block__label"><h2>05 데이터 항목</h2><p>층 진행과 미션 효과를 설명하는 대표 항목.</p></div>
         <div class="doc-block__body">
+          <h3 class="h3">진행, 보상, 미션을 연결하는 값</h3>
+          <div class="table-wrap"><table class="spec"><caption>대표 항목</caption><thead><tr><th scope="col">항목</th><th scope="col">컬럼명</th><th scope="col">형식</th><th scope="col">용도</th></tr></thead><tbody>
+            <tr><th scope="row">층 참조값</th><td><code>stage_ref_id</code></td><td>integer</td><td>미션 효과가 적용되는 층 지정.</td></tr>
+            <tr><th scope="row">진행 연결값</th><td><code>next_stage_id</code></td><td>integer</td><td>선행 층과 다음 층의 관계 확인.</td></tr>
+            <tr><th scope="row">편성 제한 목록</th><td><code>formation_rules</code></td><td>string</td><td>속성과 희귀도 제한값을 구분자(세미콜론 등)로 복수 입력.</td></tr>
+            <tr><th scope="row">보상 참조값</th><td><code>first_clear_reward_id</code><br><code>repeat_reward_id</code></td><td>integer</td><td>최초 보상과 반복 보상을 구분.</td></tr>
+            <tr><th scope="row">달성 단계별 효과</th><td><code>mission_effect_id</code><br><code>mission_effect_value</code></td><td>integer, float</td><td>달성 단계에 대응하는 효과 한 건과 적용값 지정.</td></tr>
+          </tbody></table></div>
+        </div>
+      </section>
+
+      <section class="doc-block" id="checks">
+        <div class="doc-block__label"><h2>06 테스트 케이스(QA)</h2><p>검증 조건과 추가 확인 사항.</p></div>
+        <div class="doc-block__body">
+          <h3 class="h3 tower-anchor" id="material-cap-check">재료 상한에서 전투 보상 확인</h3>
+          <p>시즌 성장 재료는 남은 한도만큼 지급합니다. 최초 클리어 보상인 휘장은 따로 지급합니다.</p>
+          <div class="table-wrap">
+            <table class="spec">
+              <thead><tr><th scope="col">순서</th><th scope="col">조작</th><th scope="col">확인 결과</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">시작 상태</th><td>검증 시나리오에서 재료 상한 직전을 선택합니다.</td><td>재료 97/100, 최고 기록 15층</td></tr>
+                <tr><th scope="row">반복 전투</th><td>15층 반복 전투를 누릅니다.</td><td>성장 재료 3개 지급, 재료 100/100</td></tr>
+                <tr><th scope="row">최초 클리어</th><td>결과를 닫고 16층 도전을 누릅니다.</td><td>최초 보상 휘장 20개, 성장 재료 0개</td></tr>
+              </tbody>
+            </table>
+          </div>
           <h3 class="h3">진행 연결과 전투 결과 확인</h3>
           <div class="table-wrap"><table class="spec"><caption>결과 검사</caption><thead><tr><th scope="col">항목</th><th scope="col">처리</th><th scope="col">추가 확인</th></tr></thead><tbody>
             <tr><th scope="row">층 건너뛰기</th><td>선행 층과 다음 층의 연결 관계를 서버에서 확인.</td><td>동시 완료 요청의 순서 처리.</td></tr>
@@ -155,12 +260,38 @@
           </tbody></table></div>
         </div>
       </section>
+      <section class="doc-block" id="string-keys">
+        <div class="doc-block__label">
+          <h2>07 UI 문자열 키</h2>
+          <p>표본 키</p>
+        </div>
+        <div class="doc-block__body">
+          <h3 class="h3">화면 영역과 동작 기준으로 이름을 구분</h3>
+          <div class="table-wrap">
+            <table class="spec">
+              <caption>대표 문자열 키</caption>
+              <thead><tr><th scope="col">영역</th><th scope="col">문자열 키</th><th scope="col">용어</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">제목</th><td><code>ui_tower_title</code></td><td>타워</td></tr>
+                <tr><th scope="row">층</th><td><code>ui_tower_floor_label</code></td><td>선택 층</td></tr>
+                <tr><th scope="row">순위 보상</th><td><code>ui_tower_rank_reward_open</code></td><td>랭킹 보상</td></tr>
+                <tr><th scope="row">시즌</th><td><code>ui_tower_season_remaining</code></td><td>초기화까지 남은 시간</td></tr>
+                <tr><th scope="row">반복</th><td><code>ui_tower_repeat</code></td><td>반복 전투</td></tr>
+                <tr><th scope="row">도전</th><td><code>ui_tower_next_attempt</code></td><td>다음 층 도전</td></tr>
+                <tr><th scope="row">강화 효과</th><td><code>ui_tower_effect_open</code></td><td>타워 강화 효과</td></tr>
+                <tr><th scope="row">효과 재도전</th><td><code>ui_tower_effect_retry</code></td><td>미션 재도전</td></tr>
+                <tr><th scope="row">효과 완료</th><td><code>ui_tower_effect_complete</code></td><td>타워 효과 전부 획득</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </div>
   </div>
-
-  <div class="shell shell--narrow"><div class="case-footer"><div class="case-footer__row"><div><p class="case-footer__label">다음 문서</p><p class="case-footer__title">타워 UI</p></div><a class="arrow-link" href="tower-ui.html">문서 열기</a></div></div></div>
 </main>
-<footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">System &amp; Combat Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML · CSS · JavaScript · WebGL</span></div></div></footer>
-<script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=16" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
+<footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">System &amp; Combat Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
+<script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=17" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
+<script src="../assets/js/tower-ui.js?v=2" defer></script>
 </body>
 </html>

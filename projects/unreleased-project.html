@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko" class="no-js" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>미공개 프로젝트 기획 — 이남경</title>
+<meta name="description" content="미공개 프로젝트의 1인 기획, HTML 프로토타이핑, 시스템 구조화와 마일스톤 계획 사례.">
+<meta name="color-scheme" content="dark light">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="미공개 프로젝트 기획 — 이남경">
+<meta property="og:description" content="미공개 프로젝트의 1인 기획, HTML 프로토타이핑, 시스템 구조화와 마일스톤 계획 사례.">
+<meta property="og:image" content="../assets/images/firevow-cover.jpeg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/css/tokens.css?v=15">
+<link rel="stylesheet" href="../assets/css/global.css?v=16">
+<link rel="stylesheet" href="../assets/css/project.css?v=15">
+<link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var theme = "dark";
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") {
+        theme = saved;
+      } else if (window.matchMedia && !window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        theme = "light";
+      }
+    } catch (e) {}
+    root.setAttribute("data-theme", theme);
+    root.classList.remove("no-js");
+  })();
+</script>
+</head>
+
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="nav" data-nav>
+  <div class="shell nav__inner">
+    <a class="nav__brand" href="../index.html">
+      이남경
+      <span class="nav__brand-role">System &amp; Combat Design</span>
+    </a>
+
+    <nav class="nav__links" aria-label="주요 섹션">
+      <a class="nav__link" href="../index.html#profile">프로필</a>
+      <a class="nav__link" href="../index.html#skills">역량</a>
+      <a class="nav__link" href="../index.html#experience">경력</a>
+      <a class="nav__link" href="../index.html#work">프로젝트</a>
+      <a class="nav__link" href="../index.html#documents" aria-current="location">문서</a>
+      <a class="nav__link" href="../index.html#contact">연락</a>
+    </nav>
+
+    <div class="nav__actions">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="true" aria-label="테마 전환">
+        <svg class="theme-toggle__moon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"/>
+        </svg>
+        <svg class="theme-toggle__sun" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <circle cx="10" cy="10" r="3.6"/>
+          <path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1"/>
+        </svg>
+      </button>
+
+      <button type="button" class="nav__burger" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-menu" id="mobile-menu" data-menu aria-label="모바일 메뉴" aria-hidden="true">
+  <a href="../index.html#profile">프로필</a>
+  <a href="../index.html#skills">역량</a>
+  <a href="../index.html#experience">경력</a>
+  <a href="../index.html#work">프로젝트</a>
+  <a href="../index.html#documents" aria-current="location">문서</a>
+  <a href="../index.html#contact">연락</a>
+</nav>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="shell shell--narrow">
+      <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><span aria-current="page">현재 프로젝트</span></nav>
+      <h1 class="page-hero__title">미공개 프로젝트 기획</h1>
+      <p class="page-hero__sub">더슈퍼펄스 &amp; 블랙스톰, 1인 기획 담당</p>
+      <p class="meta">2026.09.07 — 현재</p>
+      <p class="page-hero__lede">개발자 1명과 캐주얼 게임을 만들고 있습니다. 시스템, 콘텐츠, UI, 연출과 아트 리소스 기획을 맡았습니다.</p>
+      <div class="btn-row print-hide" style="margin-top:var(--space-5)">
+        <a class="btn btn--quiet" href="../pdf/dark/unreleased-project.pdf" data-pdf-variant data-pdf-label="현재 프로젝트">PDF로 보기</a>
+      </div>
+    </div>
+  </section>
+  <div class="shell shell--narrow"><div class="doc">
+    <section class="doc-block" id="prototyping">
+      <div class="doc-block__label"><h2>HTML 프로토타이핑</h2><p>플레이 흐름과 재미 검증</p></div>
+      <div class="doc-block__body">
+        <h3 class="h3">콘텐츠 시안을 직접 플레이할 수 있게 만듭니다</h3>
+        <p class="case-prose">콘텐츠 시안을 직접 작성해 HTML로 먼저 만들어 봅니다. 설명 없이도 다음에 할 일이 보이는지, 보상을 받고 나서 같은 과정을 다시 해보고 싶은지 플레이하면서 확인합니다.</p>
+      </div>
+    </section>
+    <section class="doc-block" id="structure">
+      <div class="doc-block__label"><h2>시스템 구조화</h2><p>규칙, 상태, 제작 기준</p></div>
+      <div class="doc-block__body">
+        <h3 class="h3">시스템 규칙과 화면에 표시할 상태</h3>
+        <dl class="deflist">
+          <div><dt>시스템과 콘텐츠</dt><dd>비용, 보상, 진행 조건과 예외를 나눠 데이터 참조 관계 정리</dd></div>
+          <div><dt>UI와 연출</dt><dd>준비, 진행, 완료, 보류 상태의 화면 표시와 버튼 동작 정의</dd></div>
+          <div><dt>아트 리소스</dt><dd>리소스별 제작 규격, 적용 위치와 검수 기준 작성</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="doc-block" id="milestones">
+      <div class="doc-block__label"><h2>마일스톤 계획</h2><p>단계별 플레이 범위와 제작 규모</p></div>
+      <div class="doc-block__body">
+        <h3 class="h3">개발 단계별 기능과 제작 수량</h3>
+        <ul class="facts">
+          <li>각 단계에서 플레이할 수 있는 콘텐츠와 필요한 리소스 수량 정리</li>
+          <li>이전 단계에서 쓰던 항목과 추가 제작할 항목 구분</li>
+          <li>기능의 선행 조건, 콘텐츠 해금 순서와 미정 항목 기록</li>
+        </ul>
+      </div>
+    </section>
+    <section class="doc-block" id="scope">
+      <div class="doc-block__label"><h2>프로토타입 담당 범위</h2></div>
+      <div class="doc-block__body">
+        <p class="case-prose">기능 범위, 데이터 구조와 화면 상태는 직접 설계했고, 프로토타입 구현에는 AI를 활용했습니다.</p>
+      </div>
+    </section>
+  </div></div>
+</main>
+
+<footer class="footer">
+  <div class="shell shell--narrow">
+    <div class="footer__inner">
+      <div>
+        <div class="footer__name">이남경</div>
+        <div class="footer__role">System &amp; Combat Designer</div>
+      </div>
+      <div class="footer__links">
+        <a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a>
+        <a href="tel:+821063897045">010-6389-7045</a>
+        <a href="../index.html">포트폴리오 홈</a>
+      </div>
+    </div>
+    <div class="footer__colophon">
+      <span>© <span data-year>2026</span> 이남경. All rights reserved.</span>
+      <span>Built with HTML, CSS, JavaScript, WebGL</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/theme.js?v=15" defer></script>
+<script src="../assets/js/main.js?v=17" defer></script>
+<script src="../assets/js/motion.js?v=15" defer></script>
+<script src="../assets/js/webgl/ambient-scene.js?v=15" type="module"></script>
+<script src="../assets/js/webgl/page-scene.js?v=15" type="module"></script>
+</body>
+</html>

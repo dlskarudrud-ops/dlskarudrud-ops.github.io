@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fire Vow: Dark Fantasy · 1인 개발 상세 — 이남경</title>
+<title>Fire Vow: Dark Fantasy, 1인 개발 상세 — 이남경</title>
 <meta name="description" content="카드 기반 다크 판타지 생존 게임 Fire Vow: Dark Fantasy. 13개 데이터 테이블 구조, 부위별 상처 시스템, 노드 그래프 텍스트 전투, 인격 스탯 기반 엔딩 분기 설계.">
 <meta name="color-scheme" content="dark light">
 
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Fire Vow: Dark Fantasy · 1인 개발 상세">
-<meta property="og:description" content="15일의 한 런에서 무엇을 얻었는가보다 어떻게 살아남았는가를 기록하는 게임. 기획 · 시스템 · 데이터 설계 전 과정 1인 담당.">
+<meta property="og:title" content="Fire Vow: Dark Fantasy, 1인 개발 상세">
+<meta property="og:description" content="15일의 한 런에서 무엇을 얻었는가보다 어떻게 살아남았는가를 기록하는 게임. 기획, 시스템, 데이터 설계 전 과정 1인 담당.">
 <meta property="og:image" content="../assets/images/firevow-cover.jpeg">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -108,9 +108,12 @@
           <p class="page-hero__sub">카드 기반 다크 판타지 생존</p>
           <p class="page-hero__lede">
             15일의 한 런에서 무엇을 얻었는가보다 <strong>어떻게 살아남았는가</strong>를
-            기록하는 게임. 저주받은 변경에서 카드로 탐험하고 제작하며 밤 · 공포 ·
-            허기 · 상처를 버텨 마왕성에 닿습니다.
+            기록하는 게임. 저주받은 변경에서 카드로 탐험하고 제작하며 밤, 공포,
+            허기, 상처를 버텨 마왕성에 닿습니다.
           </p>
+          <div class="btn-row">
+            <a class="btn btn--secondary" href="https://store.steampowered.com/app/4928070/Fire_Vow_Dark_Fantasy" target="_blank" rel="noopener">Steam 스토어</a>
+          </div>
         </div>
 
         <dl class="page-hero__figures">
@@ -120,7 +123,7 @@
           </div>
           <div>
             <dt class="numeral">3개</dt>
-            <dd>왕 · 용사 · 성녀 서사 루트</dd>
+            <dd>왕, 용사, 성녀 서사 루트</dd>
           </div>
           <div>
             <dt class="numeral">13개</dt>
@@ -128,7 +131,7 @@
           </div>
           <div>
             <dt class="numeral">5개</dt>
-            <dd>한 · 영 · 중 · 일 · 독</dd>
+            <dd>한, 영, 중, 일, 독</dd>
           </div>
         </dl>
       </div>
@@ -142,15 +145,15 @@
       <dl class="fact-strip">
         <div>
           <dt>Role</dt>
-          <dd>1인 단독 개발<br>기획 · 시스템 · 데이터 · 밸런스 · 시나리오 · UI 흐름</dd>
+          <dd>1인 단독 개발<br>기획, 시스템, 데이터, 밸런스, 시나리오, UI 흐름</dd>
         </div>
         <div>
           <dt>Period</dt>
-          <dd>2026.06 — 현재<br>정식 출시까지의 개발 완료</dd>
+          <dd>2026.06 — 2026.11.10</dd>
         </div>
         <div>
           <dt>Team</dt>
-          <dd>1명<br>아트 · 사운드는 AI 활용 후 직접 디렉션</dd>
+          <dd>1명<br>아트, 사운드는 AI 활용 후 직접 디렉션</dd>
         </div>
         <div>
           <dt>Engine</dt>
@@ -158,7 +161,7 @@
         </div>
         <div>
           <dt>Release</dt>
-          <dd>Stove · Steam 데모 출품<br>정식 출시 대기</dd>
+          <dd>Stove, Steam 데모 출품<br>정식 출시</dd>
         </div>
       </dl>
     </div>
@@ -175,13 +178,13 @@
         <li><a href="#loop">핵심 생존 루프</a></li>
         <li><a href="#pillars">설계 기둥</a></li>
         <li><a href="#data">데이터 구조</a></li>
-        <li><a href="#wounds">부위 · 상처</a></li>
+        <li><a href="#wounds">부위, 상처</a></li>
         <li><a href="#combat">조우와 텍스트 전투</a></li>
         <li><a href="#persona">인격 스탯</a></li>
         <li><a href="#endings">엔딩 설계</a></li>
         <li><a href="#balance">밸런스와 난이도</a></li>
         <li><a href="#world">세계와 세 주인공</a></li>
-        <li><a href="#production">아트 · 사운드 디렉션</a></li>
+        <li><a href="#production">아트, 사운드 디렉션</a></li>
       </ol>
     </details>
 
@@ -192,13 +195,13 @@
         <a href="#loop"><span>02</span>핵심 생존 루프</a>
         <a href="#pillars"><span>03</span>설계 기둥</a>
         <a href="#data"><span>04</span>데이터 구조</a>
-        <a href="#wounds"><span>05</span>부위 · 상처</a>
+        <a href="#wounds"><span>05</span>부위, 상처</a>
         <a href="#combat"><span>06</span>조우와 텍스트 전투</a>
         <a href="#persona"><span>07</span>인격 스탯</a>
         <a href="#endings"><span>08</span>엔딩 설계</a>
         <a href="#balance"><span>09</span>밸런스와 난이도</a>
         <a href="#world"><span>10</span>세계와 세 주인공</a>
-        <a href="#production"><span>11</span>아트 · 사운드</a>
+        <a href="#production"><span>11</span>아트, 사운드</a>
       </nav>
 
       <article class="case-body">
@@ -206,7 +209,7 @@
         <!-- 01 OVERVIEW -->
         <section class="case-section" id="overview" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">01 · Overview</span>
+            <span class="eyebrow">01, Overview</span>
             <h2 class="case-section__title">단순 생존이 아니라, 생존의 방식이 남는 게임</h2>
             <p class="case-section__lede">
               목표는 살아남는 것 자체가 아닙니다. 반복된 선택이 인격 스탯으로 누적되고,
@@ -216,13 +219,13 @@
 
           <div class="case-prose">
             <p>
-              2026년 1월 2인 체제로 착수한 신작을 5월에 단독으로 인수해 기획 · 데이터
+              2026년 1월 2인 체제로 착수한 신작을 5월에 단독으로 인수해 기획, 데이터
               구조를 정리했고, 남은 기획 의도를 카드 기반 생존 게임의 방향으로 재구성해
               <strong>Fire Vow: Dark Fantasy</strong>로 발전시켰습니다.
             </p>
             <p>
-              기획 · 시스템 · 데이터 · 밸런스 · 시나리오 · UI 흐름은 직접 설계했고,
-              클라이언트 구현 · 아트워크 · 사운드는 AI를 활용하되 게임의 방향에 맞게
+              기획, 시스템, 데이터, 밸런스, 시나리오, UI 흐름은 직접 설계했고,
+              클라이언트 구현, 아트워크, 사운드는 AI를 활용하되 게임의 방향에 맞게
               <strong>선별하고 디렉션</strong>했습니다. 담당하지 않은 영역은 이 문서에서도
               그렇게 표기합니다.
             </p>
@@ -237,7 +240,7 @@
         <!-- 02 CORE LOOP -->
         <section class="case-section" id="loop" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">02 · Core Loop</span>
+            <span class="eyebrow">02, Core Loop</span>
             <h2 class="case-section__title">핵심 생존 루프</h2>
             <p class="case-section__lede">
               안전한 행동을 고르는 게임이 아니라, 시간과 위험을 읽고 다음 결정을
@@ -252,7 +255,7 @@
             </div>
             <div class="split__col">
               <h3 class="split__label">자원</h3>
-              <p class="case-prose">획득보다 무게 · 부패 · 내구와 사용 순서가 중요합니다.</p>
+              <p class="case-prose">획득보다 무게, 부패, 내구와 사용 순서가 중요합니다.</p>
             </div>
             <div class="split__col">
               <h3 class="split__label">대가</h3>
@@ -271,26 +274,34 @@
             </div>
             <div class="flow__step">
               <h3 class="flow__title">행위 대상</h3>
-              <p class="flow__text">수원 · 폐허 · 광해 덩어리 · 동지 · 랜드마크 확보</p>
+              <p class="flow__text">수원, 폐허, 광해 덩어리, 동지, 랜드마크 확보</p>
             </div>
             <div class="flow__step">
               <h3 class="flow__title">레시피 처리</h3>
-              <p class="flow__text">도구 내구도 · 시간 · 부산물 · 실패 리스크 관리</p>
+              <p class="flow__text">도구 내구도, 시간, 부산물, 실패 리스크 관리</p>
             </div>
             <div class="flow__step">
               <h3 class="flow__title">생존권 확장</h3>
-              <p class="flow__text">불빛 · 음식 · 회복 · 장비로 다음 지역 진입</p>
+              <p class="flow__text">불빛, 음식, 회복, 장비로 다음 지역 진입</p>
             </div>
+          </div>
+
+          <div class="case-prose" id="night-exploration" style="scroll-margin-top: calc(var(--nav-h) + 4rem)">
+            <h3 class="h3">밤에도 탐색할 이유를 만들었습니다</h3>
+            <p>기존 데모에서는 밤이 되면 기본 행동이 제한됐습니다. 9월 데모에서는 일부 채집지에 밤에만 할 수 있는 행동을 넣었습니다.</p>
+            <p>광원이 있으면 야간 채집 성공률이 높아지고, 행동 전에 확률을 확인할 수 있습니다. 야간 행동을 막는 저주의 제한은 유지했습니다.</p>
+            <p>남은 시간과 준비 상태에 따라 밤에 채집을 시도할지 판단할 수 있게 했습니다.</p>
+            <p><a class="link" href="https://steamcommunity.com/games/4928070/announcements/detail/1844751498226498" target="_blank" rel="noopener">Steam 9월 데모 업데이트</a></p>
           </div>
         </section>
 
         <!-- 03 PILLARS -->
         <section class="case-section" id="pillars" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">03 · Design Pillars</span>
+            <span class="eyebrow">03, Design Pillars</span>
             <h2 class="case-section__title">세 개의 설계 기둥</h2>
             <p class="case-section__lede">
-              시스템 · 밸런스 · 시나리오 · 인격이 각각 다른 답을 내지 않도록,
+              시스템, 밸런스, 시나리오, 인격이 각각 다른 답을 내지 않도록,
               세 기둥을 먼저 고정하고 나머지를 그 아래에 배치했습니다.
             </p>
           </header>
@@ -300,7 +311,7 @@
               <span class="pillars__num">01</span>
               <h3 class="pillars__title">데이터 기반 생존 루프</h3>
               <p class="pillars__text">
-                카드 · 맵 · 드랍 · 레시피 · 전투 · 엔딩이 13개 데이터 테이블의 참조
+                카드, 맵, 드랍, 레시피, 전투, 엔딩이 13개 데이터 테이블의 참조
                 구조로 이어지고, 기획 데이터가 그대로 실제 제작 단위가 됩니다.
               </p>
             </div>
@@ -308,7 +319,7 @@
               <span class="pillars__num">02</span>
               <h3 class="pillars__title">선택의 대가</h3>
               <p class="pillars__text">
-                같은 대륙에서도 나눔 · 외면 · 약탈 같은 판단이 인격 스탯과 이후 선택
+                같은 대륙에서도 나눔, 외면, 약탈 같은 판단이 인격 스탯과 이후 선택
                 자격으로 누적됩니다.
               </p>
             </div>
@@ -329,7 +340,7 @@
             </div>
             <div>
               <dt>밸런스</dt>
-              <dd>행동을 시간 · 생존 비용으로 환산</dd>
+              <dd>행동을 시간, 생존 비용으로 환산</dd>
             </div>
             <div>
               <dt>시나리오</dt>
@@ -345,7 +356,7 @@
         <!-- 04 DATA -->
         <section class="case-section" id="data" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">04 · System 01 · Data</span>
+            <span class="eyebrow">04, System 01, Data</span>
             <h2 class="case-section__title">카드가 세계의 실물을 대표한다</h2>
             <p class="case-section__lede">
               카드가 세계의 실물을 대표하고, 테이블이 그 카드의 행위 가능성과 결과를
@@ -359,7 +370,7 @@
             <div class="pipeline__stage">
               <span class="pipeline__label">Authoring</span>
               <h3 class="pipeline__name">Excel Table × 13</h3>
-              <p class="pipeline__desc">카드 · 맵 · 드랍 · 레시피 · 전투 · 엔딩 정의</p>
+              <p class="pipeline__desc">카드, 맵, 드랍, 레시피, 전투, 엔딩 정의</p>
             </div>
             <div class="pipeline__stage">
               <span class="pipeline__label">Import</span>
@@ -369,7 +380,7 @@
             <div class="pipeline__stage">
               <span class="pipeline__label">Runtime</span>
               <h3 class="pipeline__name">Manager Layer</h3>
-              <p class="pipeline__desc">Card · Map · Craft · Combat · Condition · Vitals</p>
+              <p class="pipeline__desc">Card, Map, Craft, Combat, Condition, Vitals</p>
             </div>
           </div>
 
@@ -384,31 +395,31 @@
             </div>
             <div class="split__col">
               <h3 class="split__label">플레이어 선택</h3>
-              <p class="case-prose">드래그 · 조합 · 탐험 · 텍스트 선택 전투가 같은 카드 정본을 사용합니다.</p>
+              <p class="case-prose">드래그, 조합, 탐험, 텍스트 선택 전투가 같은 카드 정본을 사용합니다.</p>
             </div>
           </div>
 
           <div class="table-wrap">
             <table class="spec">
-              <caption>Card 테이블 · 13개 테이블 중 참조의 중심</caption>
+              <caption>Card 테이블, 13개 테이블 중 참조의 중심</caption>
               <thead>
                 <tr><th scope="col">필드</th><th scope="col">역할</th></tr>
               </thead>
               <tbody>
                 <tr><th scope="row"><code>ID</code></th><td>고유 식별자와 타입 대역</td></tr>
                 <tr><th scope="row"><code>NAME</code></th><td>화면 표시명</td></tr>
-                <tr><th scope="row"><code>TYPE</code></th><td>지형 · 재료 · 음식 · 도구 · 장비 분류</td></tr>
-                <tr><th scope="row"><code>ACTIONID</code></th><td>클릭 · 상태 팝업의 단일 행동</td></tr>
-                <tr><th scope="row"><code>GROUP</code></th><td>레시피 입력 · 장비 슬롯 공용 분류</td></tr>
-                <tr><th scope="row"><code>DURABILITY</code></th><td>사용 횟수 · 착용 시간 · 부패 시간</td></tr>
+                <tr><th scope="row"><code>TYPE</code></th><td>지형, 재료, 음식, 도구, 장비 분류</td></tr>
+                <tr><th scope="row"><code>ACTIONID</code></th><td>클릭, 상태 팝업의 단일 행동</td></tr>
+                <tr><th scope="row"><code>GROUP</code></th><td>레시피 입력, 장비 슬롯 공용 분류</td></tr>
+                <tr><th scope="row"><code>DURABILITY</code></th><td>사용 횟수, 착용 시간, 부패 시간</td></tr>
                 <tr><th scope="row"><code>RESULT</code></th><td>상호작용 결과와 후속 카드 연결</td></tr>
-                <tr><th scope="row"><code>OPTIONID</code></th><td>획득 · 소지 · 장착 시 제공 옵션</td></tr>
+                <tr><th scope="row"><code>OPTIONID</code></th><td>획득, 소지, 장착 시 제공 옵션</td></tr>
               </tbody>
             </table>
           </div>
 
           <p class="callout">
-            표시 · 분류 · 행동 · 연결 역할을 한 정본에서 읽도록 두고, 세부 필드는
+            표시, 분류, 행동, 연결 역할을 한 정본에서 읽도록 두고, 세부 필드는
             실제 제작 설계에서 별도로 관리합니다.
           </p>
         </section>
@@ -416,10 +427,10 @@
         <!-- 05 WOUNDS -->
         <section class="case-section" id="wounds" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">05 · System 02 · Body</span>
+            <span class="eyebrow">05, System 02, Body</span>
             <h2 class="case-section__title">몸을 하나의 HP 막대로 두지 않았다</h2>
             <p class="case-section__lede">
-              머리 · 상의 · 하의 · 신발 · 장갑의 다섯 부위로 나누고, 각 부위가 따로
+              머리, 상의, 하의, 신발, 장갑의 다섯 부위로 나누고, 각 부위가 따로
               다치고 곪고 썩게 했습니다. 치료 지연이 곧 다음 탐험의 제약이 됩니다.
             </p>
           </header>
@@ -474,34 +485,34 @@
         <!-- 06 COMBAT -->
         <section class="case-section" id="combat" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">06 · System 03 · Encounter</span>
+            <span class="eyebrow">06, System 03, Encounter</span>
             <h2 class="case-section__title">전투는 별도 씬이 아니라 조우의 한 갈래</h2>
             <p class="case-section__lede">
               전투는 <code class="mono">TextCombat</code> 노드 그래프에서 갈라집니다.
-              대화 · 회피 · 공략 · 공격이 같은 조우의 다른 진입로입니다.
+              대화, 회피, 공략, 공격이 같은 조우의 다른 진입로입니다.
             </p>
           </header>
 
           <div class="flow">
             <div class="flow__step">
-              <h3 class="flow__title">NODE · 진입</h3>
-              <p class="flow__text">몬스터 · NPC · 환경 문맥</p>
+              <h3 class="flow__title">NODE, 진입</h3>
+              <p class="flow__text">몬스터, NPC, 환경 문맥</p>
             </div>
             <div class="flow__step">
-              <h3 class="flow__title">SHOW · 조건</h3>
-              <p class="flow__text">플래그 · 상태 · 자원으로 선택지 표시</p>
+              <h3 class="flow__title">SHOW, 조건</h3>
+              <p class="flow__text">플래그, 상태, 자원으로 선택지 표시</p>
             </div>
             <div class="flow__step">
-              <h3 class="flow__title">COST · 비용</h3>
-              <p class="flow__text">카드 · 내구 · 시간을 원자적으로 예약</p>
+              <h3 class="flow__title">COST, 비용</h3>
+              <p class="flow__text">카드, 내구, 시간을 원자적으로 예약</p>
             </div>
             <div class="flow__step">
-              <h3 class="flow__title">ROLL · 판정</h3>
+              <h3 class="flow__title">ROLL, 판정</h3>
               <p class="flow__text">기본 확률과 조건 보정</p>
             </div>
             <div class="flow__step">
-              <h3 class="flow__title">RESULT · 결과</h3>
-              <p class="flow__text">피해 · 상태 · 플래그 · 후속 노드</p>
+              <h3 class="flow__title">RESULT, 결과</h3>
+              <p class="flow__text">피해, 상태, 플래그, 후속 노드</p>
             </div>
           </div>
 
@@ -528,7 +539,7 @@
         <!-- 07 PERSONA -->
         <section class="case-section" id="persona" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">07 · System 04 · Persona</span>
+            <span class="eyebrow">07, System 04, Persona</span>
             <h2 class="case-section__title">인격 스탯은 도덕 점수표가 아니다</h2>
             <p class="case-section__lede">
               반복해서 어떤 방식으로 살아남았는지의 기록입니다. 같은 대화에서도 무엇을
@@ -572,47 +583,47 @@
         <!-- 08 ENDINGS -->
         <section class="case-section" id="endings" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">08 · System 05 · Endings</span>
+            <span class="eyebrow">08, System 05, Endings</span>
             <h2 class="case-section__title">세 루트가 하나의 질문으로 모인다</h2>
             <p class="case-section__lede">
-              왕 · 용사 · 성녀의 3개 서사 루트가 마왕 이후의 선택을 다르게 해석하지만,
+              왕, 용사, 성녀의 3개 서사 루트가 마왕 이후의 선택을 다르게 해석하지만,
               최종 질문은 왕좌를 받아들일지 거절할지에 모입니다.
             </p>
           </header>
 
           <div class="gallery gallery--wide" data-reveal-group="60">
             <figure class="figure" data-reveal>
-              <div class="media" data-lightbox data-lightbox-caption="왕 루트 · 새로운 마왕 — 힘을 계승해 세계의 빈자리를 자신으로 채웁니다.">
+              <div class="media" data-lightbox data-lightbox-caption="왕 루트, 새로운 마왕 — 힘을 계승해 세계의 빈자리를 자신으로 채웁니다.">
                 <img src="../assets/images/firevow-ending-king.jpeg"
                      alt="왕 루트 엔딩 화면 — 새로운 마왕"
                      width="600" height="338" loading="lazy" decoding="async">
               </div>
               <figcaption class="figure__caption">
-                <strong>왕 · 새로운 마왕</strong>
+                <strong>왕, 새로운 마왕</strong>
                 힘을 계승해 세계의 빈자리를 자신으로 채웁니다.
               </figcaption>
             </figure>
 
             <figure class="figure" data-reveal>
-              <div class="media" data-lightbox data-lightbox-caption="용사 루트 · 빈 왕좌 — 승리 뒤의 권력을 거절하고 왕좌를 비워둡니다.">
+              <div class="media" data-lightbox data-lightbox-caption="용사 루트, 빈 왕좌 — 승리 뒤의 권력을 거절하고 왕좌를 비워둡니다.">
                 <img src="../assets/images/firevow-ending-hero.jpeg"
                      alt="용사 루트 엔딩 화면 — 빈 왕좌"
                      width="600" height="338" loading="lazy" decoding="async">
               </div>
               <figcaption class="figure__caption">
-                <strong>용사 · 빈 왕좌</strong>
+                <strong>용사, 빈 왕좌</strong>
                 승리 뒤의 권력을 거절하고 왕좌를 비워둡니다.
               </figcaption>
             </figure>
 
             <figure class="figure" data-reveal>
-              <div class="media" data-lightbox data-lightbox-caption="성녀 루트 · 참된 빛 — 생존의 대가와 양심을 지켜 다른 질서를 선택합니다.">
+              <div class="media" data-lightbox data-lightbox-caption="성녀 루트, 참된 빛 — 생존의 대가와 양심을 지켜 다른 질서를 선택합니다.">
                 <img src="../assets/images/firevow-ending-saint.jpeg"
                      alt="성녀 루트 엔딩 화면 — 참된 빛"
                      width="600" height="338" loading="lazy" decoding="async">
               </div>
               <figcaption class="figure__caption">
-                <strong>성녀 · 참된 빛</strong>
+                <strong>성녀, 참된 빛</strong>
                 생존의 대가와 양심을 지켜 다른 질서를 선택합니다.
               </figcaption>
             </figure>
@@ -621,7 +632,7 @@
           <dl class="deflist">
             <div>
               <dt>생존 실패</dt>
-              <dd>HP · 허기 · 갈증 · 인간성 · 부위 상태가 런의 종결 조건과 연결됩니다.</dd>
+              <dd>HP, 허기, 갈증, 인간성, 부위 상태가 런의 종결 조건과 연결됩니다.</dd>
             </div>
             <div>
               <dt>왕좌 수락</dt>
@@ -637,7 +648,7 @@
         <!-- 09 BALANCE -->
         <section class="case-section" id="balance" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">09 · System 06 · Balance</span>
+            <span class="eyebrow">09, System 06, Balance</span>
             <h2 class="case-section__title">기준은 하나, 운영은 셋</h2>
             <p class="case-section__lede">
               시작 능력치, 무게, 자원 여유가 달라 같은 규칙 위에서 서로 다른 운영을
@@ -685,7 +696,7 @@
               <p class="case-prose">허용되는 실수의 양과 회복 우선순위를 바꿉니다.</p>
             </div>
             <div class="split__col">
-              <h3 class="split__label">공격 · 방어</h3>
+              <h3 class="split__label">공격, 방어</h3>
               <p class="case-prose">전투를 빨리 끝낼지 피해를 줄일지 선택이 달라집니다.</p>
             </div>
             <div class="split__col">
@@ -695,7 +706,7 @@
           </div>
 
           <header class="case-section__head" style="margin-top: var(--space-6);">
-            <span class="eyebrow">System 07 · Difficulty</span>
+            <span class="eyebrow">System 07, Difficulty</span>
             <h3 class="h3">잠식 난이도 — 적 체력만 올리지 않는다</h3>
             <p class="case-section__lede">
               런 시작 전에 고르는 난도 사다리입니다. 출발 자원, 드랍, 상처, 사건 지속,
@@ -730,7 +741,7 @@
         <!-- 10 WORLD -->
         <section class="case-section" id="world" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">10 · World &amp; Scenario</span>
+            <span class="eyebrow">10, World &amp; Scenario</span>
             <h2 class="case-section__title">변경과 그 너머</h2>
             <p class="case-section__lede">
               안전한 중심지에서 출발해 서부 황무지, 동부 오염 지대, 남부 전장과
@@ -760,7 +771,7 @@
             </div>
             <div>
               <dt>동부 오염</dt>
-              <dd>변이 · 잠식 · 희귀 자원이 함께 등장하는 고위험 구역</dd>
+              <dd>변이, 잠식, 희귀 자원이 함께 등장하는 고위험 구역</dd>
             </div>
             <div>
               <dt>마왕성</dt>
@@ -770,7 +781,7 @@
 
           <h3 class="h3" style="margin-top: var(--space-5);">세 주인공</h3>
           <p class="case-prose">
-            왕 · 용사 · 성녀는 같은 생존 규칙을 공유하지만, 무엇을 잃었고 무엇을
+            왕, 용사, 성녀는 같은 생존 규칙을 공유하지만, 무엇을 잃었고 무엇을
             지키려는지가 선택과 결말의 해석을 바꿉니다. 캐릭터의 차이는 시작 능력치에만
             있지 않습니다.
           </p>
@@ -817,8 +828,8 @@
         <!-- 11 PRODUCTION -->
         <section class="case-section" id="production" data-reveal>
           <header class="case-section__head">
-            <span class="eyebrow">11 · Production</span>
-            <h2 class="case-section__title">아트 · 사운드 디렉션</h2>
+            <span class="eyebrow">11, Production</span>
+            <h2 class="case-section__title">아트, 사운드 디렉션</h2>
             <p class="case-section__lede">
               직접 제작한 영역이 아닙니다. 외부 리소스를 게임의 톤에 맞게 선별하고,
               서로 다른 출처가 하나의 세계처럼 읽히도록 방향을 통일하는 역할을
@@ -828,25 +839,25 @@
 
           <div class="split split--pair">
             <div class="split__col">
-              <h3 class="split__label">Art Direction · 어둠이 무게를 만든다</h3>
+              <h3 class="split__label">Art Direction, 어둠이 무게를 만든다</h3>
               <ul class="facts">
-                <li>세미 리얼 2D 페인팅과 흑색 · 갈색 기반</li>
+                <li>세미 리얼 2D 페인팅과 흑색, 갈색 기반</li>
                 <li>눌린 명암과 낮은 금속 질감으로 소모된 세계 표현</li>
                 <li>정적인 초상으로 상태와 서사를 전달</li>
                 <li>카드는 짧은 시간 안에 기능이 읽히도록 실루엣 우선</li>
               </ul>
-              <p class="meta">검증 기준 · 축소된 카드에서도 실루엣과 기능 역할이 구분되는가.</p>
+              <p class="meta">검증 기준, 축소된 카드에서도 실루엣과 기능 역할이 구분되는가.</p>
             </div>
 
             <div class="split__col">
-              <h3 class="split__label">Sound Direction · 조용한 압박, 읽히는 신호</h3>
+              <h3 class="split__label">Sound Direction, 조용한 압박, 읽히는 신호</h3>
               <ul class="facts">
                 <li>멜로디보다 공간감과 압박을 우선한 BGM</li>
-                <li>위험 · 조우 · 사망은 정보성이 강한 전용 효과음</li>
+                <li>위험, 조우, 사망은 정보성이 강한 전용 효과음</li>
                 <li>영웅적 팡파르를 피하고 생존의 피로를 유지</li>
                 <li>상태 전환은 화면과 소리가 같은 순간에 알림</li>
               </ul>
-              <p class="meta">검증 기준 · 화면을 보지 않아도 위험과 조우 상태가 구분되는가.</p>
+              <p class="meta">검증 기준, 화면을 보지 않아도 위험과 조우 상태가 구분되는가.</p>
             </div>
           </div>
 
@@ -876,7 +887,7 @@
       <div class="case-footer__row">
         <div>
           <p class="case-footer__label">Original Document</p>
-          <p class="case-footer__title">Fire Vow: Dark Fantasy 1인 개발 · 16p</p>
+          <p class="case-footer__title">Fire Vow: Dark Fantasy 1인 개발, 16p</p>
         </div>
         <div class="btn-row">
           <a class="btn btn--secondary" href="../pdf/dark/fire-vow.pdf" data-pdf-variant data-pdf-label="Fire Vow" target="_blank" rel="noopener">PDF로 보기</a>
@@ -912,13 +923,13 @@
     </div>
     <div class="footer__colophon">
       <span>© <span data-year>2026</span> 이남경. All rights reserved.</span>
-      <span>Built with HTML · CSS · JavaScript · WebGL</span>
+      <span>Built with HTML, CSS, JavaScript, WebGL</span>
     </div>
   </div>
 </footer>
 
 <script src="../assets/js/theme.js?v=15" defer></script>
-<script src="../assets/js/main.js?v=16" defer></script>
+<script src="../assets/js/main.js?v=17" defer></script>
 <script src="../assets/js/motion.js?v=15" defer></script>
 <script src="../assets/js/lightbox.js?v=15" defer></script>
 <script src="../assets/js/webgl/ambient-scene.js?v=15" type="module"></script>

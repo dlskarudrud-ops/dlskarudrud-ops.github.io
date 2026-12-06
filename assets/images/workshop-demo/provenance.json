@@ -1,0 +1,59 @@
+{
+  "tool": "Built-in ImageGen",
+  "inputImages": [],
+  "assets": [
+    {
+      "file": "companion.png",
+      "width": 1064,
+      "height": 1478,
+      "sha256": "e528d6a5e86d39cee49537248aea0dd8f8bf2bc652af11d4f5d0ae9a63c0399e",
+      "transparentBackground": true,
+      "prompt": "Use case: stylized-concept\nAsset type: transparent full body game companion sprite\nDesign one original small anthropomorphic forest cat craft apprentice, cream fur, a simple muted teal work apron with copper rivets over a warm oat shirt, quiet confidence and an open gentle expression. Rounded cat silhouette with small pointed ears, relaxed neutral standing pose at three-quarter view, both feet visible, arms down, simple carefully crafted seams. Soft hand-painted stylized 3D game illustration, restrained warm soft daylight and muted greens. Entire centered character in frame, minimal margin; strong clean silhouette for compositing. Actual transparent alpha background around the figure. No other subject, no props, no background, no platform, no drop shadow, no text, no mark."
+    },
+    {
+      "file": "companion-otter.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "8c0507ba442db26399d29d1dc18f0dd6d4d2654084d94dd6799c06656a810cc0",
+      "transparentBackground": true,
+      "prompt": "Use case: stylized-concept\nAsset type: transparent full body character sprite for a woodland craft game.\nCreate a single wholly original small anthropomorphic river otter craft apprentice. Warm oatmeal cream fur with slightly darker caramel muzzle and paws, small rounded ears, prominent broad otter whisker pads, and a long broad tapering tail visible to the right at ground level. Wears a muted cold blue-green apron with aged copper buttons and a pocket over an undyed linen shirt. Calm curious look, both short feet visible, relaxed arms, standing upright facing three quarters toward camera. Hand-painted stylized 3D miniature diorama, tactile fur and woven cloth, soft warm diffuse daylight, warm cream and sage palette. Center the whole character with breathing room around the ears and feet in a vertical canvas. Real transparent alpha background. No props, scene, ground, text, logos, or shadows outside the silhouette."
+    },
+    {
+      "file": "companion-bird.png",
+      "width": 1230,
+      "height": 1278,
+      "sha256": "7d3463771e5a32b257656148ad08e5142fd7c57cce0d9ddba0d34785ff8eb369",
+      "transparentBackground": true,
+      "prompt": "Use case: stylized-concept\nAsset type: transparent full body character sprite for a woodland craft game.\nCreate a single wholly original small plump woodland sparrow craft apprentice, with matte walnut and cinnamon feathers, cream throat and rounded chest, short dark beak, bright small eyes, short folded feathered wings, and a simple muted mustard linen neck scarf tied to one side. Bird anatomy with a squat round body, both tiny orange-brown feet visible, neutral standing pose at a three-quarter camera. Hand-painted stylized 3D miniature diorama, softly textured fine feathers and woven linen in warm diffuse daylight, earthy warm neutrals and small muted mustard accent. Entire character comfortably centered with breathing room around head and feet. Real transparent alpha background. No props, scene, ground, text, logos, or shadows outside the silhouette."
+    }
+  ],
+  "walkAnimations": [
+    {
+      "file": "companion-walk.webp",
+      "inputImage": "companion.png",
+      "frameCount": 4,
+      "frameWidth": 245,
+      "frameHeight": 200,
+      "sha256": "57851e66a5bbdb9f1da0a36074f624bf77201826216c57477c94818ef545b596",
+      "prompt": "Use case: stylized-concept. Asset type: production game walk cycle sprite strip. Reference image is the character identity reference: cream anthropomorphic cat apprentice wearing a muted green apron, tan shirt, brown rolled trousers, bare furry paws. Create precisely four separate whole-body frames of the SAME character in a SINGLE horizontal row on a genuinely transparent background, no other characters or scenery. Each frame faces screen right three-quarter at the same camera angle with the same scale, outfit, fur color, face, silhouette and soft hand-painted lighting as the reference. From left to right the four distinct poses are left foot forward and right arm forward, passing pose with feet close and torso slightly up, right foot forward and left arm forward, passing pose with feet close and torso slightly up. For a bird the legs take short alternating steps and wings swing gently. Match footprint/contact height across all four frames. Each sprite stays entirely within its own quarter of the canvas with clear transparent gutters, the same center baseline, and no contact with neighboring sprites. Horizontal landscape strip as wide as possible. No shadow, no ground, no labels, no grids or sheet decorations. Whole body from top to feet in every frame. This strip is edited and played at ~100 pixels character height."
+    },
+    {
+      "file": "companion-otter-walk.webp",
+      "inputImage": "companion-otter.png",
+      "frameCount": 4,
+      "frameWidth": 245,
+      "frameHeight": 216,
+      "sha256": "660ce0824b62de72a40a18ecb951573ef4253172f6a23ac8949521458142ccca",
+      "prompt": "Use case: stylized-concept. Asset type: production game walk cycle sprite strip. Reference image is the character identity reference: small anthropomorphic brown otter workroom companion, match the exact face and clothing from the reference. Create precisely four separate whole-body frames of the SAME character in a SINGLE horizontal row on a genuinely transparent background, no other characters or scenery. Each frame faces screen right three-quarter at the same camera angle with the same scale, outfit, fur color, face, silhouette and soft hand-painted lighting as the reference. From left to right the four distinct poses are left foot forward and right arm forward, passing pose with feet close and torso slightly up, right foot forward and left arm forward, passing pose with feet close and torso slightly up. For a bird the legs take short alternating steps and wings swing gently. Match footprint/contact height across all four frames. Each sprite stays entirely within its own quarter of the canvas with clear transparent gutters, the same center baseline, and no contact with neighboring sprites. Horizontal landscape strip as wide as possible. No shadow, no ground, no labels, no grids or sheet decorations. Whole body from top to feet in every frame. This strip is edited and played at ~100 pixels character height."
+    },
+    {
+      "file": "companion-bird-walk.webp",
+      "inputImage": "companion-bird.png",
+      "frameCount": 4,
+      "frameWidth": 245,
+      "frameHeight": 150,
+      "sha256": "5c9a984e7298ea3b5a3742be26f8da9f10c81f1b8c20f52fb6a6e98ff2293cdf",
+      "prompt": "Use case: stylized-concept. Asset type: production game walk cycle sprite strip. Reference image is the character identity reference: small anthropomorphic sparrow workroom companion, match the plumage, silhouette and clothes from the reference. Create precisely four separate whole-body frames of the SAME character in a SINGLE horizontal row on a genuinely transparent background, no other characters or scenery. Each frame faces screen right three-quarter at the same camera angle with the same scale, outfit, fur color, face, silhouette and soft hand-painted lighting as the reference. From left to right the four distinct poses are left foot forward and right arm forward, passing pose with feet close and torso slightly up, right foot forward and left arm forward, passing pose with feet close and torso slightly up. For a bird the legs take short alternating steps and wings swing gently. Match footprint/contact height across all four frames. Each sprite stays entirely within its own quarter of the canvas with clear transparent gutters, the same center baseline, and no contact with neighboring sprites. Horizontal landscape strip as wide as possible. No shadow, no ground, no labels, no grids or sheet decorations. Whole body from top to feet in every frame. This strip is edited and played at ~100 pixels character height."
+    }
+  ]
+}

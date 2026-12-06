@@ -1,0 +1,12 @@
+.workshop-preview__frame {
+  display: block;
+  width: 100%;
+  height: 42rem;
+  min-width: 0;
+  border: 0;
+  scroll-margin-top: calc(var(--nav-h) + var(--space-3));
+}
+
+@media print {
+  .workshop-preview__frame { display: none !important; }
+}

@@ -329,6 +329,8 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.system-loop__label { text-transform: none; }
+
 .system-loop__head {
   display: flex;
   justify-content: space-between;
@@ -454,6 +456,15 @@
 .hero__summary b {
   color: var(--text-primary);
   font-weight: 600;
+}
+
+.hero__experience {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-eyebrow);
+  line-height: 1.6;
 }
 
 /* Compact masthead rail at the foot of the hero */
@@ -587,11 +598,26 @@
    -------------------------------------------------------------------------- */
 
 .profile {
+  --profile-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: clamp(2rem, 1rem + 4vw, 5rem);
+  grid-template-columns: var(--profile-columns);
+  gap: var(--space-6) 0;
   align-items: start;
 }
+
+.profile__projects {
+  grid-column: 1 / -1;
+  border: 1px solid var(--border-strong);
+}
+
+.profile__project {
+  display: grid;
+  grid-template-columns: var(--profile-columns);
+}
+
+.profile__project + .profile__project { border-top: 1px solid var(--border-strong); }
+
+.profile__copy { padding: var(--space-5); }
 
 .profile__body {
   display: grid;
@@ -599,39 +625,43 @@
   max-width: var(--measure-narrow);
 }
 
-.profile__body p {
+.profile__body p,
+.profile__copy {
   color: var(--text-secondary);
   text-wrap: pretty;
 }
 
-.profile__body p strong {
+.profile__body strong,
+.profile__copy strong {
   color: var(--text-primary);
   font-weight: 600;
 }
 
-.profile__aside {
+.profile__note { padding-inline: var(--space-5); }
+
+.profile__scope {
   display: grid;
-  gap: var(--space-6);
+  border-inline-start: 1px solid var(--border-strong);
 }
 
-/* Scope figures — real counts drawn from the source documents, kept compact */
-.scope {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.profile__genre {
+  color: var(--accent);
+  font-weight: 600;
 }
 
-.scope > div {
-  padding: var(--space-4) var(--space-4) calc(var(--space-4) + 0.15rem);
+.profile__scope > div {
+  padding: var(--space-5) clamp(0.65rem, 1.55vw, 1.4rem);
 }
 
-.scope dt {
-  font-size: var(--fs-heading);
+.profile__scope dt {
+  font-size: clamp(1.15rem, 2vw, 2rem);
   font-weight: 650;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
-.scope dd {
+.profile__scope dd {
   margin-top: 0.35rem;
   font-size: var(--fs-eyebrow);
   color: var(--text-muted);
@@ -639,10 +669,26 @@
   letter-spacing: 0.01em;
 }
 
+.profile__scope-detail {
+  display: inline-block;
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
 @media (max-width: 860px) {
   .profile {
-    grid-template-columns: minmax(0, 1fr);
+    --profile-columns: minmax(0, 1fr);
   }
+
+  .profile__copy { padding: var(--space-4); }
+  .profile__scope {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .profile__scope > div { padding-block: var(--space-3); }
+  .profile__note { padding-inline: 0; }
 }
 
 /* --------------------------------------------------------------------------
@@ -915,6 +961,11 @@
   margin-top: 0.35rem;
 }
 
+.timeline__period .timeline__role-label {
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
 .timeline__main {
   display: grid;
   gap: var(--space-3);
@@ -1140,11 +1191,10 @@
 }
 
 .contact__statement {
-  font-size: var(--fs-heading);
+  font-size: var(--fs-sub);
   line-height: 1.34;
   letter-spacing: -0.024em;
   font-weight: 650;
-  max-width: 18ch;
   text-wrap: balance;
 }
 

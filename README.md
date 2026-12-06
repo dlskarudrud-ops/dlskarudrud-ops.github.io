@@ -1,7 +1,21 @@
-# 이남경 · 시스템 / 전투 기획 포트폴리오
+# 이남경, 시스템 / 전투 기획 포트폴리오
 
 정적 HTML / CSS / JavaScript 웹 포트폴리오입니다. 빌드 도구 없이 파일을 그대로
 올리면 동작하며, GitHub Pages에 바로 배포할 수 있습니다.
+
+## 작업실 체험
+
+홈의 핵심 역량과 실무 포트폴리오 사이에서 캐릭터를 바꾸고 소품을 배치합니다.
+조작 화면은 `prototypes/small-workshop/`에 있습니다.
+
+마이룸 시안의 조작 방식만 참고했습니다. 방, 가구, 캐릭터는 포트폴리오용으로 제작했습니다.
+생성 프롬프트와 파일 해시는 `assets/images/workshop-demo/provenance.json`에 있습니다.
+
+프로필 문서 PDF는 HTML 내용에서 다시 생성합니다.
+
+```powershell
+python scripts/build_profile_pdfs.py
+```
 
 ## 구조
 
@@ -20,8 +34,8 @@ web/
 │   ├── combat-module-table.html      전투 모듈 테이블
 │   ├── combat-presentation.html 캐릭터 연출
 │   ├── turn-limit-damage-measure.html   턴 제한 피해 측정 콘텐츠
-│   ├── tower.html              타워
-│   └── tower-ui.html           타워 UI
+│   ├── tower.html              타워 시스템 설계와 UI 프로토타입
+│   └── tower-ui.html           이전 타워 UI 주소 연결
 │
 ├── assets/
 │   ├── css/
@@ -64,8 +78,7 @@ web/
 | 전투 모듈 테이블 | `documents/combat-module-table.html` | `pdf/{테마}/combat-module-table.pdf` |
 | 캐릭터 연출 | `documents/combat-presentation.html` | `pdf/{테마}/combat-presentation.pdf` · `pptx/combat-presentation.pptx` |
 | 턴 제한 피해 측정 콘텐츠 | `documents/turn-limit-damage-measure.html` | `pdf/{테마}/turn-limit-damage-measure.pdf` |
-| 타워 | `documents/tower.html` | `pdf/{테마}/tower.pdf` |
-| 타워 UI | `documents/tower-ui.html` | `pdf/{테마}/tower-ui.pdf` |
+| 타워 시스템 & UI | `documents/tower.html` | `pdf/{테마}/tower.pdf` |
 
 `data-pdf-variant`가 붙은 링크는 현재 테마에 맞춰 `pdf/dark/` ↔ `pdf/light/`
 경로를 바꿉니다. JavaScript가 없으면 다크 버전이 그대로 열립니다.

@@ -207,7 +207,7 @@
       if (label) {
         link.setAttribute(
           "title",
-          label + " · " + (wanted === "light" ? "화이트 모드 PDF" : "다크 모드 PDF")
+          label + ", " + (wanted === "light" ? "화이트 모드 PDF" : "다크 모드 PDF")
         );
       }
     });
