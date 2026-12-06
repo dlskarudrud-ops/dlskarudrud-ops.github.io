@@ -773,6 +773,22 @@ table.spec .numeral {
   white-space: nowrap;
 }
 
+#daily-survival-budget {
+  scroll-margin-top: calc(var(--nav-h) + 4rem);
+}
+
+@media (max-width: 640px) {
+  #daily-survival-budget .spec {
+    min-width: 0;
+  }
+
+  #daily-survival-budget .spec :is(th, td) {
+    padding: 0.45rem 0.4rem;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+
 /* --------------------------------------------------------------------------
    8. Callout
    -------------------------------------------------------------------------- */

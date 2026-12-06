@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
-<link rel="stylesheet" href="../assets/css/project.css?v=15">
+<link rel="stylesheet" href="../assets/css/project.css?v=16">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 
 <script>
@@ -703,6 +703,31 @@
               <h3 class="split__label">무게</h3>
               <p class="case-prose">탐험 거리와 귀환 시점, 제작 재료의 우선순위를 바꿉니다.</p>
             </div>
+          </div>
+
+          <div id="daily-survival-budget" class="case-prose">
+            <h3 class="h3">출발 전에 물을 챙길 기준</h3>
+            <p>해가 지기까지 7시간, 허기 여유 8시간, 갈증 여유 5시간으로 출발한다고 가정했습니다. 행동에 쓴 시간만큼 허기와 갈증 여유가 줄고, 식수 확보에는 1시간이 들며 갈증 여유를 3시간 회복합니다.</p>
+            <div class="table-wrap">
+              <table class="spec">
+                <caption>15일 런 중 하루 행동 예산, 공개용 가정 수치</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">행동 순서</th>
+                    <th scope="col">소요 시간</th>
+                    <th scope="col">일몰까지</th>
+                    <th scope="col">남은 허기 여유</th>
+                    <th scope="col">남은 갈증 여유</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">기본 탐험</th><td class="numeral">3시간</td><td class="numeral">4시간</td><td class="numeral">5시간</td><td class="numeral">2시간</td></tr>
+                  <tr><th scope="row">기본 탐험 후 추가 탐험</th><td class="numeral">6시간</td><td class="numeral">1시간</td><td class="numeral">2시간</td><td>1시간 부족</td></tr>
+                  <tr><th scope="row">기본 탐험 후 식수 확보, 추가 탐험</th><td class="numeral">7시간</td><td class="numeral">0시간</td><td class="numeral">1시간</td><td class="numeral">1시간</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>기본 탐험 뒤에 바로 더 들어가면 갈증 여유가 1시간 부족합니다. 식수 확보에 1시간을 쓰고 추가 탐험을 하려면 일몰 전 시간을 모두 쓰게 됩니다. 이 경로에서 갈증 여유를 1시간 남기려면 물을 3시간분 확보해야 합니다.</p>
           </div>
 
           <header class="case-section__head" style="margin-top: var(--space-6);">

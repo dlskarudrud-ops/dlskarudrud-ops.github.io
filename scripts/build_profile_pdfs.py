@@ -475,7 +475,10 @@ class Profile:
         story = [PageBreak()]
         section_id = section.get("id")
         for child in section:
-            if section_id == "balance" and child.tag == "header" and child.find("h3") is not None:
+            if section_id == "balance" and (
+                child.get("id") == "daily-survival-budget"
+                or (child.tag == "header" and child.find("h3") is not None)
+            ):
                 story.append(PageBreak())
             if section_id == "world" and child.tag == "figure":
                 story.extend(self.figure(child, self.width, 227) + [Spacer(1, 10)])
