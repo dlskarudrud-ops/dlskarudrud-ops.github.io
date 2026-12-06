@@ -75,7 +75,7 @@ web/
 
 ## 문서 연결 방식
 
-각 PDF는 웹 페이지와 원본 두 갈래로 제공합니다.
+각 문서는 웹에서 읽을 수 있습니다. 화이트모드 PDF는 홈의 전체 자료 ZIP에서 받습니다.
 
 | 문서 | 웹 버전 | 원본 PDF |
 | --- | --- | --- |
@@ -90,8 +90,8 @@ web/
 | 턴 제한 피해 측정 콘텐츠 | `documents/turn-limit-damage-measure.html` | `pdf/{테마}/turn-limit-damage-measure.pdf` |
 | 타워 시스템 & UI | `documents/tower.html` | `pdf/{테마}/tower.pdf` |
 
-`data-pdf-variant`가 붙은 링크는 현재 테마에 맞춰 `pdf/dark/` ↔ `pdf/light/`
-경로를 바꿉니다. JavaScript가 없으면 다크 버전이 그대로 열립니다.
+`data-pptx-variant`가 붙은 캐릭터 연출 다운로드는 현재 테마에 맞는 PPTX를 제공합니다.
+JavaScript가 없으면 다크 PPTX를 받습니다.
 
 위 다섯 문서의 PDF도 기존 포트폴리오와 같은 16:9 형식으로 다크, 화이트 두 판을 제공합니다.
 

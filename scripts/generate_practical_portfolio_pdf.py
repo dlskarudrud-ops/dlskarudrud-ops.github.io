@@ -435,7 +435,7 @@ def add_tactical_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> N
         "일일 피해 측정과 보상 정산 규칙",
     )
 
-    draw_header(c, "01 / COMBAT & DATA", "전투 종료와 보상 데이터", "누적 피해량을 기록하고 결과 등급으로 회차 지급량을 결정합니다.", 2, total)
+    draw_header(c, "01 / COMBAT & DATA", "누적 피해량 집계와 전투 종료 조건", "결과 등급으로 회차 지급량을 결정합니다.", 2, total)
     draw_table(c, styles, MARGIN_X, 378,
         ["전투 항목", "처리"],
         [
@@ -493,7 +493,7 @@ def add_tactical_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> N
         ["시점", "처리"],
         [
             ["Daily 초기화", "서버 기준 Daily 초기화 업데이트 시점에 일일 상태와 보상 누적값을 초기화."],
-            ["초기화 직전 진입", "종료 시각이 아니라 전투 시작 시점의 Daily 상태로 정산."],
+            ["초기화 직전 진입", "전투 시작 시점의 일일 상태로 정산합니다."],
         ], [170, 678], row_padding=6.5)
     draw_cards(c, styles, [
         ("클라이언트", "대미지 선계산", "실드 버프가 흡수한 피해는 제외하고 독, 출혈 등 디버프 피해는 포함합니다. 계산 결과를 패킷으로 전송합니다."),

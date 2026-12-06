@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="assets/css/global.css?v=16">
-<link rel="stylesheet" href="assets/css/home.css?v=26">
+<link rel="stylesheet" href="assets/css/home.css?v=27">
 <link rel="stylesheet" href="assets/css/print.css?v=15" media="print">
 
 <script>
@@ -60,6 +60,7 @@
       <a class="nav__link" href="#experience">경력</a>
       <a class="nav__link" href="#work">프로젝트</a>
       <a class="nav__link" href="#contact">연락</a>
+      <a class="btn btn--secondary nav__download print-hide" href="downloads/portfolio-white.zip?v=2" download="이남경_포트폴리오_화이트모드.zip">전체 자료 ZIP</a>
     </nav>
     <div class="nav__actions">
       <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="true" aria-label="테마 전환">
@@ -78,6 +79,7 @@
   <a href="#experience">경력</a>
   <a href="#work">프로젝트</a>
   <a href="#contact">연락</a>
+  <a class="print-hide" href="downloads/portfolio-white.zip?v=2" download="이남경_포트폴리오_화이트모드.zip">전체 자료 ZIP</a>
 </nav>
 
 <main id="main">
@@ -92,7 +94,10 @@
         <div class="hero__identity">
           <span class="eyebrow">Content &amp; Systems Designer</span>
 
-          <h1 class="hero__name">이남경</h1>
+          <div class="hero__name-row">
+            <h1 class="hero__name">이남경</h1>
+            <a class="btn btn--secondary hero__download print-hide" href="downloads/portfolio-white.zip?v=2" download="이남경_포트폴리오_화이트모드.zip">전체 자료 ZIP</a>
+          </div>
 
           <div class="hero__role-row">
             <p class="hero__name-role">콘텐츠 &amp; 시스템 기획자</p>
@@ -183,7 +188,6 @@
           </div>
           <div class="docs__actions">
             <a class="btn btn--secondary" href="resume.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/resume.pdf" data-pdf-variant data-pdf-label="이력서" target="_blank" rel="noopener">PDF로 보기</a>
           </div>
         </div>
         <div class="docs__row" data-reveal>
@@ -192,7 +196,6 @@
           </div>
           <div class="docs__actions">
             <a class="btn btn--secondary" href="documents/career.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/career.pdf" data-pdf-variant data-pdf-label="경력 기술서" target="_blank" rel="noopener">PDF로 보기</a>
           </div>
         </div>
         <div class="docs__row print-hide" data-reveal>
@@ -201,7 +204,7 @@
             <p class="docs__desc">화이트모드 PDF &amp; 편집 가능한 PPTX</p>
           </div>
           <div class="docs__actions">
-            <a class="btn btn--secondary" href="downloads/portfolio-white.zip" download="이남경_포트폴리오_화이트모드.zip">ZIP 다운로드</a>
+            <a class="btn btn--secondary" href="downloads/portfolio-white.zip?v=2" download="이남경_포트폴리오_화이트모드.zip">ZIP 다운로드</a>
           </div>
         </div>
       </div>
@@ -347,7 +350,7 @@
         <h2 class="section-head__title" id="workshop-heading">캐주얼 여성향 꾸미기 게임 프로토타이핑 예시</h2>
         <p class="section-head__note">가구 배치, 회전, 수납과 배치 확정 흐름을 확인할 수 있는 공개용 예시입니다.</p>
       </div>
-      <iframe class="workshop-preview__frame print-hide" title="작업실, 8×8 배치" src="prototypes/small-workshop/index.html?embedded&amp;v=12" loading="lazy"></iframe>
+      <iframe class="workshop-preview__frame print-hide" title="작업실, 8×8 배치" src="prototypes/small-workshop/index.html?embedded&amp;v=14" loading="lazy"></iframe>
     </div>
   </section>
 
@@ -368,7 +371,6 @@
           </div>
           <div class="docs__actions">
             <a class="btn btn--secondary" href="documents/tower.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/tower.pdf" data-pdf-variant data-pdf-label="타워" target="_blank" rel="noopener">PDF로 보기</a>
           </div>
         </div>
         <div class="docs__row" data-reveal>
@@ -378,7 +380,6 @@
           </div>
           <div class="docs__actions">
             <a class="btn btn--secondary" href="documents/combat-module-table.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/combat-module-table.pdf" data-pdf-variant data-pdf-label="전투 모듈 테이블" target="_blank" rel="noopener">PDF로 보기</a>
           </div>
         </div>
 
@@ -389,7 +390,6 @@
           </div>
           <div class="docs__actions">
             <a class="btn btn--secondary" href="documents/combat-presentation.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/combat-presentation.pdf" data-pdf-variant data-pdf-label="캐릭터 연출" target="_blank" rel="noopener">PDF로 보기</a>
             <a class="btn btn--quiet" href="pptx/combat-presentation.pptx" data-pptx-variant download>PPTX</a>
           </div>
         </div>
@@ -401,7 +401,6 @@
           </div>
           <div class="docs__actions">
             <a class="btn btn--secondary" href="documents/turn-limit-damage-measure.html">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/turn-limit-damage-measure.pdf" data-pdf-variant data-pdf-label="턴 제한 피해 측정 콘텐츠" target="_blank" rel="noopener">PDF로 보기</a>
           </div>
         </div>
 
@@ -417,7 +416,6 @@
         <div class="section-head__row">
           <h2 class="section-head__title">경력</h2>
           <div class="btn-row" role="group" aria-label="전체 경력 기술서">
-            <a class="btn btn--quiet" href="pdf/dark/career.pdf" data-pdf-variant data-pdf-label="경력 기술서" target="_blank" rel="noopener">PDF로 보기</a>
           </div>
         </div>
       </div>
@@ -459,7 +457,6 @@
           </div>
           <div class="timeline__actions" role="group" aria-label="Fire Vow 자료">
             <a class="btn btn--secondary" href="projects/fire-vow.html" aria-label="Fire Vow 웹으로 보기">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/fire-vow.pdf" data-pdf-variant data-pdf-label="Fire Vow" target="_blank" rel="noopener" aria-label="Fire Vow PDF로 보기, 새 창">PDF로 보기</a>
           </div>
         </article>
 
@@ -501,7 +498,6 @@
           </div>
           <div class="timeline__actions" role="group" aria-label="Project_Taimanin Squad 자료">
             <a class="btn btn--secondary" href="projects/project-taimanin-squad.html" aria-label="Project_Taimanin Squad 웹으로 보기">웹으로 보기</a>
-            <a class="btn btn--quiet" href="pdf/dark/project-taimanin-squad.pdf" data-pdf-variant data-pdf-label="Project_Taimanin Squad" target="_blank" rel="noopener" aria-label="Project_Taimanin Squad PDF로 보기, 새 창">PDF로 보기</a>
           </div>
         </article>
 
@@ -560,7 +556,6 @@
                   <span class="work-card__role-label">My Role</span>
                   <div class="btn-row">
                     <a class="btn btn--secondary" href="projects/project-taimanin-squad.html">웹으로 보기</a>
-                    <a class="btn btn--quiet" href="pdf/dark/project-taimanin-squad.pdf" data-pdf-variant data-pdf-label="Project_Taimanin Squad" target="_blank" rel="noopener">PDF로 보기</a>
                   </div>
                 </div>
                 <span class="work-card__role-value">
@@ -597,9 +592,7 @@
               <span class="eyebrow">Solo Development, 2026.06 — 2026.11.10</span>
               <h3 class="work-card__title">Fire Vow: Dark Fantasy</h3>
               <p class="work-card__context">
-                저주받은 변경에서 카드로 탐험하고 제작하며 밤, 공포, 허기, 상처를
-                버텨 마왕성에 닿는 15일의 생존 서사. 무엇을 얻었는가보다
-                어떻게 살아남았는가를 기록합니다.
+                15일 동안 카드로 탐험하고 물자를 제작합니다. 허기, 갈증, 상처를 관리하며 마왕성으로 향합니다.
               </p>
 
               <div class="work-card__role">
@@ -607,7 +600,6 @@
                   <span class="work-card__role-label">My Role</span>
                   <div class="btn-row">
                     <a class="btn btn--secondary" href="projects/fire-vow.html">웹으로 보기</a>
-                    <a class="btn btn--quiet" href="pdf/dark/fire-vow.pdf" data-pdf-variant data-pdf-label="Fire Vow" target="_blank" rel="noopener">PDF로 보기</a>
                   </div>
                 </div>
                 <span class="work-card__role-value">
@@ -640,7 +632,6 @@
             <h3 class="h3">포스트모템</h3>
             <div class="btn-row">
               <a class="btn btn--secondary" href="documents/postmortem.html">웹으로 보기</a>
-              <a class="btn btn--quiet" href="pdf/dark/postmortem.pdf" data-pdf-variant data-pdf-label="포스트모템" target="_blank" rel="noopener">PDF로 보기</a>
             </div>
           </div>
           <p>
@@ -709,7 +700,7 @@
 </footer>
 
 <script src="assets/js/theme.js?v=15" defer></script>
-<script src="assets/js/main.js?v=18" defer></script>
+<script src="assets/js/main.js?v=19" defer></script>
 <script src="assets/js/motion.js?v=15" defer></script>
 <script src="assets/js/webgl/ambient-scene.js?v=15" type="module"></script>
 <script src="assets/js/webgl/scene.js?v=15" type="module"></script>

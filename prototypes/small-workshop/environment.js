@@ -22,6 +22,13 @@ const roomEnvironment = (() => {
   };
   const canvas = document.getElementById("room-surface");
   const ctx = canvas.getContext("2d");
+  const leftWall = { outerX: 147, outerTop: 408, cornerX: 724, cornerTop: 95, height: 329 };
+  const wallSlope = (leftWall.cornerTop - leftWall.outerTop) / (leftWall.cornerX - leftWall.outerX);
+  const boardHeight = 11;
+  const frameWidth = 176;
+  const frameHeight = 138;
+  const frameClearance = 12;
+  const windows = new Map();
   const lists = {
     wall: document.getElementById("wall-colors"),
     floor: document.getElementById("floor-colors")
@@ -50,10 +57,77 @@ const roomEnvironment = (() => {
   }
 
   function wall(color) {
-    fill([[147, 408], [724, 95], [724, 424], [147, 737]], color);
+    const { outerX, outerTop, cornerX, cornerTop, height } = leftWall;
+    fill([[outerX, outerTop], [cornerX, cornerTop], [cornerX, cornerTop + height], [outerX, outerTop + height]], color);
     fill([[724, 95], [1301, 408], [1301, 737], [724, 424]], shade(color, -24));
     fill([[147, 408], [724, 95], [1301, 408], [1301, 415], [724, 102], [147, 415]], shade(color, 18));
     fill([[147, 726], [724, 413], [1301, 726], [1301, 737], [724, 424], [147, 737]], "#ad8263");
+  }
+
+  function windowSprite(rotation = 0) {
+    const handedness = rotation % 2;
+    if (windows.has(handedness)) return windows.get(handedness);
+
+    const inset = 5;
+    const slant = (frameWidth + 2 * inset) * Math.abs(wallSlope);
+    const sprite = document.createElement("canvas");
+    sprite.width = frameWidth + 2 * inset;
+    sprite.height = Math.ceil(frameHeight + slant + 2 * inset);
+    const paint = sprite.getContext("2d");
+    paint.setTransform(1, wallSlope, 0, 1, inset, (sprite.height - frameHeight - wallSlope * frameWidth) / 2);
+
+    function rect(x, y, width, height, color) {
+      paint.fillStyle = color;
+      paint.fillRect(x, y, width, height);
+    }
+
+    rect(-2, 3, frameWidth + 4, frameHeight + 2, "#8b946c");
+    rect(0, 0, frameWidth, frameHeight, "#604b3f");
+    rect(3, 3, frameWidth - 6, frameHeight - 6, "#c3926e");
+    rect(5, 5, frameWidth - 10, 4, "#e4bc8e");
+    rect(5, 9, 4, frameHeight - 18, "#e4bc8e");
+    rect(9, frameHeight - 8, frameWidth - 14, 3, "#936849");
+    rect(10, 10, frameWidth - 20, frameHeight - 20, "#798c76");
+
+    const glass = paint.createLinearGradient(0, 13, 0, frameHeight - 13);
+    glass.addColorStop(0, "#b1d4cc");
+    glass.addColorStop(.48, "#8cae9f");
+    glass.addColorStop(1, "#618f8b");
+    rect(13, 13, frameWidth - 26, frameHeight - 26, glass);
+    rect(13, 19, frameWidth - 26, 6, "#c2dfd0");
+    rect(handedness ? frameWidth - 47 : 22, 28, 25, 3, "#c8ded3");
+
+    const middle = frameWidth / 2;
+    const rail = frameHeight / 2;
+    rect(13, rail - 2, frameWidth - 26, 5, "#e3c299");
+    rect(middle - 3, 11, 6, frameHeight - 22, "#e3c299");
+    rect(middle + 2, 13, 2, frameHeight - 26, "#98795d");
+    const handle = handedness ? middle + 8 : middle - 13;
+    rect(handle, rail + 10, 5, 12, "#866143");
+    rect(handle + 1, rail + 10, 3, 9, "#f0cb85");
+    rect(-1, frameHeight - 4, frameWidth + 2, 4, "#a97353");
+
+    const result = { src: sprite.toDataURL(), width: sprite.width, height: sprite.height };
+    windows.set(handedness, result);
+    return result;
+  }
+
+  function windowPosition(x, y) {
+    const halfWidth = frameWidth / 2 + frameClearance;
+    const halfHeight = frameHeight / 2 + frameClearance;
+    const { outerX, outerTop, cornerX, height } = leftWall;
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const px = clamp(x * canvas.width / 100, outerX + halfWidth, cornerX - halfWidth);
+    const top = outerTop + wallSlope * (px - outerX);
+    const py = clamp(y * canvas.height / 100, top + halfHeight, top + height - boardHeight - halfHeight);
+    return { x: px / canvas.width * 100, y: py / canvas.height * 100 };
+  }
+
+  function shiftWindow(item, { dx, dy }) {
+    const { x, y } = windowPosition(item.x, item.y);
+    const destination = windowPosition(x + dx, y);
+    const projectedShift = (destination.x - x) * canvas.width / canvas.height * wallSlope;
+    return windowPosition(destination.x, y + dy + projectedShift);
   }
 
   function floorPoint(row, col) {
@@ -104,5 +178,5 @@ const roomEnvironment = (() => {
     if (values.floor) floor(palettes.floor[values.floor].color);
   }
 
-  return { defaults, isValid, draw };
+  return { defaults, isValid, draw, windowPosition, windowSprite, shiftWindow };
 })();

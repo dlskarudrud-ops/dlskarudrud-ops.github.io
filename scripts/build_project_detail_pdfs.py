@@ -92,13 +92,7 @@ class ProjectDetail(Profile):
             if section.get("id") == "production":
                 story.append(PageBreak())
                 for child in section:
-                    if "pullquote" in classes(child):
-                        story += [PageBreak(), self.label("Fire Vow: Dark Fantasy")]
-                        story.append(self.paragraph(child, "h1"))
-                    else:
-                        story.extend(self.blocks(child, self.width))
-                cover = main.find(".//figure[@class='page-hero__visual']")
-                story.extend(self.figure(cover, self.width, 210))
+                    story.extend(self.blocks(child, self.width))
                 store = next(link for link in main.iter("a")
                              if "store.steampowered.com/app/4928070" in link.get("href", ""))
                 story += [Spacer(1, 9), self.label(store.text_content().strip())]

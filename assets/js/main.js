@@ -1,6 +1,6 @@
 /**
  * main.js — navigation, section tracking, pointer-reactive cards,
- * theme-matched PDF links and small page utilities.
+ * theme-matched presentation links and small page utilities.
  *
  * Every feature degrades to plain HTML if its API is missing.
  */
@@ -58,7 +58,8 @@
     });
 
     menu.addEventListener("click", function (event) {
-      if (event.target.closest("a")) setMenu(false, false);
+      var link = event.target.closest("a");
+      if (link) setMenu(false, link.hasAttribute("download"));
     });
 
     document.addEventListener("keydown", function (event) {
@@ -189,39 +190,22 @@
   }
 
   /* ---------------------------------------------------------------------
-     Document downloads follow the active theme.
-     Without JS the markup points to the dark files.
+     Presentation downloads follow the active theme.
+     Without JS the markup points to the dark presentation.
      --------------------------------------------------------------------- */
 
-  var syncDocumentLinks = function (theme) {
-    var wanted = theme === "light" ? "light" : "dark";
-    document.querySelectorAll("a[data-pdf-variant]").forEach(function (link) {
-      var href = link.getAttribute("href") || "";
-      var next = href.replace(
-        /(^|\/)pdf\/(dark|light)\//,
-        "$1pdf/" + wanted + "/"
-      );
-      if (next !== href) link.setAttribute("href", next);
-
-      var label = link.getAttribute("data-pdf-label");
-      if (label) {
-        link.setAttribute(
-          "title",
-          label + ", " + (wanted === "light" ? "화이트 모드 PDF" : "다크 모드 PDF")
-        );
-      }
-    });
+  var syncPresentationLinks = function (theme) {
+    var themeFolder = theme === "light" ? "light/" : "";
     document.querySelectorAll("a[data-pptx-variant]").forEach(function (link) {
       var href = link.getAttribute("href") || "";
-      var themeFolder = wanted === "light" ? "light/" : "";
       var next = href.replace(/(^|\/)pptx\/(?:light\/)?/, "$1pptx/" + themeFolder);
       if (next !== href) link.setAttribute("href", next);
     });
   };
 
-  syncDocumentLinks(document.documentElement.getAttribute("data-theme"));
+  syncPresentationLinks(document.documentElement.getAttribute("data-theme"));
   window.addEventListener("themechange", function (event) {
-    syncDocumentLinks(event.detail && event.detail.theme);
+    syncPresentationLinks(event.detail && event.detail.theme);
   });
 
   /* ---------------------------------------------------------------------

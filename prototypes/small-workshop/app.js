@@ -23,7 +23,7 @@ const catalog = [
   { file: "bed", name: "침대", rows: 2, cols: 2, scale: .95, legacyHeight: 22 * 486 / 512 },
   { file: "moonchair", name: "달 의자", rows: 1, cols: 1, scale: .92, legacyHeight: 13 * 512 / 379 },
   { file: "rug", name: "러그", rows: 2, cols: 2, scale: 1, placement: "rug" },
-  { file: "window", name: "창문", width: 12, placement: "wall" },
+  { file: "window", name: "창문", placement: "wall" },
   { file: "wall", name: "벽지", width: 100, placement: "fixed" }
 ];
 const friends = [
@@ -38,6 +38,7 @@ const host = byId("layers");
 const room = byId("room");
 const placementActions = byId("placement-actions");
 const walkSheets = new Map();
+const { windowPosition: wallPosition, windowSprite, shiftWindow } = roomEnvironment;
 
 function fresh() {
   return {
@@ -47,7 +48,7 @@ function fresh() {
     environment: { ...roomEnvironment.defaults, wall: 1 },
     companion: { row: 3, col: 4 },
     items: [
-      { kind: 7, x: 32, y: 38, rotation: 0 },
+      { kind: 7, x: 25, y: 39, rotation: 0 },
       { kind: 6, row: 4, col: 4, rotation: 0 },
       { kind: 1, row: 2, col: 1, rotation: 0 },
       { kind: 2, row: 3, col: 6, rotation: 0 }
@@ -197,6 +198,7 @@ function read() {
 let saved = read();
 let state = structuredClone(saved);
 let selected = null;
+let editOrigin = null;
 let drag = null;
 let pending = null;
 let pendingTouchPoint;
@@ -208,6 +210,21 @@ let roomVisible = typeof IntersectionObserver !== "function";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const selectedItem = () => selected === "companion" ? state.companion : state.items[selected ?? -1];
+
+function selectRoomItem(id) {
+  if (selected === id) return;
+  selected = id;
+  storing = false;
+  editOrigin = id === null || id === "companion" ? null : { ...state.items[id] };
+}
+
+function cancelEdit() {
+  const index = selected;
+  Object.assign(selectedItem(), editOrigin);
+  selectRoomItem(null);
+  change("가구 조작을 취소했습니다.");
+  byId("piece-" + index)?.focus({ preventScroll: true });
+}
 const itemName = item => item.kind === undefined ? friends[state.friend][1] : catalog[item.kind].name;
 const cellLabel = cell => (cell.row + 1) + "행 " + (cell.col + 1) + "열";
 const sizeLabel = item => {
@@ -237,13 +254,16 @@ function image(path) {
   return element;
 }
 
-const decorImage = file => image("decor/" + file + ".png?v=2");
+const decorImage = file => image(file === "window" ? windowSprite().src : "decor/" + file + ".png?v=2");
 
 function updateFurnitureImage(element, item) {
   const entry = catalog[item.kind];
   if (!entry) return;
   const rotation = angle(item);
-  if (furnitureRenderer.has(entry.file)) {
+  if (entry.placement === "wall") {
+    const { src } = windowSprite(rotation);
+    if (element.src !== src) element.src = src;
+  } else if (furnitureRenderer.has(entry.file)) {
     const render = furnitureRenderer.draw(entry.file, rotation);
     if (element.src !== render.src) element.src = render.src;
     element.style.transform = "";
@@ -292,6 +312,7 @@ function drawGrid(item = selectedItem(), cell = item, available = true) {
 function layoutObject(node, item) {
   const floorItem = onFloor(item);
   let point;
+  let position = item;
   const entry = catalog[item.kind];
   const sprite = entry && furnitureRenderer.has(entry.file) ? furnitureRenderer.draw(entry.file, angle(item)) : null;
   if (floorItem) {
@@ -307,11 +328,16 @@ function layoutObject(node, item) {
       const scale = entry?.scale ?? 1.1;
       node.style.width = (floor.halfWidth * (rows + cols) / gridSize * scale / grid.width * 100) + "%";
     }
+  } else if (entry.placement === "wall") {
+    const { width, height } = windowSprite(angle(item));
+    node.style.width = width / grid.width * 100 + "%";
+    node.style.aspectRatio = width / height;
+    position = wallPosition(item.x, item.y);
   } else {
     node.style.width = entry.width + "%";
   }
-  node.style.left = (point ? point.x / grid.width * 100 : item.x) + "%";
-  node.style.top = (point ? point.y / grid.height * 100 : item.y) + "%";
+  node.style.left = (point ? point.x / grid.width * 100 : position.x) + "%";
+  node.style.top = (point ? point.y / grid.height * 100 : position.y) + "%";
   const { rows, cols } = footprint(item);
   node.style.zIndex = String(item.kind === 8 ? 0 : item.kind === 7 ? 1 : isRug(item) ? 3 : 2 + item.row + item.col + rows + cols);
 }
@@ -377,10 +403,6 @@ function walkOneTile() {
   };
 }
 
-function wallPosition(x, y) {
-  const clamp = (n, low, high) => Math.max(low, Math.min(high, Math.round(n)));
-  return { x: clamp(x, 22, 45), y: clamp(y, 29, 48) };
-}
 function shift(direction) {
   if (pending) {
     const cell = pending.cell;
@@ -389,7 +411,7 @@ function shift(direction) {
       if (!footprintFits(pending, to)) return;
       updatePlacement(to);
     } else {
-      updatePlacement(wallPosition(cell.x + direction.dx, cell.y + direction.dy));
+      updatePlacement(shiftWindow(cell, direction));
     }
     return;
   }
@@ -399,7 +421,7 @@ function shift(direction) {
     const cell = { row: item.row + direction.dr, col: item.col + direction.dc };
     moveTo(item, cell);
   } else {
-    Object.assign(item, wallPosition(item.x + direction.dx, item.y + direction.dy));
+    Object.assign(item, shiftWindow(item, direction));
     change("창문을 옮겼습니다.");
   }
 }
@@ -425,8 +447,7 @@ function add(kind) {
   const center = { row: Math.floor((gridSize - rows) / 2), col: Math.floor((gridSize - cols) / 2) };
   const cell = onFloor(item) ? nearestOpen(state, item, center) ?? center : wallPosition(38, 38);
   pending = { ...item, cell };
-  selected = null;
-  storing = false;
+  selectRoomItem(null);
   draw();
   room.focus({ preventScroll: true });
 }
@@ -452,7 +473,7 @@ function updatePlacement(cell) {
   const available = !onFloor(pending) || isOpen(state, pending, cell);
   updateFurnitureImage(preview, pending);
   layoutObject(preview, { ...pending, ...cell });
-  preview.style.zIndex = "24";
+  if (onFloor(pending)) preview.style.zIndex = "24";
   preview.style.opacity = available ? ".72" : ".43";
   byId("placement-confirm").disabled = !available;
   positionActions(placementActions, preview);
@@ -467,7 +488,7 @@ function confirmPlacement(cell = pending?.cell) {
   const position = onFloor(pending) ? { row: cell.row, col: cell.col } : { x: cell.x, y: cell.y };
   const index = state.items.push({ kind, rotation, ...position }) - 1;
   pending = null;
-  selected = null;
+  selectRoomItem(null);
   change(catalog[kind].name + " 배치");
   byId("piece-" + index)?.focus({ preventScroll: true });
 }
@@ -518,8 +539,7 @@ function bindMovement(node, item, id) {
     const direction = directions[event.key];
     if (!direction || pending) return;
     event.preventDefault();
-    if (selected !== id) storing = false;
-    selected = id;
+    selectRoomItem(id);
     shift(direction);
   });
   node.addEventListener("pointerdown", event => {
@@ -535,7 +555,8 @@ function bindMovement(node, item, id) {
       const base = project(item.row + 0.5, item.col + 0.5);
       return cellAt(base.x + dx, base.y + dy);
     }
-    return wallPosition(item.x + dx / grid.width * 100, item.y + dy / grid.height * 100);
+    const { x, y } = wallPosition(item.x, item.y);
+    return wallPosition(x + dx / grid.width * 100, y + dy / grid.height * 100);
   }
   const isDragging = event => drag?.id === id && drag.pointerId === event.pointerId;
   node.addEventListener("pointermove", event => {
@@ -561,8 +582,7 @@ function bindMovement(node, item, id) {
       drawGrid();
       return;
     }
-    if (selected !== id) storing = false;
-    selected = id;
+    selectRoomItem(id);
     if (onFloor(item)) {
       if (!to || !isOpen(state, item, to)) draw();
       moveTo(item, to);
@@ -583,8 +603,7 @@ function renderObject(item, id) {
   const entry = catalog[item.kind];
   const node = button(host, buddy ? "companion-piece" : "piece-" + id, "", () => {
     if (pending) return;
-    if (selected !== id) storing = false;
-    selected = id;
+    selectRoomItem(id);
     change(itemName(item) + " 선택");
   }, selected === id);
   node.className = "object" + (buddy ? " companion" : item.kind === 8 ? " wall" : "");
@@ -635,9 +654,8 @@ function draw() {
   byId("friends").replaceChildren();
   friends.forEach(([, name], index) => button(byId("friends"), "friend-" + index, name, () => {
     pending = null;
-    storing = false;
     state.friend = index;
-    selected = "companion";
+    selectRoomItem("companion");
     change(name + " 선택");
   }, state.friend === index));
   byId("catalog").replaceChildren();
@@ -658,6 +676,7 @@ function draw() {
   edit.replaceChildren();
   edit.hidden = !item || item.kind === undefined || Boolean(pending);
   if (!edit.hidden) {
+    button(edit, "cancel-edit", "취소", cancelEdit);
     button(edit, "flip", "회전", () => {
       const rotated = rotateItem(item);
       if (onFloor(item) && !isOpen(state, rotated, rotated, item)) {
@@ -674,8 +693,7 @@ function draw() {
       const index = selected;
       const stored = storing;
       if (stored) state.items.splice(index, 1);
-      selected = null;
-      storing = false;
+      selectRoomItem(null);
       change(stored ? "가구를 수납했습니다." : "가구 조작을 마쳤습니다.");
       (stored ? byId("decorate") : byId("piece-" + index)).focus({ preventScroll: true });
     });
@@ -779,11 +797,13 @@ document.addEventListener("pointerup", () => { if (!walk) pauseWalk(1800); });
 document.addEventListener("pointercancel", () => { if (!walk) pauseWalk(1800); });
 byId("room-catalog").addEventListener("toggle", () => pauseWalk());
 document.addEventListener("keydown", event => {
-  if (!pending || byId("room-catalog")?.matches(":popover-open")) return;
+  if (byId("room-catalog")?.matches(":popover-open")) return;
   if (event.key === "Escape") {
-    stopPlacement();
+    if (pending) stopPlacement();
+    else if (editOrigin) cancelEdit();
     return;
   }
+  if (!pending) return;
   if (event.key === "Enter" && event.target === room) {
     event.preventDefault();
     confirmPlacement();
@@ -797,17 +817,15 @@ document.addEventListener("keydown", event => {
 button(byId("session"), "reset", "초기화", () => {
   previousCell = undefined;
   state = fresh();
-  selected = null;
+  selectRoomItem(null);
   pending = null;
-  storing = false;
   change("기본 배치로 돌아갔습니다.");
 });
 button(byId("session"), "cancel", "취소", () => {
   if (pending) return stopPlacement();
   state = structuredClone(saved);
   previousCell = undefined;
-  selected = null;
-  storing = false;
+  selectRoomItem(null);
   change("마지막으로 저장한 배치를 불러왔습니다.");
 });
 button(byId("session"), "save", "저장", () => {
