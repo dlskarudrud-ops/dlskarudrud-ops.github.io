@@ -36,7 +36,7 @@ def main() -> None:
     if missing or unexpected:
         raise SystemExit(f"Check the archive list. Missing: {missing}. Unexpected: {unexpected}.")
 
-    output = ROOT / "downloads" / "portfolio-white.zip"
+    output = ROOT / "downloads" / "이남경_기획 포트폴리오.zip"
     output.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=output.parent, suffix=".zip", delete=False) as stream:
         temporary = Path(stream.name)
