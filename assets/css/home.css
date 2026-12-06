@@ -713,179 +713,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. Selected work
+   3. Postmortem
    -------------------------------------------------------------------------- */
 
-.work {
-  display: grid;
-  gap: clamp(1.25rem, 0.5rem + 2vw, 2.25rem);
-}
-
-.work-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-  align-items: stretch;
-  min-height: 340px;
-}
-
-.work-card:nth-child(even) .work-card__visual {
-  order: 2;
-}
-
-.work-card__visual {
-  position: relative;
-  overflow: hidden;
-  background: var(--bg-inset);
-  min-height: 260px;
-}
-
-.work-card__visual img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.02);
-  transition: transform var(--dur-slow) var(--ease-out),
-    filter var(--dur-slow) var(--ease-out);
-}
-
-/* Screenshots of dense interfaces read as texture here, not as readable UI.
-   Muting them keeps the card's typography dominant; the case-study page shows
-   the same image full size in the lightbox. */
-.work-card__visual--dense img {
-  filter: saturate(0.55) contrast(0.9);
-  opacity: 0.62;
-}
-
-.work-card:hover .work-card__visual--dense img {
-  opacity: 0.7;
-}
-
-.work-card:hover .work-card__visual img {
-  transform: scale(1.055);
-}
-
-.work-card__visual::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 52%,
-    color-mix(in srgb, var(--surface-primary) 62%, transparent) 100%
-  );
-  pointer-events: none;
-}
-
-.work-card:nth-child(even) .work-card__visual::after {
-  background: linear-gradient(
-    260deg,
-    transparent 52%,
-    color-mix(in srgb, var(--surface-primary) 62%, transparent) 100%
-  );
-}
-
-/* Deliberately neither positioned nor z-indexed. Either one makes this a
-   stacking context, and then the buttons inside it can never rise above the
-   card's click overlay no matter what z-index they are given. The two halves
-   of the card are separate grid columns and never overlap, so nothing here
-   needs its own layer. */
-.work-card__body {
-  padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
-  display: grid;
-  align-content: space-between;
-  gap: var(--space-5);
-}
-
-.work-card__head {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.work-card__title {
-  font-size: var(--fs-heading);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.work-card__context {
-  color: var(--text-secondary);
-  font-size: var(--fs-small);
-  line-height: 1.65;
-  max-width: 42ch;
-  text-wrap: pretty;
-}
-
-.work-card__role {
-  display: grid;
-  gap: 0.55rem;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-subtle);
-}
-
-/* Label on the left, the document actions on the same line to the right. */
-.work-card__role-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
-}
-
-.work-card__role-head .btn {
-  padding: 0.42rem 0.85rem;
-}
-
-.work-card__role-label {
-  font-size: var(--fs-eyebrow);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.work-card__role-value {
-  font-size: var(--fs-small);
-  font-weight: 600;
-}
-
-.work-card__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-@media (max-width: 860px) {
-  .work-card,
-  .work-card:nth-child(even) .work-card__visual {
-    grid-template-columns: minmax(0, 1fr);
-    order: 0;
-  }
-
-  .work-card__visual {
-    aspect-ratio: 16 / 9;
-    min-height: 0;
-  }
-
-  .work-card__visual img {
-    transform: none;
-  }
-
-  .work-card__visual::after,
-  .work-card:nth-child(even) .work-card__visual::after {
-    background: linear-gradient(
-      to bottom,
-      transparent 55%,
-      color-mix(in srgb, var(--surface-primary) 70%, transparent) 100%
-    );
-  }
-}
-
-/* Secondary work entries (documents that are also portfolio artefacts) */
 .work-minor {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
@@ -898,20 +728,6 @@
   display: grid;
   gap: var(--space-3);
   align-content: start;
-}
-
-/* Title on the left, the document actions on the same line to the right. */
-.work-minor__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
-  margin-top: 0.15rem;
-}
-
-.work-minor__head .btn {
-  padding: 0.42rem 0.85rem;
 }
 
 .work-minor__item p {
@@ -943,6 +759,7 @@
     minmax(8.5rem, 11rem)
     minmax(0, 1fr)
     max-content;
+  transition: background-color var(--dur-base) var(--ease-out);
 }
 
 .timeline__actions {
@@ -955,10 +772,26 @@
 }
 
 .timeline__actions .btn {
+  width: 100%;
   justify-content: center;
   min-height: 44px;
   padding: 0.55rem 0.95rem;
   white-space: nowrap;
+}
+
+.timeline__detail::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.timeline__item--has-actions:is(:hover, :focus-within) {
+  background: var(--surface-tint);
+}
+
+.timeline__detail:focus-visible {
+  border-radius: var(--r-pill);
 }
 
 .timeline__period {
@@ -1122,8 +955,16 @@
   transition: background-color var(--dur-base) var(--ease-out);
 }
 
-.docs__row:hover {
+.docs__row--link {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docs__row--link:is(:hover, :focus-visible) {
   background: var(--surface-tint);
+}
+
+:is(.docs__row--link, .card-overlay):focus-visible {
+  outline-offset: -3px;
 }
 
 .docs__info {

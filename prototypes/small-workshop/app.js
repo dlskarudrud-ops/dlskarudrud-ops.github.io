@@ -37,6 +37,7 @@ const context = grid.getContext("2d");
 const host = byId("layers");
 const room = byId("room");
 const placementActions = byId("placement-actions");
+const placementRotate = byId("placement-rotate");
 const walkSheets = new Map();
 const { windowPosition: wallPosition, windowSprite, shiftWindow } = roomEnvironment;
 
@@ -476,6 +477,7 @@ function updatePlacement(cell) {
   if (onFloor(pending)) preview.style.zIndex = "24";
   preview.style.opacity = available ? ".72" : ".43";
   byId("placement-confirm").disabled = !available;
+  placementRotate.disabled = isRug(pending);
   positionActions(placementActions, preview);
   drawGrid(pending, cell, available);
   message(available ? "놓을 위치를 고른 뒤 ✓를 누르세요." : "이미 소품이나 동료가 있는 칸입니다.");
@@ -684,7 +686,7 @@ function draw() {
       }
       Object.assign(item, rotated);
       change("가구 회전");
-    }).disabled = storing;
+    }).disabled = storing || isRug(item);
     button(edit, "remove", "수납", () => {
       storing = !storing;
       change(storing ? "확인을 누르면 가구를 수납합니다." : "수납 취소");
@@ -748,7 +750,7 @@ host.addEventListener("click", event => {
   }
 });
 byId("placement-confirm").addEventListener("click", () => confirmPlacement());
-byId("placement-rotate").addEventListener("click", () => {
+placementRotate.addEventListener("click", () => {
   if (!pending) return;
   const rotated = rotateItem(pending, pending.cell);
   if (onFloor(rotated) && !footprintFits(rotated, rotated)) return message("회전할 공간이 없습니다.");

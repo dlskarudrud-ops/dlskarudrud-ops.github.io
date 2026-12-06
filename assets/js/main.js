@@ -1,6 +1,6 @@
 /**
  * main.js — navigation, section tracking, pointer-reactive cards,
- * theme-matched presentation links and small page utilities.
+ * and small page utilities.
  *
  * Every feature degrades to plain HTML if its API is missing.
  */
@@ -188,25 +188,6 @@
       );
     });
   }
-
-  /* ---------------------------------------------------------------------
-     Presentation downloads follow the active theme.
-     Without JS the markup points to the dark presentation.
-     --------------------------------------------------------------------- */
-
-  var syncPresentationLinks = function (theme) {
-    var themeFolder = theme === "light" ? "light/" : "";
-    document.querySelectorAll("a[data-pptx-variant]").forEach(function (link) {
-      var href = link.getAttribute("href") || "";
-      var next = href.replace(/(^|\/)pptx\/(?:light\/)?/, "$1pptx/" + themeFolder);
-      if (next !== href) link.setAttribute("href", next);
-    });
-  };
-
-  syncPresentationLinks(document.documentElement.getAttribute("data-theme"));
-  window.addEventListener("themechange", function (event) {
-    syncPresentationLinks(event.detail && event.detail.theme);
-  });
 
   /* ---------------------------------------------------------------------
      Email and phone links copy their value instead of opening a handler.
