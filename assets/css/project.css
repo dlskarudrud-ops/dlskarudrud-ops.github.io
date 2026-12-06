@@ -969,35 +969,6 @@ table.spec .numeral {
   min-width: 0;
 }
 
-.resume-document-list > div {
-  position: relative;
-  padding-inline: 0.5rem;
-}
-
-.resume-document-list a {
-  color: var(--text-primary);
-}
-
-.resume-document-list a::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-
-.resume-document-list > div:hover,
-.resume-document-list > div:focus-within {
-  background: var(--surface-tint);
-}
-
-.resume-document-list a:focus-visible {
-  outline: none;
-}
-
-.resume-document-list a:focus-visible::after {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
 @media (max-width: 860px) {
   .doc-block {
     grid-template-columns: minmax(0, 1fr);
