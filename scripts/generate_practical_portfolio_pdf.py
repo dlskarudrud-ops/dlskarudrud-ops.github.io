@@ -19,12 +19,10 @@ PAGE_W = 960
 PAGE_H = 540
 MARGIN_X = 56
 CONTENT_W = PAGE_W - MARGIN_X * 2
-SQUAD_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images" / "tower-ui-original-squad.png"
 COMBAT_PHANTOM_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images" / "combat-presentation-phantom-sword-v2.png"
 COMBAT_STATE_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images" / "combat-presentation-state-v3.png"
 COMBAT_STATUS_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images" / "combat-presentation-status-effect-v2.png"
-TOWER_UI_BACKGROUND = Path(__file__).resolve().parents[1] / "assets" / "images" / "tower-ui-background-v1.png"
-TOWER_UI_SPEC_IMAGES = TOWER_UI_BACKGROUND.parent / "tower-ui-spec"
+TOWER_UI_SPEC_IMAGES = Path(__file__).resolve().parents[1] / "assets" / "images" / "tower-ui-spec"
 
 BG = HexColor("#F5F2EC")
 SURFACE = HexColor("#FFFCF7")
@@ -743,17 +741,22 @@ def add_combat_presentation_pages(c: canvas.Canvas, styles: dict[str, ParagraphS
     )
 
 
-def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> None:
-    total = 9
-    draw_cover(c, "타워", "층 진행, 보상, 미션, 시즌 정산과 UI")
+def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle], theme: str) -> None:
+    total = 12
+    draw_cover(c, "타워 시스템 & UI 기획서", "층 진행, 보상, 미션, 시즌 정산과 화면별 UI")
+    c.setFont(FONT_REG, 11)
+    c.setFillColor(MUTED)
+    c.drawString(MARGIN_X, 182, "02–07  UI 화면별 기획")
+    c.drawString(MARGIN_X, 158, "08–11  시스템 규칙과 QA")
+    c.drawString(MARGIN_X, 134, "12  프로토타입 검증 시나리오와 문자열 키")
     draw_footer(c, c.getPageNumber(), total)
     c.showPage()
-    add_tower_ui_pages(c, styles, total)
+    add_tower_resource_spec(c, theme, total)
 
     def header(section: str, title: str, subtitle: str) -> None:
         draw_header(c, section, title, subtitle, c.getPageNumber(), total)
 
-    header("05 / 진행 규칙", "진행과 재도전 경로", "현재 진행 상태에 따라 입장 가능한 층과 지급 항목을 구분합니다.")
+    header("시스템 01 / 진행 규칙", "진행과 재도전 경로", "현재 진행 상태에 따라 입장 가능한 층과 지급 항목을 구분합니다.")
     y = draw_table(c, styles, MARGIN_X, 378,
         ["구분", "대상 층", "처리"],
         [
@@ -769,7 +772,7 @@ def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> None
     ], MARGIN_X, y - 20, CONTENT_W, columns=3, row_height=108)
     c.showPage()
 
-    header("06 / 데이터와 보상", "대표 데이터 항목과 지급 규칙", "층 연결, 편성 제한, 최초 보상과 반복 보상, 미션 효과를 구분합니다.")
+    header("시스템 02 / 데이터와 보상", "대표 데이터 항목과 지급 규칙", "층 연결, 편성 제한, 최초 보상과 반복 보상, 미션 효과를 구분합니다.")
     y = draw_table(c, styles, MARGIN_X, 378,
         ["항목", "컬럼명", "형식", "용도"],
         [
@@ -787,7 +790,7 @@ def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> None
     ], MARGIN_X, min(188, y - 16), CONTENT_W, columns=4, row_height=105)
     c.showPage()
 
-    header("07 / 순위와 초기화", "순위 판정과 월간 초기화", "클리어 직후 기록을 비교하고 월간 경계에서 진행 상태를 교체합니다.")
+    header("시스템 03 / 순위와 초기화", "순위 판정과 월간 초기화", "클리어 직후 기록을 비교하고 월간 경계에서 진행 상태를 교체합니다.")
     draw_table(c, styles, MARGIN_X, 378,
         ["순서", "비교 기준", "우선 기록"],
         [["1", "도달 층", "더 높은 층."], ["2", "클리어 턴 수", "더 적은 턴."], ["3", "기록 시각", "먼저 생성된 기록."]],
@@ -802,7 +805,7 @@ def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> None
     ], MARGIN_X, 246, CONTENT_W, columns=3, row_height=94)
     c.showPage()
 
-    header("08 / QA", "테스트 케이스(QA)", "진행 연결과 전투 결과를 확인하고 설정 변경 시 검증 조건을 다시 봅니다.")
+    header("시스템 04 / QA", "테스트 케이스(QA)", "진행 연결과 전투 결과를 확인하고 설정 변경 시 검증 조건을 다시 봅니다.")
     y = draw_table(c, styles, MARGIN_X, 378,
         ["항목", "처리", "추가 확인"],
         [
@@ -815,272 +818,19 @@ def add_tower_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> None
     draw_note(c, styles, MARGIN_X, 104, CONTENT_W, "시즌 보상", "화면 진입 시 지급하는 이전 시즌 보상은 미접속, 재접속, 중복 요청을 구분하는 지급 상태가 필요합니다.")
     c.showPage()
 
-
-def add_tower_ui_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle], total: int) -> None:
-    tower_background = jpeg_reader(TOWER_UI_BACKGROUND)
-    squad_image = jpeg_reader(SQUAD_IMAGE)
-
-    ui_bg = HexColor("#101620")
-    ui_panel = HexColor("#192330")
-    ui_header = HexColor("#111822")
-    ui_rule = HexColor("#56626F")
-    ui_ink = HexColor("#F1EEE5")
-    ui_muted = HexColor("#BAC4CC")
-    ui_gold = HexColor("#EDC67F")
-    ui_cool = HexColor("#AAE0D9")
-    ui_selected = HexColor("#2D2922")
-    ui_button = HexColor("#233141")
-
-    def label(
-        text: str, x: float, y: float, size: float, color: colors.Color,
-        *, bold: bool = False, align: str = "left",
-    ) -> None:
-        c.setFont(FONT_BOLD if bold else FONT_REG, size)
-        c.setFillColor(color)
-        draw = {"left": c.drawString, "center": c.drawCentredString, "right": c.drawRightString}
-        draw[align](x, y, text)
-
-    def rule(x: float, y: float, width: float, color: colors.Color) -> None:
-        c.setStrokeColor(color)
-        c.setLineWidth(0.6)
-        c.line(x, y, x + width, y)
-
-    def header(section: str, title: str, subtitle: str) -> None:
-        draw_background(c)
-        label(section, MARGIN_X, 494, 9.5, BLUE, bold=True)
-        label(title, MARGIN_X, 451, 27, INK, bold=True)
-        label(subtitle, MARGIN_X, 420, 11.5, MUTED)
-        rule(MARGIN_X, 399, CONTENT_W, BORDER)
-        draw_footer(c, c.getPageNumber(), total)
-
-    def flat_table(
-        x: float, top: float, headers: list[str], rows: list[list[str]],
-        widths: list[float], *, row_padding: float = 6,
-    ) -> float:
-        heading = ParagraphStyle(
-            "TowerTableHeading", parent=styles["table_key"], fontSize=10.2, leading=14,
-            textColor=MUTED,
-        )
-        data = [[paragraph(value, heading) for value in headers]]
-        data += [
-            [paragraph(value, styles["table_key" if index == 0 else "table_body"])
-             for index, value in enumerate(row)]
-            for row in rows
-        ]
-        table = Table(data, colWidths=widths, hAlign="LEFT")
-        table.setStyle(TableStyle([
-            ("LINEBELOW", (0, 0), (-1, -1), 0.55, BORDER),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 0),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 12),
-            ("TOPPADDING", (0, 0), (-1, -1), row_padding),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), row_padding),
-        ]))
-        _, height = table.wrap(sum(widths), PAGE_H)
-        bottom = top - height
-        if bottom < 44:
-            raise ValueError(f"Tower UI table crosses the footer safety line: {bottom:.1f}")
-        table.drawOn(c, x, bottom)
-        return bottom
-
-    def fill_rect(x: float, y: float, w: float, h: float, color: colors.Color) -> None:
-        c.setFillColor(color)
-        c.rect(x, y, w, h, fill=1, stroke=0)
-
-    def outline(x: float, y: float, w: float, h: float) -> None:
-        c.setStrokeColor(ui_rule)
-        c.setLineWidth(0.6)
-        c.rect(x, y, w, h, fill=0, stroke=1)
-
-    def button(text: str, x: float, y: float, w: float, *, primary: bool = False) -> None:
-        fill_rect(x, y, w, 23, ui_gold if primary else ui_button)
-        if not primary:
-            outline(x, y, w, 23)
-        label(text, x + w / 2, y + 8, 8.5, ui_bg if primary else ui_ink, bold=True, align="center")
-
-    def popup(
-        heading: str, lead: str, headers: tuple[str, ...], rows: tuple[tuple[str, ...], ...],
-        offsets: tuple[int, ...], note: str, *, caption: str = "", jump: str = "",
-    ) -> None:
-        x, y, w, h = MARGIN_X, 112, 382, 252
-        fill_rect(x, y, w, h, ui_panel)
-        fill_rect(x, y + h - 35, w, 35, ui_button)
-        outline(x, y, w, h)
-        rule(x, y + h - 35, w, ui_rule)
-        label(heading, x + 16, y + h - 23, 13, ui_ink, bold=True)
-        button("×", x + w - 38, y + h - 29, 22)
-        lead_text = paragraph(lead, ParagraphStyle(
-            "TowerPopupLead", parent=styles["table_key"], fontSize=10, leading=14,
-            textColor=ui_gold, wordWrap="CJK",
-        ))
-        _, lead_height = lead_text.wrap(w - 32, h)
-        lead_bottom = y + h - 44 - lead_height
-        lead_text.drawOn(c, x + 16, lead_bottom)
-        if caption:
-            label(caption, x + 16, lead_bottom - 15, 8.5, ui_muted)
-        table_top = lead_bottom - (32 if caption else 25)
-        for index, row in enumerate((headers, *rows)):
-            baseline = table_top - index * 21
-            rule(x + 16, baseline - 7, w - 32, ui_rule)
-            for offset, value in zip(offsets, row):
-                label(value, x + offset, baseline, 9.3,
-                      ui_muted if index == 0 else ui_ink, bold=index == 0)
-        label(note, x + 16, y + 43, 8.8, ui_muted)
-        if jump:
-            button(jump, x + 16, y + 13, 112, primary=True)
-
-    header("01 / 타워 기본 화면", "층 선택과 전투 입장",
-           "기본 진행, 최고 15층을 클리어하고 16층을 선택한 상태")
-    scene_x, scene_y, scene_w, scene_h = MARGIN_X, 107, CONTENT_W, 274
-    scene_top, rail_w = scene_y + scene_h, 104
-    field_x = scene_x + rail_w
-    field_w = scene_w - rail_w
-    field_h = scene_h - 34
-    fill_rect(scene_x, scene_y, scene_w, scene_h, ui_bg)
-    c.saveState()
-    clip = c.beginPath()
-    clip.rect(field_x, scene_y, field_w, field_h)
-    c.clipPath(clip, stroke=0, fill=0)
-    image_w, image_h = tower_background.getSize()
-    image_scale = max(field_w / image_w, field_h / image_h)
-    image_draw_h = image_h * image_scale
-    c.drawImage(tower_background, field_x, scene_y - (image_draw_h - field_h) * 0.46,
-                width=image_w * image_scale, height=image_draw_h)
-    c.setFillColor(ui_bg)
-    c.setFillAlpha(0.73)
-    c.rect(field_x, scene_y, field_w, field_h, fill=1, stroke=0)
-    c.restoreState()
-    fill_rect(scene_x, scene_y, rail_w, field_h, ui_header)
-    fill_rect(scene_x, scene_top - 34, scene_w, 34, ui_header)
-    outline(scene_x, scene_y, scene_w, scene_h)
-    rule(scene_x, scene_top - 34, scene_w, ui_rule)
-
-    label("◆", scene_x + 14, scene_top - 21, 8.5, ui_gold)
-    label("타워", scene_x + 28, scene_top - 21, 12, ui_ink, bold=True)
-    label("입장권", scene_x + scene_w - 188, scene_top - 21, 9, ui_muted)
-    label("6장", scene_x + scene_w - 154, scene_top - 21, 9, ui_ink, bold=True)
-    label("시즌", scene_x + scene_w - 115, scene_top - 21, 9, ui_muted)
-    label("종료까지 8일", scene_x + scene_w - 18, scene_top - 21, 9, ui_ink, bold=True, align="right")
-
-    rail_center = scene_x + rail_w / 2
-    label("↑", rail_center, scene_top - 53, 12, ui_ink, align="center")
-    for index, (floor, status, status_color) in enumerate((
-        (17, "잠김", ui_muted),
-        (16, "도전 가능", ui_gold),
-        (15, "최근 클리어", ui_cool),
-        (14, "클리어", ui_muted),
-        (13, "클리어", ui_muted),
-    )):
-        row_y = scene_top - 91 - index * 31
-        if floor == 16:
-            fill_rect(scene_x + 10, row_y, rail_w - 20, 29, ui_selected)
-        rule(scene_x + 10, row_y, rail_w - 20, ui_gold if floor == 16 else ui_rule)
-        label(f"{floor}층", rail_center, row_y + 16, 9.2, ui_ink, bold=True, align="center")
-        label(status, rail_center, row_y + 5, 7, status_color, align="center")
-    label("↓", rail_center, scene_y + 10, 12, ui_ink, align="center")
-
-    left = field_x + 20
-    right = scene_x + scene_w - 20
-    draw_portrait(c, squad_image, 2, left, scene_top - 74, 28)
-    label("내 최고 기록", left + 37, scene_top - 57, 8.5, ui_muted)
-    label("15층", left + 37, scene_top - 70, 10.5, ui_ink, bold=True)
-    button("랭킹 보상", right - 88, scene_top - 68, 88)
-
-    stage_y = scene_y + 90
-    fill_rect(left, stage_y, 1.4, 60, ui_gold)
-    label("도전 가능", left + 10, stage_y + 47, 9.5, ui_gold, bold=True)
-    label("16층", left + 10, stage_y + 20, 24, ui_ink, bold=True)
-    label("최초 보상 휘장 20개, 반복 보상 성장 재료 8개", left + 10, stage_y + 3, 10, ui_ink)
-
-    budget_x = right - 226
-    rule(budget_x, stage_y + 33, 226, ui_rule)
-    label("시즌 성장 재료", budget_x, stage_y + 21, 9, ui_muted)
-    label("68 / 100", right, stage_y + 21, 9.5, ui_gold, bold=True, align="right")
-    fill_rect(budget_x, stage_y + 11, 226, 4, ui_rule)
-    fill_rect(budget_x, stage_y + 11, 226 * 0.68, 4, ui_gold)
-    label("이번 시즌 32개 더 획득 가능", budget_x, stage_y - 1, 8.5, ui_muted)
-
-    rule(left, scene_y + 76, right - left, ui_rule)
-    label("타워 강화 효과", left, scene_y + 62, 9.5, ui_ink, bold=True)
-    label("1단계 적용 중", right, scene_y + 62, 8.5, ui_muted, align="right")
-    gap = 6
-    node_w = (right - left - gap * 3) / 4
-    for index, floor in enumerate((10, 20, 30, 40)):
-        node_x = left + index * (node_w + gap)
-        if index == 0:
-            fill_rect(node_x, scene_y + 29, node_w, 26, ui_selected)
-        rule(node_x, scene_y + 29, node_w, ui_gold if index == 0 else ui_rule)
-        label(f"{index + 1}단계", node_x + 5, scene_y + 44, 8.5, ui_ink, bold=True)
-        label(f"{floor}층", node_x + node_w - 5, scene_y + 44, 8, ui_muted, align="right")
-        label("적용 중" if index == 0 else "미획득", node_x + 5, scene_y + 33, 7.5,
-              ui_gold if index == 0 else ui_muted)
-    label("전투 입장권 1장 소모", left, scene_y + 12, 8.5, ui_muted)
-    button("15층 반복 전투", right - 194, scene_y + 3, 94)
-    button("16층 도전", right - 94, scene_y + 3, 94, primary=True)
-
-    rule(MARGIN_X, 93, CONTENT_W, BORDER)
-    label("상태 검증", MARGIN_X, 71, 10.5, INK, bold=True)
-    label("검증 시나리오   기본 진행", MARGIN_X + 146, 71, 10, MUTED)
-    label("이전 상태 복원    처음부터", PAGE_W - MARGIN_X, 71, 10, MUTED, align="right")
-    c.showPage()
-
-    header("02 / 전투와 강화 효과", "전투 보상과 미션 재도전",
-           "프로토타입 예시에서는 전투 입장권 1장을 사용하며, 반복 보상 성장 재료에 시즌 한도 100개를 적용합니다.")
-    popup(
-        "타워 강화 효과", "20층 미션 보상, 공격력 +8%",
-        ("단계", "조건", "효과", "상태"),
-        (("1단계", "10층 미션", "공격력 +4%", "적용 중"),
-         ("2단계", "20층 미션", "공격력 +8%", "미획득"),
-         ("3단계", "30층 미션", "공격력 +12%", "미획득"),
-         ("4단계", "40층 미션", "공격력 +16%", "미획득")),
-        (16, 103, 190, 291), "획득한 효과 중 가장 높은 단계 하나가 적용됩니다.",
-        jump="미션 층으로 이동",
-    )
-    flat_table(MARGIN_X + 416, 369, ["동작", "결과"], [
-        ["층 선택", "1층부터 50층까지 탐색합니다. 입장권이 없거나 시즌이 끝나면 다음 층에 차단 사유를 표시합니다."],
-        ["반복 전투", "가장 최근에 클리어한 층에서 진행합니다. 예시에서는 15층, 성장 재료 최대 8개입니다."],
-        ["다음 층 도전", "다음 미클리어 층을 처음 클리어하면 휘장 20개와 성장 재료 최대 8개를 지급하고 기록을 갱신합니다."],
-        ["재료 상한", "97개면 3개, 100개면 0개입니다. 상한 도달 후에도 최초 휘장과 미션 강화 효과를 받을 수 있습니다."],
-        ["미션 재도전", "클리어한 층의 미완료 미션에 입장합니다. 20층 예시에서 공격력 +8%를 얻고 2단계가 적용됩니다."],
-    ], [107, 325], row_padding=8)
-    label("20층까지 클리어한 상태에서 2단계 강화 효과를 선택한 예시",
-          MARGIN_X, 85, 9, MUTED)
-    c.showPage()
-
-    header("03 / 랭킹 보상", "시즌 종료와 보상 지급",
-           "시즌이 끝나면 전투 입장이 닫히고 타워 재입장 버튼을 표시합니다.")
-    popup(
-        "랭킹 보상", "이전 시즌 42위, 보상 지급 대기 중입니다.<br/>타워에 다시 입장하면 받을 수 있습니다.",
-        ("순위", "휘장", "메달"),
-        (("1위", "200개", "20개"),
-         ("2-10위", "150개", "15개"),
-         ("11-100위", "100개", "10개"),
-         ("그 외 기록 보유", "50개", "5개")),
-        (16, 203, 296), "보유 휘장 0개, 메달 0개", caption="순위 구간과 보상 예시",
-    )
-    flat_table(MARGIN_X + 416, 369, ["상태", "화면과 처리"], [
-        ["시즌 진행", "랭킹 보상 팝업에서 순위별 예시 보상과 보유 휘장, 메달을 확인합니다."],
-        ["시즌 종료", "이전 시즌 42위 보상이 지급 대기로 표시됩니다. 전투 버튼은 숨겨집니다."],
-        ["타워 재입장", "휘장 100개와 메달 10개를 한 번 지급합니다. 재입장 결과 팝업에서 지급량을 확인합니다."],
-        ["새 시즌", "30일, 입장권 6장, 성장 재료 0/100, 강화 효과 없음으로 시작합니다. 기록은 없으며 1층을 선택합니다."],
-        ["지급 확인", "랭킹 보상 팝업에 이전 시즌 42위 보상 지급 완료와 보유 재화를 표시합니다."],
-    ], [107, 325], row_padding=8)
-    label("이전 시즌 42위, 재입장 전 랭킹 보상 예시", MARGIN_X, 85, 9, MUTED)
-    c.showPage()
-
-    header("04 / 상태 검증", "검증 시나리오와 문자열 키",
-           "시나리오를 바꿔 확인하고, 이전 상태 복원으로 시나리오 선택 또는 초기화 직전 상태를 되돌립니다.")
-    bottom = flat_table(MARGIN_X, 379, ["검증 시나리오", "확인 내용"], [
+    header("부록 / UI 검증", "검증 시나리오와 문자열 키",
+           "이전 상태 복원은 시나리오 선택 직전으로 돌아갑니다. 처음부터는 기본 진행 상태로 돌아갑니다.")
+    draw_table(c, styles, MARGIN_X, 376, ["검증 시나리오", "확인 내용"], [
         ["기본 진행", "16층 첫 클리어 시 휘장 20개, 성장 재료 8개, 17층 개방."],
-        ["재료 상한 직전", "97/100에서 반복 전투 시 성장 재료 3개 지급."],
-        ["재료 상한 도달", "성장 재료 0개, 첫 클리어 휘장은 20개 지급."],
+        ["재료 상한 직전", "97/100에서 15층 반복 전투 시 성장 재료 3개 지급."],
+        ["재료 상한 도달", "성장 재료 0개, 첫 클리어 휘장 20개 지급."],
         ["미션 재도전 가능", "20층 미션 완료 시 공격력 +8% 적용."],
-        ["강화 효과 전부 획득", "모든 단계 획득, 4단계 공격력 +16%만 적용."],
-        ["입장권 부족", "다음 층에 입장권 부족 표시, 전투 버튼 비활성화."],
-        ["시즌 종료, 보상 대기", "다음 층에 시즌 종료 표시. 재입장 시 42위 보상 지급."],
+        ["강화 효과 전부 획득", "4단계 공격력 +16%만 적용."],
+        ["입장권 부족", "입장권 부족 표시, 전투 버튼 비활성화."],
+        ["시즌 종료, 보상 대기", "시즌 종료 표시, 재입장 시 42위 보상 지급."],
         ["이전 시즌 보상 지급 완료", "휘장 100개, 메달 10개 보유 및 지급 완료 표시."],
-    ], [151, 267], row_padding=7)
-    keys_bottom = flat_table(MARGIN_X + 450, 379, ["문자열 키", "표본 용어"], [
+    ], [165, 255], row_padding=5)
+    draw_table(c, styles, MARGIN_X + 442, 376, ["문자열 키", "표본 용어"], [
         ["ui_tower_title", "타워"],
         ["ui_tower_floor_label", "선택 층"],
         ["ui_tower_rank_reward_open", "랭킹 보상"],
@@ -1090,25 +840,18 @@ def add_tower_ui_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle], tota
         ["ui_tower_effect_open", "타워 강화 효과"],
         ["ui_tower_effect_retry", "미션 재도전"],
         ["ui_tower_effect_complete", "타워 효과 전부 획득"],
-    ], [203, 195], row_padding=6)
-
-    check_top = min(bottom, keys_bottom) - 18
-    label("재료 상한에서 전투 보상 확인", MARGIN_X, check_top, 10.5, INK, bold=True)
-    label("재료 상한 직전 선택, 재료 97/100, 최고 기록 15층", MARGIN_X, check_top - 16, 9.5, MUTED)
-    label("15층 반복 전투, 성장 재료 3개 지급, 재료 100/100", MARGIN_X, check_top - 31, 9.5, MUTED)
-    label("결과를 닫고 16층 도전, 최초 보상 휘장 20개, 성장 재료 0개", MARGIN_X, check_top - 46, 9.5, MUTED)
-    label("처음부터를 누르면 기본 진행 상태로 돌아갑니다.", MARGIN_X + 450, check_top, 9, MUTED)
+    ], [201, 205], row_padding=5)
+    draw_note(c, styles, MARGIN_X, 109, CONTENT_W, "프로토타입 범위",
+              "1층부터 50층까지 탐색할 수 있습니다. 예시에서는 전투 입장 시 입장권 1장을 사용합니다.")
     c.showPage()
 
 
-def add_tower_resource_spec(c: canvas.Canvas, theme: str) -> None:
+def add_tower_resource_spec(c: canvas.Canvas, theme: str, total: int) -> None:
     accent = HexColor("#EBC576")
     marker_ink = HexColor("#3A2B16")
     prose = ParagraphStyle(
         "TowerResourceNote", fontName=FONT_REG, fontSize=11, leading=16, textColor=MUTED, wordWrap="CJK",
     )
-    total = 6
-
     def label(text, x, y, size, color=INK, *, bold=False):
         c.setFont(FONT_BOLD if bold else FONT_REG, size)
         c.setFillColor(color)
@@ -1133,10 +876,10 @@ def add_tower_resource_spec(c: canvas.Canvas, theme: str) -> None:
         else:
             draw_background(c)
         label("타워 UI 리소스 기획서", MARGIN_X, 496, 23, bold=True)
-        label(f"케이스 {case:02d} / {total:02d}", 783, 498, 10.5, MUTED, bold=True)
+        label(f"UI 케이스 {case:02d} / 06", 783, 498, 10.5, MUTED, bold=True)
         line(MARGIN_X, 477, PAGE_W - MARGIN_X)
         label(title, MARGIN_X, 439, 18, bold=True)
-        draw_footer(c, case, total)
+        draw_footer(c, c.getPageNumber(), total)
 
     def screenshot(name, x, top, width, pins):
         image = ImageReader(str(TOWER_UI_SPEC_IMAGES / f"{name}.jpg"))
@@ -1270,8 +1013,7 @@ def generate_one(output_path: Path, kind: str, theme: str) -> None:
         "battle": ("전투 모듈 테이블", "전투 효과 데이터의 대표 항목과 처리 규칙"),
         "combat-presentation": ("캐릭터 연출", "이기어검 제자리 공격, 전투 상태와 상태이상 연출"),
         "tactical": ("턴 제한 피해 측정 콘텐츠", "일일 피해 측정과 보상 정산 규칙"),
-        "tower": ("타워", "층 진행, 보상, 미션, 시즌 정산과 UI"),
-        "tower-ui": ("타워 UI 리소스 기획서", "화면별 UI 요소, 표시 조건과 버튼 동작"),
+        "tower": ("타워 시스템 & UI 기획서", "층 진행, 보상, 미션, 시즌 정산과 화면별 UI"),
     }
     title, subject = titles[kind]
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1287,9 +1029,7 @@ def generate_one(output_path: Path, kind: str, theme: str) -> None:
     elif kind == "tactical":
         add_tactical_pages(c, styles)
     elif kind == "tower":
-        add_tower_pages(c, styles)
-    elif kind == "tower-ui":
-        add_tower_resource_spec(c, theme)
+        add_tower_pages(c, styles, theme)
     else:
         raise ValueError(f"Unknown document kind: {kind}")
     c.save()
@@ -1307,7 +1047,6 @@ def main() -> None:
         generate_one(theme_dir / "combat-presentation.pdf", "combat-presentation", theme)
         generate_one(theme_dir / "turn-limit-damage-measure.pdf", "tactical", theme)
         generate_one(theme_dir / "tower.pdf", "tower", theme)
-        generate_one(theme_dir / "tower-ui.pdf", "tower-ui", theme)
 
 
 if __name__ == "__main__":
