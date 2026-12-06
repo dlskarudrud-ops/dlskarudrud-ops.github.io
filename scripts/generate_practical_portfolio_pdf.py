@@ -467,13 +467,25 @@ def add_tactical_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> N
         "남은 지급 가능 횟수는 일일 상한에서 누적 지급 횟수를 뺀 값이다. "
         "실제 지급 횟수는 이번 지급 배수와 남은 지급 가능 횟수 중 작은 값을 사용한다. "
         "지급 배수는 반복 플레이를 줄이기 위한 편의 기능이며, 상한을 넘은 횟수는 이월하지 않는다.")
-    draw_table(c, styles, MARGIN_X, note_bottom - 16,
+    example_title_y = note_bottom - 27
+    example_right_x = MARGIN_X + 401
+    c.setFillColor(INK)
+    c.setFont(FONT_BOLD, 11)
+    c.drawString(MARGIN_X, example_title_y, "정산 예시, 공개용 가정 수치")
+    c.drawString(example_right_x, example_title_y, "최고 기록과 이번 결과가 다를 때, 공개용 가정 수치")
+    draw_table(c, styles, MARGIN_X, example_title_y - 12,
         ["도전", "지급 배수", "진입 전 누적", "실제 지급", "지급 후 누적"],
         [
             ["1회차", "5배수", "0회", "5회", "5회"],
             ["2회차", "5배수", "5회", "5회", "10회"],
             ["추가 재진입", "5배수", "10회", "0회", "10회"],
-        ], [170, 170, 170, 170, 168], row_padding=5.5)
+        ], [80, 65, 77, 69, 84], row_padding=5.5)
+    draw_table(c, styles, example_right_x, example_title_y - 12,
+        ["진입 전 상태", "이번 결과", "일일 상한", "실제 지급"],
+        [
+            ["상한 10회, 5회 수령", "이전 최고보다 낮은 등급, 2배수", "10회 유지", "남은 5회 중 2회 지급, 누적 7회"],
+            ["상한 10회, 10회 수령", "최고 기록 갱신, 6배수", "12회로 증가", "늘어난 2회 지급, 누적 12회"],
+        ], [114, 131, 75, 127], row_padding=5.5)
     c.showPage()
 
     draw_header(c, "03 / DAILY RESET", "Daily 초기화와 결과 처리", "서버 업데이트 시점에 일일 상태를 초기화하고 전투 시작 시점을 기준으로 정산합니다.", 4, total)
@@ -485,19 +497,19 @@ def add_tactical_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle]) -> N
         ], [170, 678], row_padding=6.5)
     draw_cards(c, styles, [
         ("클라이언트", "대미지 선계산", "실드 버프가 흡수한 피해는 제외하고 독, 출혈 등 디버프 피해는 포함합니다. 계산 결과를 패킷으로 전송합니다."),
-        ("서버", "이용자 정보 갱신", "클라이언트의 대미지 결과 패킷을 받아 최고 기록과 누적 지급 상태를 갱신합니다. 남은 상한을 반영해 보상을 지급합니다."),
+        ("서버", "최고 기록 갱신과 보상 지급", "결과를 받아 해당 일자의 최고 기록과 일일 상한을 갱신합니다. 기존 누적 지급량과 이번 지급 배수로 지급 횟수를 확정하고, 보상 지급 후 누적 지급 상태를 갱신합니다."),
     ], MARGIN_X, 260, CONTENT_W, columns=2, row_height=132)
-    draw_note(c, styles, MARGIN_X, 108, CONTENT_W, "처리 순서", "클라이언트 대미지 선계산 → 결과 패킷 전송 → 서버 이용자 정보 갱신.")
+    draw_note(c, styles, MARGIN_X, 108, CONTENT_W, "검증 범위", "QA는 결과 패킷과 보상 정산 조건을 다룹니다. 누적 피해량 자체를 서버에서 재검증하는 범위와 방식은 별도 확인이 필요합니다.")
     c.showPage()
 
-    draw_header(c, "04 / QA", "테스트 케이스(QA)", "결과 패킷과 지급 상태를 검증합니다.", 5, total)
+    draw_header(c, "04 / QA", "테스트 케이스(QA)", "결과 패킷과 지급 상태의 확인 조건 및 기대 결과입니다.", 5, total)
     draw_table(c, styles, MARGIN_X, 378,
-        ["검사", "판정"],
+        ["검사", "기대 결과"],
         [
             ["deck_id가 비어 있는가", "캐릭터를 편성하지 않은 상태에서는 클리어할 수 없으므로 유효하지 않은 결과로 처리."],
             ["turn_count가 0인가", "0턴 클리어는 존재할 수 없으므로 유효하지 않은 결과로 처리."],
             ["같은 완료 요청이 재전송되는가", "이미 반영한 요청은 중복 지급하지 않음."],
-            ["최고 기록으로 상한이 증가했는가", "기존 누적 지급량을 차감한 남은 횟수만 지급."],
+            ["최고 기록으로 상한이 증가했는가", "갱신된 상한에서 기존 누적 지급량을 차감한다. 남은 횟수와 이번 지급 배수 중 작은 값을 지급한다."],
             ["Daily 초기화 직전에 진입했는가", "전투 시작 시점의 일일 상태로 정산."],
         ], [270, 578], row_padding=6.5)
     c.showPage()

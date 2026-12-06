@@ -21,6 +21,11 @@ python scripts/build_project_detail_pdfs.py
 python scripts/generate_practical_portfolio_pdf.py pdf
 ```
 
+홈의 전체 자료 ZIP은 화이트모드 PDF와 편집 가능한 화이트모드 PPTX를 담습니다.
+연출 슬라이드를 갱신할 때는 `node scripts/build_character_presentation.mjs --theme light`로
+화이트모드 PPTX를 만들고, 문서 갱신을 마친 뒤 `python scripts/build_portfolio_zip.py`로
+다운로드 파일을 다시 만듭니다.
+
 ## 구조
 
 ```

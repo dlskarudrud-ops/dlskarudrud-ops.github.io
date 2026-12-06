@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>포스트모템 — 이남경, 세 프로젝트 회고</title>
-<meta name="description" content="이남경 포스트모템. 상황, 목표, 문제, 대응, 결과와 한계, 다음 원칙의 여섯 항목으로 세 프로젝트를 회고한 기록.">
+<title>포스트모템 — 이남경, 네 가지 사례</title>
+<meta name="description" content="이남경 포스트모템. 제작 과정과 게임 설계에서 겪은 문제와 대응을 정리한 네 가지 사례.">
 <meta name="color-scheme" content="dark light">
 
 <meta property="og:type" content="article">
@@ -100,11 +100,11 @@
 
       <span class="eyebrow">Post-mortem</span>
       <h1 class="page-hero__title">포스트모템</h1>
-      <p class="page-hero__sub">2022 — 2026, 3 Cases, 6 Questions</p>
+      <p class="page-hero__sub">2022 — 2026, 4 Cases, 6 Questions</p>
       <p class="page-hero__lede">
         상황, 목표, 문제, 대응, 결과와 한계, 다음 원칙의 여섯 항목으로 프로젝트를
-        회고합니다. 문제는 감상이 아니라 <strong>관찰 가능한 현상</strong>으로, 대응은
-        실제 산출물과 프로세스로 기록했습니다.
+        회고합니다. 제작 과정에서 겪은 문제와 데모에서 바꾼 규칙을 실제 산출물과
+        변경 내역으로 기록했습니다.
       </p>
 
       <div class="btn-row print-hide" style="margin-top: var(--space-5);">
@@ -123,6 +123,10 @@
         <div>
           <dt>Case 03</dt>
           <dd>소규모 신작, 2인 개발<br>2026.01 — 2026.05, 공동 개발, 구조 인수</dd>
+        </div>
+        <div>
+          <dt>Case 04</dt>
+          <dd>Fire Vow: Dark Fantasy<br>2026.08, 데모 레시피 해금 개편</dd>
         </div>
       </dl>
     </div>
@@ -145,7 +149,7 @@
           <p class="case-prose">
             검증할 수 없는 자동화는 신뢰할 수 없고, 사람이 이해하지 못하는 시스템은
             반복 가능한 결과를 만들지 못합니다. 그래서 툴로 오류를 막고, 문서로
-            이해시키고, 문제는 조기에 드러내 공유하는 순서를 세 프로젝트에서 공통으로
+            이해시키고, 문제는 조기에 드러내 공유하는 순서를 앞선 세 사례에 공통으로
             적용했습니다.
           </p>
 
@@ -432,6 +436,47 @@
               <p class="case-prose">인수한 구조를 《Fire Vow: Dark Fantasy》로 발전시켰습니다.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- CASE 04 -->
+      <section class="doc-block" id="case-04">
+        <div class="doc-block__label">
+          <h2>Case 04</h2>
+          <p>2026.08<br>Fire Vow: Dark Fantasy<br>데모 레시피 해금 개편</p>
+        </div>
+
+        <div class="doc-block__body">
+          <h3 class="h3">만들 수 있는 레시피를 먼저 보여줬습니다</h3>
+
+          <div class="pm-case">
+            <div class="pm-case__row">
+              <div class="pm-case__key"><b>상황</b><span>역할, 맥락</span></div>
+              <p class="pm-case__val">Fire Vow 데모에서 하단 제작 탭의 레시피 표시 규칙을 손봤습니다.</p>
+            </div>
+            <div class="pm-case__row">
+              <div class="pm-case__key"><b>목표</b><span>완료 기준</span></div>
+              <p class="pm-case__val">재료를 모으며 레시피를 발견하고, 지금 만들 수 있는 것은 바로 찾게 합니다.</p>
+            </div>
+            <div class="pm-case__row">
+              <div class="pm-case__key"><b>문제</b><span>관찰된 현상</span></div>
+              <p class="pm-case__val">처음부터 모든 레시피가 보여, 아직 재료가 없는 레시피까지 훑어야 했습니다.</p>
+            </div>
+            <div class="pm-case__row">
+              <div class="pm-case__key"><b>대응</b><span>변경한 규칙</span></div>
+              <p class="pm-case__val">한 번이라도 제작 가능했거나 도감에 등록된 레시피만 표시하고, 지금 만들 수 있는 것을 앞에 뒀습니다.</p>
+            </div>
+            <div class="pm-case__row">
+              <div class="pm-case__key"><b>결과와 한계</b><span>변화, 잔여 위험</span></div>
+              <p class="pm-case__val">새 표시와 정렬 규칙은 8월 데모에 반영했습니다. 아직 발견하지 못한 레시피는 제작 탭에서 미리 확인할 수 없습니다.</p>
+            </div>
+            <div class="pm-case__row">
+              <div class="pm-case__key"><b>다음 원칙</b><span>다음 규약</span></div>
+              <p class="pm-case__val">목록에 처음 보이는 조건과 지금 실행할 수 있는 조건을 나눠 정합니다.</p>
+            </div>
+          </div>
+
+          <p class="case-prose"><a class="link" href="https://steamcommunity.com/games/4928070/announcements/detail/708905451829331474" target="_blank" rel="noopener">Steam 8월 데모 공지</a></p>
         </div>
       </section>
 

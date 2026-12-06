@@ -1,24 +1,44 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { Presentation, PresentationFile } from "@oai/artifact-tool";
 
+const { values: { theme } } = parseArgs({
+  options: { theme: { type: "string", default: "dark" } },
+});
+
 const root = "C:/Project/dlskarudrud-ops.github.io";
-const outputDir = path.join(root, "tmp", "pptx-v2-preview");
+const previewDir = path.join(root, "tmp", "pptx-v2-preview");
+const outputDir = theme === "light" ? path.join(previewDir, "light") : previewDir;
 const panelDir = path.join(root, "assets", "images", "combat-presentation-v2");
 const phantomPaths = [1, 2, 3, 4].map((index) => path.join(panelDir, `phantom-${index}.png`));
 const statePaths = [1, 2, 3, 4].map((index) => path.join(panelDir, `state-${index}.png`));
 const statusPaths = [1, 2, 3, 4].map((index) => path.join(panelDir, `status-${index}.png`));
 
-const COLORS = {
-  bg: "#10111A",
-  panel: "#171927",
-  panel2: "#20233A",
-  line: "#4D5274",
-  ink: "#F6F2FF",
-  muted: "#C3BFD4",
-  accent: "#B9A5FF",
-  accent2: "#6FD0D3",
+const palettes = {
+  dark: {
+    bg: "#10111A",
+    panel: "#171927",
+    panel2: "#20233A",
+    line: "#4D5274",
+    ink: "#F6F2FF",
+    muted: "#C3BFD4",
+    accent: "#B9A5FF",
+  },
+  light: {
+    bg: "#FFFFFF",
+    panel: "#FDFCFF",
+    panel2: "#F3F1FA",
+    line: "#AAA2C2",
+    ink: "#252135",
+    muted: "#635D75",
+    accent: "#645099",
+  },
 };
+if (theme !== "dark" && theme !== "light") {
+  throw new Error("Theme must be dark or light");
+}
+const COLORS = palettes[theme];
 
 const FONT = "Noto Sans KR";
 
@@ -220,7 +240,13 @@ async function main() {
   }
   await writeBlob(path.join(outputDir, "montage.webp"), await presentation.export({ format: "webp", montage: true, scale: 1 }));
   const pptx = await PresentationFile.exportPptx(presentation);
-  await pptx.save(path.join(outputDir, "combat-presentation.pptx"));
+  const preview = path.join(outputDir, "combat-presentation.pptx");
+  await pptx.save(preview);
+  if (theme === "light") {
+    const lightDir = path.join(root, "pptx", "light");
+    await fs.mkdir(lightDir, { recursive: true });
+    await fs.copyFile(preview, path.join(lightDir, path.basename(preview)));
+  }
 }
 
 main().catch((error) => {

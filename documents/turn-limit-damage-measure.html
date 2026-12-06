@@ -106,10 +106,15 @@
             <tr><th scope="row">이번 지급 배수</th><td>이번 도전에서 획득한 등급.</td></tr>
           </tbody></table></div>
           <div class="case-prose"><p>남은 지급 가능 횟수는 일일 상한에서 누적 지급 횟수를 뺀 값이다. 실제 지급 횟수는 이번 지급 배수와 남은 지급 가능 횟수 중 작은 값을 사용한다. 지급 배수는 반복 플레이를 줄이기 위한 편의 기능이며, 상한을 넘은 횟수는 이월하지 않는다.</p></div>
-          <div class="table-wrap"><table class="spec"><caption>정산 예시</caption><thead><tr><th scope="col">도전</th><th scope="col">지급 배수</th><th scope="col">진입 전 누적</th><th scope="col">실제 지급</th><th scope="col">지급 후 누적</th></tr></thead><tbody>
+          <div class="table-wrap"><table class="spec"><caption>정산 예시, 공개용 가정 수치</caption><thead><tr><th scope="col">도전</th><th scope="col">지급 배수</th><th scope="col">진입 전 누적</th><th scope="col">실제 지급</th><th scope="col">지급 후 누적</th></tr></thead><tbody>
             <tr><th scope="row">1회차</th><td>5배수</td><td>0회</td><td>5회</td><td>5회</td></tr>
             <tr><th scope="row">2회차</th><td>5배수</td><td>5회</td><td>5회</td><td>10회</td></tr>
             <tr><th scope="row">추가 재진입</th><td>5배수</td><td>10회</td><td>0회</td><td>10회</td></tr>
+          </tbody></table></div>
+          <h3 class="h3">최고 기록과 이번 결과가 다를 때</h3>
+          <div class="table-wrap"><table class="spec"><caption>최고 기록 유지와 갱신, 공개용 가정 수치</caption><thead><tr><th scope="col">진입 전 상태</th><th scope="col">이번 결과</th><th scope="col">일일 상한</th><th scope="col">실제 지급</th></tr></thead><tbody>
+            <tr><th scope="row">상한 10회, 5회 수령</th><td>이전 최고보다 낮은 등급, 2배수</td><td>10회 유지</td><td>남은 5회 중 2회 지급, 누적 7회</td></tr>
+            <tr><th scope="row">상한 10회, 10회 수령</th><td>최고 기록 갱신, 6배수</td><td>12회로 증가</td><td>늘어난 2회 지급, 누적 12회</td></tr>
           </tbody></table></div>
         </div>
       </section>
@@ -131,9 +136,9 @@
           <h3 class="h3">결과 산출과 지급 처리</h3>
           <div class="split split--pair">
             <div class="split__col"><h4 class="split__label">클라이언트</h4><ul class="facts"><li>전투 종료까지 누적 대미지를 선계산한다.</li><li>적의 실드 버프가 흡수한 피해는 누적 피해량에 포함하지 않는다.</li><li>독, 출혈 등 디버프 피해는 누적 피해량에 포함한다.</li><li>선계산한 대미지와 결과를 패킷으로 전송한다.</li></ul></div>
-            <div class="split__col"><h4 class="split__label">서버</h4><ul class="facts"><li>클라이언트의 대미지 결과 패킷을 받아 이용자 정보를 갱신한다.</li><li>최고 기록과 누적 지급 상태를 갱신한다.</li><li>남은 상한을 반영해 보상을 지급한다.</li></ul></div>
+            <div class="split__col"><h4 class="split__label">서버</h4><ul class="facts"><li>클라이언트가 보낸 결과를 받아 해당 일자의 최고 기록과 일일 상한을 갱신한다.</li><li>기존 누적 지급량과 이번 지급 배수를 기준으로 지급 횟수를 확정한다.</li><li>보상을 지급하고 누적 지급 상태를 갱신한다.</li></ul></div>
           </div>
-          <blockquote class="callout">처리 순서: 클라이언트 대미지 선계산 → 결과 패킷 전송 → 서버 이용자 정보 갱신.</blockquote>
+          <p class="case-prose">아래 QA는 결과 패킷과 보상 정산 조건을 다룬다. 누적 피해량 자체를 서버에서 재검증하는 범위와 방식은 별도 확인이 필요하다.</p>
         </div>
       </section>
 
@@ -141,11 +146,11 @@
         <div class="doc-block__label"><h2>06 테스트 케이스(QA)</h2><p>결과 패킷과 지급 상태의 검증 항목.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">테스트 케이스(QA)</h3>
-          <div class="table-wrap"><table class="spec"><caption>결과 검증</caption><thead><tr><th scope="col">검사</th><th scope="col">판정</th></tr></thead><tbody>
+          <div class="table-wrap"><table class="spec"><caption>QA 확인 조건과 기대 결과</caption><thead><tr><th scope="col">검사</th><th scope="col">기대 결과</th></tr></thead><tbody>
             <tr><th scope="row"><code>deck_id</code>가 비어 있는가</th><td>캐릭터를 편성하지 않은 상태에서는 클리어할 수 없으므로 유효하지 않은 결과로 처리.</td></tr>
             <tr><th scope="row"><code>turn_count</code>가 0인가</th><td>0턴 클리어는 존재할 수 없으므로 유효하지 않은 결과로 처리.</td></tr>
             <tr><th scope="row">같은 완료 요청이 재전송되는가</th><td>이미 반영한 요청은 중복 지급하지 않음.</td></tr>
-            <tr><th scope="row">최고 기록으로 상한이 증가했는가</th><td>기존 누적 지급량을 차감한 남은 횟수만 지급.</td></tr>
+            <tr><th scope="row">최고 기록으로 상한이 증가했는가</th><td>갱신된 상한에서 기존 누적 지급량을 차감한다. 남은 횟수와 이번 지급 배수 중 작은 값을 지급한다.</td></tr>
             <tr><th scope="row">Daily 초기화 직전에 진입했는가</th><td>전투 시작 시점의 일일 상태로 정산.</td></tr>
           </tbody></table></div>
         </div>

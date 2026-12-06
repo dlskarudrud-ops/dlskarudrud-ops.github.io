@@ -127,8 +127,10 @@ class ProjectDetail(Profile):
         story = []
         for section in main.xpath(".//section[contains(@class,'doc-block')]"):
             section_id = section.get("id")
-            if section_id != "contact":
-                story.append(PageBreak())
+            if section_id == "contact":
+                story.extend([Spacer(1, 8), self.label("Contact"), *self.contact_line(main)])
+                continue
+            story.append(PageBreak())
             if section_id not in {"case-02", "case-03"}:
                 story.extend(self.children(section, self.width))
                 continue
