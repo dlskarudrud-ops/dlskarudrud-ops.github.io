@@ -7,17 +7,18 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENT_TITLES = {
-    "career": "경력 기술서",
-    "combat-module-table": "전투 모듈 테이블",
-    "combat-presentation": "캐릭터 연출",
-    "fire-vow": "파이어 바우 다크 판타지 1인 개발",
-    "postmortem": "포스트모템",
-    "project-taimanin-squad": "대마인 스쿼드 시스템 & 전투 설계",
-    "resume": "이력서",
-    "tower": "타워 시스템 기획서",
-    "tower-ui": "타워 UI",
-    "turn-limit-damage-measure": "턴 제한 피해 측정 콘텐츠",
-    "unreleased-project": "미공개 프로젝트 기획",
+    "resume.pdf": "이력서",
+    "career.pdf": "세부 경력_경력 기술서",
+    "project-taimanin-squad.pdf": "세부 경력_Project_Taimanin Squad 시스템 & 전투 설계",
+    "fire-vow.pdf": "세부 경력_Fire Vow - Dark Fantasy 1인 개발",
+    "unreleased-project.pdf": "세부 경력_미공개 프로젝트 기획",
+    "postmortem.pdf": "세부 경력_포스트모템",
+    "tower.pdf": "실무_타워 시스템 기획서",
+    "tower-ui.pdf": "실무_타워 UI",
+    "combat-module-table.pdf": "실무_전투 모듈 테이블",
+    "combat-presentation.pdf": "실무_캐릭터 연출",
+    "combat-presentation.pptx": "실무_캐릭터 연출",
+    "turn-limit-damage-measure.pdf": "실무_턴 제한 피해 측정 콘텐츠",
 }
 
 
@@ -29,10 +30,11 @@ def main() -> None:
     if not pdfs or not presentations or {path.name for path in presentations} != original_presentations:
         raise SystemExit("Build the white PDFs and a white copy of every presentation before packaging.")
 
-    documents = [*pdfs, *presentations]
-    missing_titles = sorted({path.stem for path in documents} - DOCUMENT_TITLES.keys())
-    if missing_titles:
-        raise SystemExit(f"Add Korean document titles for: {', '.join(missing_titles)}")
+    documents = {path.name: path for path in [*pdfs, *presentations]}
+    unexpected = sorted(documents.keys() - DOCUMENT_TITLES.keys())
+    missing = sorted(DOCUMENT_TITLES.keys() - documents.keys())
+    if missing or unexpected:
+        raise SystemExit(f"Check the archive list. Missing: {missing}. Unexpected: {unexpected}.")
 
     output = ROOT / "downloads" / "portfolio-white.zip"
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -40,8 +42,9 @@ def main() -> None:
         temporary = Path(stream.name)
     try:
         with ZipFile(temporary, "w", compression=ZIP_DEFLATED) as archive:
-            for path in documents:
-                archive.write(path, DOCUMENT_TITLES[path.stem] + path.suffix)
+            for number, (filename, title) in enumerate(DOCUMENT_TITLES.items(), start=1):
+                path = documents[filename]
+                archive.write(path, f"{number}_{title}{path.suffix}")
         temporary.replace(output)
     finally:
         temporary.unlink(missing_ok=True)
