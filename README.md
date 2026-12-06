@@ -1,4 +1,4 @@
-# 이남경, 시스템 / 전투 기획 포트폴리오
+# 이남경, 콘텐츠 & 시스템 기획 포트폴리오
 
 정적 HTML / CSS / JavaScript 웹 포트폴리오입니다. 빌드 도구 없이 파일을 그대로
 올리면 동작하며, GitHub Pages에 바로 배포할 수 있습니다.
@@ -11,17 +11,21 @@
 마이룸 시안의 조작 방식만 참고했습니다. 방, 가구, 캐릭터는 포트폴리오용으로 제작했습니다.
 생성 프롬프트와 파일 해시는 `assets/images/workshop-demo/provenance.json`에 있습니다.
 
-프로필 문서 PDF는 HTML 내용에서 다시 생성합니다.
+이력서, 경력 기술서, 미공개 프로젝트 PDF는 각 HTML에서 생성합니다.
+Fire Vow, Project_Taimanin Squad, 포스트모템은 별도 상세 문서 생성기를 사용합니다.
+PDF에서는 본문과 연락처를 읽을 수 있고, 웹 페이지에서 다운로드와 외부 이동을 제공합니다.
 
 ```powershell
 python scripts/build_profile_pdfs.py
+python scripts/build_project_detail_pdfs.py
+python scripts/generate_practical_portfolio_pdf.py pdf
 ```
 
 ## 구조
 
 ```
 web/
-├── index.html                  홈 (프로필 · 역량 · 경력 · 프로젝트 · 문서 · 연락)
+├── index.html                  홈 (프로필, 역량, 경력, 프로젝트, 문서, 연락)
 ├── resume.html                 이력서
 │
 ├── projects/
@@ -39,22 +43,22 @@ web/
 │
 ├── assets/
 │   ├── css/
-│   │   ├── tokens.css          색 · 타이포 · 여백 · 모션 토큰 (테마 정의 포함)
-│   │   ├── global.css          리셋 · 레이아웃 · 공통 컴포넌트
+│   │   ├── tokens.css          색, 타이포, 여백, 모션 토큰 (테마 정의 포함)
+│   │   ├── global.css          리셋, 레이아웃, 공통 컴포넌트
 │   │   ├── home.css            홈 전용 레이아웃
-│   │   ├── project.css         상세 · 문서 페이지 레이아웃
-│   │   ├── wiki.css            실무 포트폴리오 · 타워 UI 보조 스타일
+│   │   ├── project.css         상세, 문서 페이지 레이아웃
+│   │   ├── wiki.css            실무 포트폴리오, 타워 UI 보조 스타일
 │   │   ├── combat-presentation.css 캐릭터 연출 16:9 레이아웃
 │   │   └── print.css           인쇄 전용 스타일
 │   │
 │   ├── js/
 │   │   ├── theme.js            다크 / 화이트 테마 전환과 저장
-│   │   ├── main.js             내비게이션 · 섹션 추적 · PDF 링크 · 인쇄
+│   │   ├── main.js             내비게이션, 섹션 추적, PDF 링크, 인쇄
 │   │   ├── motion.js           스크롤 등장 효과
 │   │   ├── lightbox.js         이미지 확대 보기
-│   │   └── webgl/              전역 광원 · 홈/상세 히어로 (ambient · page · scene · materials · shaders)
+│   │   └── webgl/              전역 광원, 홈/상세 히어로 (ambient, page, scene, materials, shaders)
 │   │
-│   ├── images/                 문서용 스크린샷 · 아트
+│   ├── images/                 문서용 스크린샷, 아트
 │   └── icons/                  파비콘
 │
 ├── pdf/
@@ -74,20 +78,21 @@ web/
 | 경력 기술서 | `documents/career.html` | `pdf/{테마}/career.pdf` |
 | Project_Taimanin Squad | `projects/project-taimanin-squad.html` | `pdf/{테마}/project-taimanin-squad.pdf` |
 | Fire Vow | `projects/fire-vow.html` | `pdf/{테마}/fire-vow.pdf` |
+| 미공개 프로젝트 | `projects/unreleased-project.html` | `pdf/{테마}/unreleased-project.pdf` |
 | 포스트모템 | `documents/postmortem.html` | `pdf/{테마}/postmortem.pdf` |
 | 전투 모듈 테이블 | `documents/combat-module-table.html` | `pdf/{테마}/combat-module-table.pdf` |
-| 캐릭터 연출 | `documents/combat-presentation.html` | `pdf/{테마}/combat-presentation.pdf` · `pptx/combat-presentation.pptx` |
+| 캐릭터 연출 | `documents/combat-presentation.html` | `pdf/{테마}/combat-presentation.pdf`, `pptx/combat-presentation.pptx` |
 | 턴 제한 피해 측정 콘텐츠 | `documents/turn-limit-damage-measure.html` | `pdf/{테마}/turn-limit-damage-measure.pdf` |
 | 타워 시스템 & UI | `documents/tower.html` | `pdf/{테마}/tower.pdf` |
 
 `data-pdf-variant`가 붙은 링크는 현재 테마에 맞춰 `pdf/dark/` ↔ `pdf/light/`
 경로를 바꿉니다. JavaScript가 없으면 다크 버전이 그대로 열립니다.
 
-위 다섯 문서의 PDF도 기존 포트폴리오와 같은 16:9 형식으로 다크·화이트 두 판을 제공합니다.
+위 다섯 문서의 PDF도 기존 포트폴리오와 같은 16:9 형식으로 다크, 화이트 두 판을 제공합니다.
 
 ## 디자인 규칙
 
-**폰트 크기는 다섯 단계만 사용합니다.** 그 외의 차이는 굵기 · 색 · 자간 · 대소문자로
+**폰트 크기는 다섯 단계만 사용합니다.** 그 외의 차이는 굵기, 색, 자간, 대소문자로
 표현하고, 새로운 크기를 만들지 않습니다.
 
 | 단계 | 토큰 | 쓰임 |
@@ -103,7 +108,7 @@ web/
 
 ## 캐시
 
-CSS · JS 링크에는 `?v=15` 같은 버전이 붙어 있습니다. GitHub Pages가 파일을 10분간
+CSS, JS 링크에는 `?v=15` 같은 버전이 붙어 있습니다. GitHub Pages가 파일을 10분간
 캐시하기 때문에, 이게 없으면 수정해도 옛날 화면이 그대로 보입니다.
 
 **디자인을 고친 뒤 사이트가 안 바뀌면 이 숫자를 올리세요.** 여섯 개 HTML 파일과
@@ -128,7 +133,7 @@ python -m http.server 8000
 
 - **Pretendard** (jsDelivr) — 한글 본문 서체. 로드에 실패하면 시스템 서체로 대체됩니다.
 - **three.js 0.169.0** (jsDelivr) — 전 페이지 고정 광원과 홈/상세 히어로에 사용합니다.
-  로드에 실패하거나 데이터 절약 모드·WebGL 미지원 환경이면 CSS 그라데이션이 그대로
+  로드에 실패하거나 데이터 절약 모드, WebGL 미지원 환경이면 CSS 그라데이션이 그대로
   남고 다른 동작에는 영향이 없습니다.
 
 두 의존성 모두 버전을 고정했고, 없어도 페이지 내용과 이동은 모두 동작합니다.
@@ -136,8 +141,8 @@ python -m http.server 8000
 ## WebGL 연출
 
 - 모든 페이지: 고정된 저해상도 GLSL 광원 필드가 문서 끝까지 이어집니다.
-- 홈: 굴절 · 프레넬 · 카우스틱을 적용한 대형 광학 시트를 추가합니다.
-- 이력서 · 문서 · 프로젝트: 읽기를 방해하지 않는 저강도 광학 리본을 히어로에만 둡니다.
+- 홈: 굴절, 프레넬, 카우스틱을 적용한 대형 광학 시트를 추가합니다.
+- 이력서, 문서, 프로젝트: 읽기를 방해하지 않는 저강도 광학 리본을 히어로에만 둡니다.
 - 다크 모드: 흑연 배경 위 골드 발광과 낮은 청색 분산을 사용합니다.
 - 화이트 모드: 흰 배경과 골드 타이포를 유지하고 청색 굴절 그림자를 주조색으로 씁니다.
 - `prefers-reduced-motion`에서는 정지 프레임만 렌더하고, 탭이 숨겨지면 렌더링을 멈춥니다.

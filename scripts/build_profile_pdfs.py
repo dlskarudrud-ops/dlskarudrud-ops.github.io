@@ -370,7 +370,7 @@ class Profile:
             return []
         kind, labels = node.tag, classes(node)
         if kind == "button" and self.node_link(node):
-            return [Paragraph(self.link_markup(node), self.styles["key"])]
+            return [self.paragraph(node, "key")]
         if kind in SKIP or labels & UI_CLASSES or node.get("hidden") is not None:
             return []
         if "print-hide" in labels and (kind == "section" or not any(self.node_link(a) for a in node.iter("a", "button"))):
