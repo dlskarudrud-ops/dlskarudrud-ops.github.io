@@ -11,7 +11,7 @@ const furnitureRenderer = (() => {
   const teal = "#7fb6ab";
   const oak = "#c3926e";
 
-  // Bounds use [column, row, height]. Model zero stays at the selected tile.
+  // Bounds use [column, row, height].
   const box = (column, row, height, width, depth, thickness, color) => ({
     min: [column, row, height],
     max: [column + width, row + depth, height + thickness],
@@ -81,6 +81,9 @@ const furnitureRenderer = (() => {
     ]
   };
 
+  // The model origin is at a tile center. The footprint center is half a tile
+  // farther along each even-sized axis.
+  const footprintCenters = { wardrobe: [.5, 0], bed: [.5, .5], rug: [.5, .5] };
   const cache = new Map();
   function has(file) { return Object.hasOwn(furniture, file); }
 
@@ -95,12 +98,12 @@ const furnitureRenderer = (() => {
     return [value >> 16, (value >> 8) & 255, value & 255].map(channel => Math.round(channel * light));
   }
 
-  function visibleFaces(model, turn) {
+  function visibleFaces(model, turn, centerColumn, centerRow) {
     return model.flatMap(({ min: [left, back, low], max: [right, front, high], color }) => {
       const corners = [
         [left, back, low], [right, back, low], [right, front, low], [left, front, low],
         [left, back, high], [right, back, high], [right, front, high], [left, front, high]
-      ].map(point => vertex(...point, turn));
+      ].map(([column, row, height]) => vertex(column - centerColumn, row - centerRow, height, turn));
       const walls = [[1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [0, 1, 5, 4]];
       const nearWall = (4 - turn) % 4;
       return [
@@ -150,7 +153,8 @@ const furnitureRenderer = (() => {
     const turn = ((quarterTurns % 4) + 4) % 4;
     const key = `${file}:${turn}`;
     if (cache.has(key)) return cache.get(key);
-    const faces = visibleFaces(furniture[file], turn);
+    const [centerColumn, centerRow] = footprintCenters[file] ?? [0, 0];
+    const faces = visibleFaces(furniture[file], turn, centerColumn, centerRow);
     const points = faces.flatMap(face => face.vertices);
     const xs = points.map(point => point[0]);
     const ys = points.map(point => point[1]);

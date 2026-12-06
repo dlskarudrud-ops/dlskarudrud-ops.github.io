@@ -84,12 +84,13 @@ function footprint(item) {
 }
 
 function rotateItem(item, cell = item) {
-  const rotation = (angle(item) + 1) % 4;
-  if (!onFloor(item)) return { ...item, ...cell, rotation };
+  const rotated = { ...item, ...cell, rotation: (angle(item) + 1) % 4 };
+  if (!onFloor(item)) return rotated;
   const before = footprint(item);
-  const after = footprint({ ...item, rotation });
+  const after = footprint(rotated);
+  if (before.rows === after.rows && before.cols === after.cols) return rotated;
   return {
-    ...item, rotation,
+    ...rotated,
     row: cell.row - before.lowerRow + after.lowerRow,
     col: cell.col - before.lowerCol + after.lowerCol
   };
@@ -317,15 +318,14 @@ function layoutObject(node, item) {
   const entry = catalog[item.kind];
   const sprite = entry && furnitureRenderer.has(entry.file) ? furnitureRenderer.draw(entry.file, angle(item)) : null;
   if (floorItem) {
-    const { rows, cols, lowerRow, lowerCol } = footprint(item);
+    const { rows, cols } = footprint(item);
+    point = project(item.row + rows / 2, item.col + cols / 2);
     if (sprite) {
-      point = project(item.row - lowerRow + .5, item.col - lowerCol + .5);
       point.x -= sprite.anchorX;
       point.y -= sprite.anchorY;
       node.style.width = sprite.width / grid.width * 100 + "%";
       node.style.transform = "none";
     } else {
-      point = project(item.row + rows / 2, item.col + cols / 2);
       const scale = entry?.scale ?? 1.1;
       node.style.width = (floor.halfWidth * (rows + cols) / gridSize * scale / grid.width * 100) + "%";
     }
