@@ -143,7 +143,7 @@
   text-shadow: 0 1px 0.5rem #000, 0 1px 1rem #000;
 }
 .tower-stage__status { color: var(--tower-cool); font-size: var(--fs-tag); font-weight: 680; }
-.tower-stage__status[data-kind="locked"], .tower-stage__status[data-kind="cleared"] { color: var(--tower-muted); }
+.tower-stage__status:is([data-kind="locked"], [data-kind="cleared"], [data-kind="blocked"]) { color: var(--tower-muted); }
 .tower-stage h3 { font-size: var(--fs-title); font-weight: 720; line-height: 1.03; }
 .tower-budget {
   width: min(100%, 17rem);

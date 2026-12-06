@@ -189,11 +189,11 @@
   }
 
   /* ---------------------------------------------------------------------
-     PDF links follow the active theme (dark deck ↔ light deck).
-     Without JS the markup already points at a valid file.
+     Document downloads follow the active theme.
+     Without JS the markup points to the dark files.
      --------------------------------------------------------------------- */
 
-  var syncPdfLinks = function (theme) {
+  var syncDocumentLinks = function (theme) {
     var wanted = theme === "light" ? "light" : "dark";
     document.querySelectorAll("a[data-pdf-variant]").forEach(function (link) {
       var href = link.getAttribute("href") || "";
@@ -211,11 +211,17 @@
         );
       }
     });
+    document.querySelectorAll("a[data-pptx-variant]").forEach(function (link) {
+      var href = link.getAttribute("href") || "";
+      var themeFolder = wanted === "light" ? "light/" : "";
+      var next = href.replace(/(^|\/)pptx\/(?:light\/)?/, "$1pptx/" + themeFolder);
+      if (next !== href) link.setAttribute("href", next);
+    });
   };
 
-  syncPdfLinks(document.documentElement.getAttribute("data-theme"));
+  syncDocumentLinks(document.documentElement.getAttribute("data-theme"));
   window.addEventListener("themechange", function (event) {
-    syncPdfLinks(event.detail && event.detail.theme);
+    syncDocumentLinks(event.detail && event.detail.theme);
   });
 
   /* ---------------------------------------------------------------------

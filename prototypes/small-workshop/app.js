@@ -199,6 +199,7 @@ let state = structuredClone(saved);
 let selected = null;
 let drag = null;
 let pending = null;
+let pendingTouchPoint;
 let storing = false;
 let walkTimer;
 let walk;
@@ -213,7 +214,10 @@ const sizeLabel = item => {
   const { rows, cols } = footprint(item);
   return cols + "×" + rows;
 };
-function message(text) { byId("status").textContent = text; }
+function message(text) {
+  const status = byId("status");
+  if (status.textContent !== text) status.textContent = text;
+}
 
 function button(parent, id, label, onClick, pressed) {
   const element = document.createElement("button");
@@ -423,7 +427,7 @@ function add(kind) {
   pending = { ...item, cell };
   selected = null;
   storing = false;
-  change("놓을 위치를 고른 뒤 ✓를 누르세요.");
+  draw();
   room.focus({ preventScroll: true });
 }
 
@@ -438,8 +442,8 @@ function positionActions(actions, piece) {
   const left = Math.max(halfWidth, Math.min(bounds.width - halfWidth, item.left - bounds.left + item.width / 2));
   const below = item.bottom - bounds.top + 6;
   const top = Math.min(bounds.height - actions.offsetHeight - 4, below);
-  actions.style.left = left + "px";
-  actions.style.top = Math.max(4, top) + "px";
+  actions.style.setProperty("--action-left", left + "px");
+  actions.style.setProperty("--action-top", Math.max(4, top) + "px");
 }
 
 function updatePlacement(cell) {
@@ -453,6 +457,7 @@ function updatePlacement(cell) {
   byId("placement-confirm").disabled = !available;
   positionActions(placementActions, preview);
   drawGrid(pending, cell, available);
+  message(available ? "놓을 위치를 고른 뒤 ✓를 누르세요." : "이미 소품이나 동료가 있는 칸입니다.");
 }
 
 function confirmPlacement(cell = pending?.cell) {
@@ -475,13 +480,20 @@ function stopPlacement() {
 
 function bindPreviewDrag(preview) {
   let start;
+  let moved = false;
   preview.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
-    start = { pointer: event.pointerId, point: pointerPoint(event), cell: pending.cell };
+    start = {
+      pointer: event.pointerId, point: pointerPoint(event), cell: pending.cell,
+      clientX: event.clientX, clientY: event.clientY
+    };
+    moved = false;
     preview.setPointerCapture(event.pointerId);
   });
   preview.addEventListener("pointermove", event => {
     if (!start || start.pointer !== event.pointerId) return;
+    if (!moved && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <= 4) return;
+    moved = true;
     const point = pointerPoint(event);
     const dx = point.x - start.point.x;
     const dy = point.y - start.point.y;
@@ -489,12 +501,15 @@ function bindPreviewDrag(preview) {
       const origin = project(start.cell.row + .5, start.cell.col + .5);
       const to = cellAt(origin.x + dx, origin.y + dy);
       if (footprintFits(pending, to)) updatePlacement(to);
+      else message("8×8 격자 안에 놓아 주세요.");
     } else {
       updatePlacement(wallPosition(start.cell.x + dx / grid.width * 100, start.cell.y + dy / grid.height * 100));
     }
   });
   preview.addEventListener("lostpointercapture", () => { start = undefined; });
-  preview.addEventListener("click", event => event.stopPropagation());
+  preview.addEventListener("click", event => {
+    if (moved) event.stopPropagation();
+  });
 }
 
 function bindMovement(node, item, id) {
@@ -689,9 +704,15 @@ function change(text) {
   message(text);
 }
 
+host.addEventListener("pointerdown", event => {
+  if (pending && event.isPrimary) {
+    pendingTouchPoint = event.pointerType === "touch" ? pointerPoint(event) : undefined;
+  }
+});
 host.addEventListener("click", event => {
   if (pending && event.detail > 0) {
-    const point = pointerPoint(event);
+    const point = pendingTouchPoint ?? pointerPoint(event);
+    pendingTouchPoint = undefined;
     const cell = onFloor(pending) ? cellAt(point.x, point.y) : wallPosition(point.x / grid.width * 100, point.y / grid.height * 100);
     if (!onFloor(pending) || footprintFits(pending, cell)) updatePlacement(cell);
     else message("8×8 격자 안에 놓아 주세요.");

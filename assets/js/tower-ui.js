@@ -55,8 +55,16 @@
     return floor <= state.highest && EFFECTS.some(effect => effect.floor === floor) && !state.earned.includes(floor);
   }
 
+  function battleBlock() {
+    if (state.ended) return "시즌 종료";
+    return state.tickets === 0 ? "입장권 부족" : "";
+  }
+
   function floorStatus(floor) {
-    if (floor === state.highest + 1) return ["ready", "도전 가능"];
+    if (floor === state.highest + 1) {
+      const block = battleBlock();
+      return block ? ["blocked", block] : ["ready", "도전 가능"];
+    }
     if (floor > state.highest) return ["locked", "잠김"];
     if (pendingMission(floor)) return ["mission", "미완료 미션"];
     if (floor === state.highest) return ["recent", "최근 클리어"];
@@ -69,6 +77,9 @@
 
   function floorDescription(floor) {
     if (state.ended) return "시즌이 종료되었습니다. 타워에 다시 입장하면 새 시즌이 시작됩니다.";
+    if (state.tickets === 0 && (floor === state.highest + 1 || floor === state.highest || pendingMission(floor))) {
+      return "입장권이 필요합니다. 전투에 1장을 사용합니다.";
+    }
     if (floor === state.highest + 1) {
       return "최초 보상 휘장 " + FIRST_MARKS + "개, 반복 보상 성장 재료 " + grantableMaterial() + "개";
     }
@@ -79,7 +90,7 @@
   }
 
   function battleAllowed(action) {
-    if (state.ended || state.tickets === 0) return false;
+    if (battleBlock()) return false;
     if (action === "repeat") {
       return state.highest > 0 && (state.selected === state.highest || state.selected === state.highest + 1);
     }
@@ -287,8 +298,14 @@
       demo.querySelector('[data-floor="' + floor + '"]').focus();
     } else if (button.dataset.towerMove) {
       state.center = Math.min(MAX_FLOOR - 2, Math.max(3, state.center + Number(button.dataset.towerMove)));
-      renderFloors();
-      if (button.disabled) get("floors").querySelector("button").focus();
+      const visibleFloor = Math.min(state.center + 2, Math.max(state.center - 2, state.selected));
+      if (visibleFloor !== state.selected) {
+        selectFloor(visibleFloor);
+        render();
+      } else {
+        renderFloors();
+      }
+      if (button.disabled) demo.querySelector('[data-floor="' + state.selected + '"]').focus();
     } else if (button.dataset.towerAction === "reenter") {
       reenter(button);
     } else if (button.dataset.towerAction) {

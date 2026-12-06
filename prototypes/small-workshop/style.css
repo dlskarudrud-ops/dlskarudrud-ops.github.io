@@ -152,6 +152,8 @@ button:disabled { opacity: 0.52; cursor: default; }
 .object-actions {
   position: absolute;
   z-index: 32;
+  left: var(--action-left);
+  top: var(--action-top);
   display: flex;
   gap: var(--space-1);
   padding: var(--space-1);
@@ -160,6 +162,7 @@ button:disabled { opacity: 0.52; cursor: default; }
   border-radius: var(--r-xs);
   background: var(--surface-primary);
   white-space: nowrap;
+  pointer-events: none;
 }
 .object-actions button {
   min-width: 2.75rem;
@@ -167,6 +170,7 @@ button:disabled { opacity: 0.52; cursor: default; }
   padding: 0.25rem var(--space-2);
   border-color: var(--border-subtle);
   color: var(--text-primary);
+  pointer-events: auto;
   touch-action: manipulation;
 }
 #placement-actions button { font-size: 1.125rem; }
@@ -254,7 +258,9 @@ output { display: block; padding-inline: var(--space-4); color: var(--text-secon
 @media (max-width: 48rem) {
   main { padding: var(--space-3); }
   .stage { padding-block-end: 3.25rem; }
+  .stage:has(.object-actions:not([hidden])) { padding-block-end: 7rem; }
   #room { width: min(100%, 32rem); }
+  .object-actions { left: 50%; top: calc(100% + var(--space-2)); }
   .decorate { inset-inline-end: var(--space-2); inset-block-end: var(--space-2); }
   .room-finishes { grid-template-columns: minmax(0, 1fr); }
   .room-controls { gap: var(--space-2); }

@@ -335,10 +335,76 @@
   margin-bottom: var(--space-8);
 }
 
-@media (max-width: 760px) {
-  .combat-slide-scroll {
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+@media screen and (max-width: 900px) {
+  .combat-presentation-page .nav[data-scrolled="true"] {
+    background: var(--bg-primary);
+  }
+
+  .combat-slide {
+    --cp-fs-title: clamp(1.375rem, 4vw, 2rem);
+    --cp-fs-heading: 1.125rem;
+    --cp-fs-sub: 0.9375rem;
+    --cp-fs-body: 0.875rem;
+    --cp-fs-tag: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 0.75rem;
+    min-width: 0;
+    aspect-ratio: auto;
+    padding: 0.75rem;
+  }
+
+  .combat-spec {
+    grid-row: auto;
+    grid-template-rows: auto;
+    gap: 0.75rem;
+    padding: 0.9rem;
+    box-shadow: inset 3px 0 0 var(--cp-accent);
+  }
+
+  .combat-spec__list > div {
+    gap: 0.6rem;
+    padding-block: 0.45rem;
+  }
+
+  .combat-scenes,
+  .combat-sequence ol {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.65rem;
+  }
+
+  .combat-scene {
+    grid-template-rows: auto auto;
+  }
+
+  .combat-scene__image {
+    aspect-ratio: 1;
+  }
+
+  .combat-scene__caption {
+    padding: 0.65rem;
+  }
+
+  .combat-sequence {
+    gap: 0.65rem;
+    padding: 0.9rem;
+  }
+
+  .combat-sequence__head {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .combat-sequence li {
+    align-content: start;
+    padding: 0.7rem 0.7rem 0.7rem 2.4rem;
+    border-left-width: 3px;
+  }
+
+  .combat-sequence li::before {
+    top: 0.7rem;
+    left: 0.55rem;
+    transform: none;
   }
 }
 
