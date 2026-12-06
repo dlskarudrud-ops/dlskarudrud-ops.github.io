@@ -24,6 +24,7 @@ COMBAT_PHANTOM_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images"
 COMBAT_STATE_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images" / "combat-presentation-state-v3.png"
 COMBAT_STATUS_IMAGE = Path(__file__).resolve().parents[1] / "assets" / "images" / "combat-presentation-status-effect-v2.png"
 TOWER_UI_BACKGROUND = Path(__file__).resolve().parents[1] / "assets" / "images" / "tower-ui-background-v1.png"
+TOWER_UI_SPEC_IMAGES = TOWER_UI_BACKGROUND.parent / "tower-ui-spec"
 
 BG = HexColor("#F5F2EC")
 SURFACE = HexColor("#FFFCF7")
@@ -1100,6 +1101,168 @@ def add_tower_ui_pages(c: canvas.Canvas, styles: dict[str, ParagraphStyle], tota
     c.showPage()
 
 
+def add_tower_resource_spec(c: canvas.Canvas, theme: str) -> None:
+    accent = HexColor("#EBC576")
+    marker_ink = HexColor("#3A2B16")
+    prose = ParagraphStyle(
+        "TowerResourceNote", fontName=FONT_REG, fontSize=11, leading=16, textColor=MUTED, wordWrap="CJK",
+    )
+    total = 6
+
+    def label(text, x, y, size, color=INK, *, bold=False):
+        c.setFont(FONT_BOLD if bold else FONT_REG, size)
+        c.setFillColor(color)
+        c.drawString(x, y, text)
+
+    def line(x1, y, x2):
+        c.setStrokeColor(BORDER)
+        c.setLineWidth(.6)
+        c.line(x1, y, x2, y)
+
+    def marker(number, x, y):
+        c.setFillColor(accent)
+        c.circle(x, y, 8, stroke=0, fill=1)
+        c.setFont(FONT_BOLD, 9)
+        c.setFillColor(marker_ink)
+        c.drawCentredString(x, y - 3.1, str(number))
+
+    def header(case, title):
+        if theme == "light":
+            c.setFillColor(colors.white)
+            c.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
+        else:
+            draw_background(c)
+        label("타워 UI 리소스 기획서", MARGIN_X, 496, 23, bold=True)
+        label(f"케이스 {case:02d} / {total:02d}", 783, 498, 10.5, MUTED, bold=True)
+        line(MARGIN_X, 477, PAGE_W - MARGIN_X)
+        label(title, MARGIN_X, 439, 18, bold=True)
+        draw_footer(c, case, total)
+
+    def screenshot(name, x, top, width, pins):
+        image = ImageReader(str(TOWER_UI_SPEC_IMAGES / f"{name}.jpg"))
+        native_w, native_h = image.getSize()
+        height = width * native_h / native_w
+        c.drawImage(image, x, top - height, width=width, height=height)
+        for number, rel_x, rel_y, side in pins:
+            target_x = x + rel_x * width
+            target_y = top - rel_y * height
+            badge_x = x - 14 if side == "left" else x + width + 14
+            c.setStrokeColor(accent)
+            c.setLineWidth(1.1)
+            c.line(badge_x, target_y, target_x, target_y)
+            c.setFillColor(accent)
+            c.circle(target_x, target_y, 2.2, stroke=0, fill=1)
+            marker(number, badge_x, target_y)
+        return top - height
+
+    def notes(title, note_rows, *, x=571, top=402, width=333, spacing=6, min_y=47):
+        if title:
+            label(title, x, top, 11, BLUE, bold=True)
+            top -= 13
+        for number, name, description in note_rows:
+            line(x, top, x + width)
+            marker(number, x + 9, top - 13)
+            label(name, x + 26, top - 15.5, 11.5, bold=True)
+            body = paragraph(description, prose)
+            _, body_height = body.wrap(width - 26, PAGE_H)
+            top -= 18 + body_height
+            body.drawOn(c, x + 26, top)
+            top -= spacing
+        if top < min_y:
+            raise ValueError(f"Tower UI resource notes cross their bottom margin: {top:.1f}")
+        line(x, top, x + width)
+
+    def card(case, title, image, caption, pins, rows, *, width, x, top=389, spacing=6):
+        header(case, title)
+        label(caption, x, top + 12, 10.5, MUTED, bold=True)
+        screenshot(image, x, top, width, pins)
+        notes("UI 요소 및 동작", rows, spacing=spacing)
+        c.showPage()
+
+    card(1, "타워 메인 화면", "overview", "16층 도전 가능", (
+        (1, .7584, .0324, "right"), (2, .0138, .327, "left"), (3, .1671, .1567, "left"),
+        (4, .9581, .1669, "right"), (5, .1646, .4562, "left"), (6, .9649, .5234, "right"),
+        (7, .1719, .7638, "left"), (8, .9598, .8832, "right"),
+    ), (
+        (1, "입장권, 시즌", "보유 입장권과 시즌 종료까지 남은 시간을 표시합니다."),
+        (2, "층 선택 목록", "층을 선택하면 상세를 갱신합니다. 화살표는 표시할 층을 이동합니다."),
+        (3, "내 최고 기록", "이번 시즌에 클리어한 가장 높은 층을 표시합니다."),
+        (4, "랭킹 보상 버튼", "순위별 보상과 지급 상태를 확인합니다."),
+        (5, "선택 층 상세", "선택한 층의 상태, 최초 휘장과 반복 재료를 표시합니다."),
+        (6, "시즌 성장 재료", "누적 수량, 시즌 상한, 추가 획득 가능량을 표시합니다."),
+        (7, "강화 효과", "적용 중인 단계와 획득 상태를 표시합니다. 단계를 누르면 상세를 엽니다."),
+        (8, "전투 버튼", "최고 기록 층 반복 전투 또는 다음 층 도전을 시작합니다."),
+    ), width=456, x=75, spacing=4.5)
+
+    header(2, "전투 결과")
+    label("반복 전투, 재료 97/100", 111, 402, 10.5, MUTED, bold=True)
+    screenshot("battle-result", 111, 390, 364, (
+        (1, .038, .0949, "left"), (2, .9133, .4729, "right"),
+    ))
+    label("다음 층 최초 클리어, 재료 100/100", 111, 235, 10.5, MUTED, bold=True)
+    screenshot("first-clear-cap", 111, 223, 364, (
+        (3, .9133, .3989, "right"), (4, .9321, .8381, "right"), (5, .9594, .0754, "right"),
+    ))
+    notes("UI 요소 및 동작", (
+        (1, "결과 제목", "실제로 전투를 진행한 층을 표시합니다."),
+        (2, "반복 보상", "시즌 재료가 97/100이면 남은 한도만큼 3개를 표시합니다."),
+        (3, "최초 클리어 보상", "성장 재료가 100/100이어도 최초 휘장 20개를 표시합니다. 성장 재료는 0개로 표시합니다."),
+        (4, "보상 안내", "시즌 상한의 영향을 받은 경우 남은 한도만큼 지급했다는 문구를 표시합니다."),
+        (5, "닫기", "결과 창을 닫고 선택한 층, 입장권, 재료가 갱신된 타워 화면으로 돌아갑니다."),
+    ), spacing=11)
+    c.showPage()
+
+    card(3, "타워 강화 효과", "effects", "20층 미완료 미션", (
+        (1, .9415, .1913, "right"), (2, .9368, .3032, "right"), (3, .9415, .7827, "right"),
+        (4, .9227, .8751, "right"), (5, .9594, .0414, "right"),
+    ), (
+        (1, "선택한 효과", "선택한 미션 층과 보상 효과를 표시합니다. 20층의 예시 보상은 공격력 +8%입니다."),
+        (2, "단계별 목록", "단계, 조건, 효과, 획득 상태를 표시합니다. 상태는 적용 중, 획득, 미획득으로 나뉩니다."),
+        (3, "효과 적용 안내", "획득한 효과 가운데 가장 높은 단계 하나만 적용합니다."),
+        (4, "미션 층으로 이동", "클리어한 층의 미완료 미션이고 시즌 진행 중일 때 표시합니다. 누르면 해당 층을 선택합니다."),
+        (5, "닫기", "팝업을 닫고 팝업을 연 강화 효과 버튼으로 초점을 돌려줍니다."),
+    ), width=354, x=116, spacing=10)
+
+    card(4, "랭킹 보상", "rank", "이전 시즌 42위, 지급 대기", (
+        (1, .9415, .1974, "right"), (2, .9368, .3698, "right"),
+        (3, .9415, .9099, "right"), (4, .9594, .041, "right"),
+    ), (
+        (1, "보상 지급 상태", "시즌 진행 중에는 순위 확정 시점을 안내합니다. 종료 후에는 지급 대기 또는 지급 완료를 표시합니다."),
+        (2, "순위 구간 보상", "순위별 휘장과 메달을 표시합니다. 예시 순위 42위는 11~100위 구간입니다."),
+        (3, "보유 재화", "현재 보유 중인 휘장, 메달 수량을 표시합니다. 이전 시즌 보상은 타워 재입장 시 반영합니다."),
+        (4, "닫기", "랭킹 보상 창을 닫고 타워 화면으로 돌아갑니다."),
+    ), width=354, x=116, spacing=14)
+
+    card(5, "타워 재입장 보상", "reentry-result", "이전 시즌 보상 지급", (
+        (1, .0393, .0731, "left"), (2, .9133, .3859, "right"),
+        (3, .9321, .8285, "right"), (4, .9594, .0754, "right"),
+    ), (
+        (1, "결과 제목", "시즌 종료 후 처음 재입장할 때 이전 시즌 보상 결과를 엽니다."),
+        (2, "지급 재화", "42위 예시 보상인 휘장 100개와 메달 10개를 표시합니다. 같은 보상은 다시 지급하지 않습니다."),
+        (3, "새 시즌 안내", "보상 지급 완료와 1층 도전을 안내합니다. 새 시즌은 30일, 입장권 6장, 재료 0/100으로 시작합니다."),
+        (4, "닫기", "팝업을 닫으면 새 시즌 화면의 1층과 전투 버튼을 확인할 수 있습니다."),
+    ), width=408, x=89, top=375, spacing=14)
+
+    header(6, "전투 입장 제한")
+    label("입장권 부족", 75, 402, 10.5, MUTED, bold=True)
+    label("시즌 종료, 보상 지급 대기", 514, 402, 10.5, MUTED, bold=True)
+    screenshot("blocked-ticket", 75, 388, 371, (
+        (1, .0423, .3919, "left"), (2, .9512, .8741, "right"),
+    ))
+    screenshot("blocked-season", 514, 388, 371, (
+        (3, .0455, .3919, "left"), (4, .9581, .8741, "right"),
+    ))
+    notes("", (
+        (1, "층 상태", "입장권이 부족하다는 안내를 선택 층에 표시합니다."),
+        (2, "전투 버튼", "반복 전투와 다음 층 도전 버튼을 비활성화합니다."),
+    ), x=75, top=136, width=371, spacing=5, min_y=44)
+    notes("", (
+        (3, "층 상태", "시즌이 종료되었다는 안내를 선택 층에 표시합니다."),
+        (4, "재입장 버튼", "기존 전투 버튼을 숨기고 타워 재입장 버튼을 표시합니다."),
+    ), x=514, top=136, width=371, spacing=5, min_y=44)
+    c.showPage()
+
+
 def generate_one(output_path: Path, kind: str, theme: str) -> None:
     set_theme(theme)
     styles = build_styles()
@@ -1108,7 +1271,7 @@ def generate_one(output_path: Path, kind: str, theme: str) -> None:
         "combat-presentation": ("캐릭터 연출", "이기어검 제자리 공격, 전투 상태와 상태이상 연출"),
         "tactical": ("턴 제한 피해 측정 콘텐츠", "일일 피해 측정과 보상 정산 규칙"),
         "tower": ("타워", "층 진행, 보상, 미션, 시즌 정산과 UI"),
-        "tower-ui": ("타워 UI", "층 진행, 강화 효과, 랭킹 보상"),
+        "tower-ui": ("타워 UI 리소스 기획서", "화면별 UI 요소, 표시 조건과 버튼 동작"),
     }
     title, subject = titles[kind]
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1126,12 +1289,7 @@ def generate_one(output_path: Path, kind: str, theme: str) -> None:
     elif kind == "tower":
         add_tower_pages(c, styles)
     elif kind == "tower-ui":
-        draw_cover(c, title, subject)
-        c.setFont(FONT_REG, 11.5)
-        c.drawString(MARGIN_X, 200, "층 입장, 반복 보상 상한과 시즌 정산 흐름을 정리했습니다.")
-        draw_footer(c, c.getPageNumber(), 5)
-        c.showPage()
-        add_tower_ui_pages(c, styles, 5)
+        add_tower_resource_spec(c, theme)
     else:
         raise ValueError(f"Unknown document kind: {kind}")
     c.save()
