@@ -268,6 +268,12 @@
   line-height: 1.45;
 }
 
+.stat-row--labels-first dt {
+  font-size: var(--fs-sub);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
 /* Full-bleed key visual under the hero */
 .page-hero__visual {
   margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);

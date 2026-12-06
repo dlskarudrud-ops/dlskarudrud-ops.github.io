@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
-<link rel="stylesheet" href="../assets/css/project.css?v=15">
+<link rel="stylesheet" href="../assets/css/project.css?v=19">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 
 <script>
@@ -145,7 +145,6 @@
             <li>HTML 프로토타입으로 화면 이동, 재화 부족과 보상 수령 조건 확인</li>
             <li>개발 단계별 기능 범위, 리소스 수량과 추가 작업 정리</li>
           </ul>
-          <p class="print-hide"><a class="btn btn--secondary" href="../projects/unreleased-project.html">담당 사례</a></p>
         </div>
       </section>
 
@@ -180,16 +179,7 @@
             </div>
           </div>
 
-          <blockquote class="callout">
-            데이터 참조와 플레이 흐름을 검증하고, 다국어 데모를 출품한 뒤
-            <strong>정식 출시</strong>했습니다.
-          </blockquote>
-
-          <p class="callout print-hide">
-            상세 설계는
-            <a class="link" href="../projects/fire-vow.html">Fire Vow: Dark Fantasy 상세 페이지</a>에서
-            확인할 수 있습니다.
-          </p>
+          <p class="case-prose">데이터 참조와 플레이 흐름을 검증했습니다.</p>
         </div>
       </section>
 
@@ -224,11 +214,6 @@
             </div>
           </div>
 
-          <p class="callout print-hide">
-            이 시기의 판단과 한계는
-            <a class="link" href="postmortem.html#case-03">포스트모템 CASE 03</a>에
-            정리했습니다.
-          </p>
         </div>
       </section>
 
@@ -240,54 +225,50 @@
         </div>
 
         <div class="doc-block__body">
-          <h3 class="h3">약 40명 규모 서브컬쳐 RPG, 시스템 / 전투 메인 기획</h3>
+          <h3 class="h3">시스템 / 전투 메인 기획</h3>
           <p class="case-prose">
-            개발 초기부터 2년 8개월 동안 시스템 기획을 맡았습니다.
-            <strong>전체 데이터 테이블의 50% 이상</strong>을 작성하고, <strong>Pre-OBT까지</strong> 데이터를 적용했습니다.
+            약 40명 규모의 모바일 수집형 서브컬쳐 RPG에서 2년 8개월간 시스템 / 전투 메인 기획을 맡았습니다.
+            발동 단계, 대상, 조건, 실행 기능을 조합하는 <strong>전투 효과 데이터 규칙</strong>을 설계하고
+            성장, 콘텐츠 시스템 10개 이상에 적용했습니다.
           </p>
-          <p class="meta">프로젝트 정식 출시 2026.03</p>
 
-          <dl class="stat-row">
+          <dl class="stat-row stat-row--labels-first">
             <div>
-              <dt class="numeral">300+</dt>
-              <dd>설계한 캐릭터 전투 데이터</dd>
+              <dt>전체 데이터 테이블 직접 작성</dt>
+              <dd class="numeral">50% 이상</dd>
             </div>
             <div>
-              <dt class="numeral">20+</dt>
-              <dd>설계한 보스 전투 데이터</dd>
+              <dt>캐릭터 전투 데이터 설계</dt>
+              <dd class="numeral">300+</dd>
             </div>
             <div>
-              <dt class="numeral">41종</dt>
-              <dd>규칙을 정의한 턴제 상태이상</dd>
+              <dt>보스 전투 데이터 설계</dt>
+              <dd class="numeral">20+</dd>
             </div>
             <div>
-              <dt class="numeral">10+</dt>
-              <dd>성장, 콘텐츠 시스템</dd>
+              <dt>턴제 상태이상 규칙 정의</dt>
+              <dd class="numeral">41종</dd>
             </div>
           </dl>
+          <p class="meta">본인 데이터 적용은 Pre-OBT까지, 프로젝트 정식 출시 2026.03</p>
 
           <div class="split split--pair">
             <div class="split__col">
               <h4 class="split__label">전투 시스템</h4>
               <ul class="facts">
-                <li>발동 단계, 대상, 조건, 실행 기능을 조합하는 전투 효과 데이터 규칙</li>
-                <li>41종 상태이상: 버프 17 / 디버프 24, 중첩, 갱신 등 규칙과 신규 종류 생성 기획</li>
+                <li>버프 17종, 디버프 24종의 중첩, 갱신, 해제 규칙 정의</li>
+                <li>캐릭터 스킬, 보스 행동 패턴과 난이도 설계</li>
               </ul>
             </div>
             <div class="split__col">
               <h4 class="split__label">성장, 제작 흐름</h4>
               <ul class="facts">
-                <li>인연, 고유 무기, 속성 연구, 로그라이트, 타워 등 성장, 콘텐츠 10개+</li>
-                <li>Unity 리소스 네임 규칙, 제작 툴, 외주 규격과 검수 기준, 파트별 제작 문서 정리</li>
+                <li>인연, 고유 무기, 속성 연구, 로그라이트, 타워에 공통 전투 효과 적용</li>
+                <li>데이터 검증 도구 제작, Unity 리소스 네이밍과 외주 검수 기준 정리</li>
               </ul>
             </div>
           </div>
 
-          <p class="callout print-hide">
-            상세 시스템, 전투 사례는
-            <a class="link" href="../projects/project-taimanin-squad.html">Project_Taimanin Squad 시스템 &amp; 전투 설계</a>에서
-            확인할 수 있습니다.
-          </p>
         </div>
       </section>
 
@@ -322,7 +303,6 @@
 
           <p class="case-prose">
             배포 후 발견된 참조 오류를 계기로, 함수와 참조가 깨진 지점을 찾는 데이터 정합성 검증 도구를 직접 만들었습니다.
-            <a class="link" href="postmortem.html#case-01">라이브 서비스 포스트모템</a>
           </p>
           <blockquote class="callout">
             이때의 라이브 운영 경험이 이후 <strong>데이터 규칙과 제작 흐름을 설계할 때의
