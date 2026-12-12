@@ -99,6 +99,14 @@
 
   var trackers = document.querySelectorAll("[data-spy]");
 
+  document.querySelectorAll("details.case-toc-mobile").forEach(function (toc) {
+    toc.addEventListener("click", function (event) {
+      if (event.target.closest('a[href^="#"]') && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        toc.open = false;
+      }
+    });
+  });
+
   if (trackers.length && "IntersectionObserver" in window) {
     trackers.forEach(function (group) {
       var links = Array.prototype.slice.call(group.querySelectorAll("a[href^='#']"));
