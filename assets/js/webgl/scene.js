@@ -86,11 +86,12 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   const originalName = stage.getAttribute("aria-label");
   const home = () => Math.round(current/TAU)*TAU;
   const ease = T.MathUtils.smoothstep;
-  const durations = {design:5.6, build:7.4, verify:play.duration};
+  const durations = {design:3.6, build:4.8, verify:play.duration};
   const autoplay = 180;
   const focus = new T.Vector3(0,.16,0);
   let current = 0, target = 0, previous = 0, frame = 0, timer;
   let visible = false, lost = false, flying = false, drag = null, skipTap = false;
+  let openingPending = true;
   let time = 0, sincePlay = 0, mode = "idle", elapsed = 0, sequence = false;
   let spinStart = 0, spinEnd = 0;
   const stopped = () => mode === "idle" || elapsed >= durations[mode];
@@ -125,6 +126,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   function start(next) {
     if (lost || !stage.classList.contains("is-ready")) return;
     sincePlay = 0;
+    previous = 0;
     sequence = next==="all";
     changeMode(sequence ? "design" : next);
   }
@@ -154,7 +156,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     previous = now;
     const dt = Math.min(.125,delta);
     if (!reduced.matches) {
-      time += dt;
+      time += delta;
       sincePlay += delta;
       if (sincePlay >= autoplay && !drag && stopped() && current===target) start("all");
     }
@@ -165,12 +167,20 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
           elapsed+=dt;
           if (elapsed>=1.4 && mode!=="verify") changeMode(mode==="design"?"build":"verify");
         } else elapsed=durations[mode];
-      } else {
-        elapsed=Math.min(durations[mode],elapsed+dt);
-        if (stopped()) {
+      } else if (previous && !stopped()) {
+        // Carry the last frame's overshoot across cuts so the full shot
+        // stays at 14 seconds even when a device draws fewer frames.
+        elapsed+=delta;
+        while (stopped()) {
           if (mode==="design") current=target=spinEnd;
-          if (sequence && mode!=="verify") changeMode(mode==="design"?"build":"verify");
-          else if (mode==="verify") finish();
+          if (mode==="verify") {
+            finish();
+            break;
+          }
+          if (!sequence) break;
+          const carry=elapsed-durations[mode];
+          changeMode(mode==="design"?"build":"verify");
+          elapsed=carry;
         }
       }
     }
@@ -207,12 +217,13 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       blueprint.show(night);
       flying=false;
     } else {
-      const buildTime=building ? elapsed : Infinity;
+      // Preserve the authored 7.4-second construction cues and their order.
+      const buildTime=building ? 7.4*elapsed/durations.build : Infinity;
       land.userData.build(buildTime);
       keep.userData.build(ease(buildTime,4.52,7.14));
       if (flag.visible) flag.userData.wave(time);
       land.userData.flow(time);
-      const cue=mode==="verify" ? (reduced.matches ? 3.33 : elapsed) : -1;
+      const cue=mode==="verify" ? (reduced.matches ? play.saluteTime : elapsed) : -1;
       const view=play.update(cue,night,time,current,!reduced.matches,building);
       flying=view.flying;
       if (building) {
@@ -221,7 +232,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
         focus.y-=1.21*close;
         zoom+=.19*close;
         elevation+=1.95*close;
-        yaw=.19*Math.sin(TAU*buildTime/durations.build);
+        yaw=.19*Math.sin(TAU*elapsed/durations.build);
       } else {
         focus.copy(view.focus);
         zoom=view.zoom;
@@ -250,6 +261,12 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       stage.setAttribute("aria-pressed","false");
       stage.tabIndex=0;
       for (const button of buttons) button.disabled=false;
+      // The first render bakes the shadow map. Restoring a lost context
+      // also makes the stage ready, but should not restart the opening.
+      if (openingPending) {
+        openingPending=false;
+        if (!reduced.matches) start("all");
+      }
     }
     if (current!==target || flying || (!stopped() && !reduced.matches)) requestDraw();
     else if (!reduced.matches || (sequence && mode!=="verify")) timer=setTimeout(requestDraw,65);
@@ -361,8 +378,8 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
-  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=2"),
-    import("./blueprint.js?v=1"), import("./encounter.js?v=5"), import("./knight.js?v=2"), import("./falcon.js?v=2")])
+  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=3"),
+    import("./blueprint.js?v=2"), import("./encounter.js?v=6"), import("./knight.js?v=3"), import("./falcon.js?v=2")])
     .then(([T, keep, terrain, draft, event, guard, bird]) =>
       mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon, draft.createBlueprint))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));

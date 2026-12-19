@@ -1,13 +1,13 @@
 // The face is drawn in cylindrical UV space so its features stay on the
 // rounded cheeks during the walk, head turn and salute.
-function complexion(T, eyesClosed, smile) {
+function complexion(T, eyesClosed, smile, wink=false) {
   const canvas = document.createElement("canvas");
   canvas.width=1024;
   canvas.height=512;
   const ctx=canvas.getContext("2d");
   ctx.translate(512,0);
   const skin=ctx.createLinearGradient(0,110,0,506);
-  for (const [p,c] of [[0,"#ca8884"],[.41,"#ffcfb8"],[.7,"#ffe3cd"],[.93,"#ffdcc3"],[1,"#e99c93"]]) {
+  for (const [p,c] of [[0,"#ce8290"],[.42,"#ffcfb9"],[.66,"#ffead9"],[.92,"#ffe5d3"],[1,"#f3a498"]]) {
     skin.addColorStop(p,c);
   }
   ctx.fillStyle=skin;
@@ -30,41 +30,57 @@ function complexion(T, eyesClosed, smile) {
     ctx.ellipse(x,y,w,h,0,0,2*Math.PI);
     ctx.fill();
   }
-  const ink="#311e38";
+  const ink="#281734";
   for(const s of [-1,1]) {
     ctx.save();
     ctx.scale(s,1);
-    const pink=ctx.createRadialGradient(110,375,3,110,375,66);
-    pink.addColorStop(0,"#ff788aac");
-    pink.addColorStop(1,"#ff889500");
-    disc(110,375,68,45,pink);
-    for(let i=0;i<3;i++) line("M"+(93+i*12)+" 388 l6 -11","#e98887",3);
-    line("M37 253 Q73 221 114 237 Q80 231 42 261Z","#6a415b");
-    if (eyesClosed) {
-      line("M33 337 Q74 355 115 321 L129 317 Q89 372 33 344Z",ink);
+    ctx.save();
+    ctx.translate(114,383);
+    ctx.scale(1,.46);
+    const pink=ctx.createRadialGradient(0,0,0,0,0,84);
+    pink.addColorStop(0,"#ff718391");
+    pink.addColorStop(1,"#ff829100");
+    disc(0,0,84,84,pink);
+    ctx.restore();
+    for(let i=0;i<3;i++) line("M"+(92+i*14)+" 391 l6 -12","#ee7980",3);
+    disc(128,374,7,3,"#fff3de");
+    line("M35 248 Q74 214 119 237 Q78 226 39 257Z","#765170");
+    if (wink && s===1) {
+      line("M24 344 Q58 282 121 305 L145 292 L132 313 L147 313 L121 326 Q77 305 24 344Z",ink);
+      line("M34 348 Q72 320 112 334","#d17e79",3);
+    } else if (eyesClosed) {
+      line("M28 331 Q77 357 122 314 L143 312 Q91 372 28 338Z",ink);
     } else {
-      line("M29 322 Q31 275 76 275 Q118 275 120 314 Q116 371 72 371 Q30 369 29 322","#fff9f6");
-      const iris=ctx.createLinearGradient(0,276,0,370);
-      for(const [p,c] of [[0,"#151836"],[.34,"#103359"],[.68,"#007f9c"],[.91,"#2fe5dc"],[1,"#c8fff0"]]) iris.addColorStop(p,c);
-      disc(70,321,37,50,ink);
-      disc(70,321,33,45,iris);
-      disc(69,314,17,31,"#122043");
-      line("M47 342 Q71 372 95 337 Q75 382 47 342","#9effdf");
-      disc(56,302,11,15,"white");
-      disc(82,342,6,7,"#fffde9");
-      disc(92,317,4,4,"white");
-      line("M25 329 C27 274 51 266 84 264 Q106 265 121 276 L144 268 L128 287 L139 287 L119 309 Q108 283 75 282 C43 282 34 302 25 329",ink);
-      line("M103 282 115 255 112 286Z",ink);
-      line("M49 365 Q60 373 84 370","#7f4447",3);
+      ctx.save();
+      const eye=new Path2D("M24 331 Q31 269 85 269 Q121 269 130 298 C128 344 109 369 71 369 Q38 368 24 331Z");
+      ctx.clip(eye);
+      ctx.fillStyle="#fffaff";
+      ctx.fill(eye);
+      line("M22 330 Q65 269 134 307 V258 H22Z","#d3c3df");
+      const iris=ctx.createLinearGradient(0,275,0,366);
+      for(const [p,c] of [[0,"#201236"],[.27,"#26245c"],[.54,"#145c99"],[.79,"#01cacc"],[1,"#caffde"]]) iris.addColorStop(p,c);
+      disc(73,315,42,55,"#16203f");
+      disc(73,315,37,50,iris);
+      disc(73,307,19,33,"#141433");
+      line("M43 336 Q72 362 104 330 Q76 386 43 336","#7dffeb");
+      line("M72 336 76 349 86 353 76 355 72 366 69 355 59 353 69 350Z","#fffbd2");
+      // Both eyes catch the same light, even though the lash shapes mirror.
+      disc(73-18*s,298,12,14,"#fff");
+      disc(73+23*s,331,6,7,"#fffef4");
+      disc(73+13*s,315,4,4,"#adf5ff");
+      ctx.restore();
+      line("M22 332 C24 282 52 257 89 257 Q117 258 130 270 L151 257 L138 278 L154 275 L127 303 C112 268 42 256 22 332Z",ink);
+      line("M105 272 126 244 119 279Z",ink);
+      line("M41 355 Q70 377 105 356 Q79 384 41 355","#633947");
     }
     ctx.restore();
   }
-  disc(-2,391,3,3,"#ea9c8b");
+  line("M0 379 -4 386 2 386","#e59287",3);
   if (smile) {
-    line("M-21 416 Q0 427 21 414 Q14 445 0 444 Q-13 443 -21 416","#913d52");
-    line("M-11 435 Q0 426 12 434 Q0 448 -11 435","#ff8090");
-    line("M-15 419 Q0 426 15 418 Q0 434 -15 419","#fff7ed");
-  } else line("M-16 420 Q-2 433 17 418","#9f4f55",5);
+    line("M-32 410 Q0 420 32 408 Q20 447 0 447 Q-20 446 -32 410Z","#932a4b");
+    line("M-20 432 Q0 417 21 431 Q0 457 -20 432Z","#ff91a1");
+    line("M-21 414 Q0 419 21 413 Q0 425 -21 414Z","#fff9e4");
+  } else line("M-21 414 Q-3 430 22 411","#9b4351",5);
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   return map;
@@ -76,10 +92,11 @@ export function createPortrait(T, body, kit) {
   const head=new T.Group();
   head.position.set(0,.496,.018);
   body.add(head);
-  const skin=[complexion(T,false,false),complexion(T,true,false),complexion(T,false,true)];
+  const neutral=complexion(T,false,false), closed=complexion(T,true,false);
+  const smiling=complexion(T,false,true), wink=complexion(T,false,true,true);
   const rows=[
-    [0,.006,.006,.074],[.015,.074,.069,.072],[.04,.127,.106,.061],
-    [.077,.173,.148,.039],[.126,.198,.171,.027],[.18,.209,.187,.012],
+    [0,.006,.006,.087],[.015,.057,.06,.089],[.04,.112,.094,.079],
+    [.077,.161,.141,.05],[.126,.195,.17,.029],[.18,.209,.187,.012],
     [.236,.216,.198,.001],[.29,.211,.195,-.002],[.355,.17,.167,-.014],
     [.409,.09,.09,-.018],[.435,.002,.002,-.01]
   ];
@@ -100,7 +117,7 @@ export function createPortrait(T, body, kit) {
   faceGeo.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   faceGeo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   faceGeo.setIndex(tri);
-  const cheeks=new T.Mesh(faceGeo,new T.MeshBasicMaterial({map:skin[0]}));
+  const cheeks=new T.Mesh(faceGeo,new T.MeshBasicMaterial({map:neutral}));
   head.add(cheeks);
 
   // Each lock follows a ridge. The two flanks and the thin lilac hem use
@@ -154,13 +171,20 @@ export function createPortrait(T, body, kit) {
     [.066,.088,.062,0],[.96,0,.22]);
   lock([[-.015,.46,.031],[.07,.388,.155],[.111,.288,.193],[.162,.221,.181]],
     [.062,.089,.07,0],[.94,0,-.22]);
-  lock([[-.007,.47,.02],[.007,.414,.15],[-.022,.312,.202],[-.061,.231,.209],[-.029,.177,.201]],
-    [.049,.069,.071,.047,0]);
+  lock([[-.007,.47,.02],[.007,.414,.15],[-.019,.312,.202],[-.038,.257,.208],[-.012,.202,.215]],
+    [.049,.069,.066,.038,0]);
+  lock([[-.079,.413,.127],[-.127,.327,.174],[-.137,.261,.19],[-.172,.191,.166]],
+    [.032,.036,.018,0],[.93,0,.28]);
   lock([[.012,.43,.113],[.031,.35,.201],[.036,.275,.212],[.058,.224,.206]],
     [.04,.049,.034,0]);
+  // Short tapered strands break up the edge of the fringe above the lashes.
+  lock([[.035,.399,.14],[.078,.337,.199],[.118,.259,.205],[.156,.236,.191]],
+    [.02,.029,.017,0],[.98,0,-.18]);
+  lock([[-.049,.386,.162],[-.079,.328,.207],[-.082,.277,.218],[-.067,.235,.221]],
+    [.018,.023,.014,0]);
   // A narrow split curl at the crown.
-  lock([[-.04,.444,-.008],[.011,.501,.006],[.073,.531,.009],[.123,.502,.023]],
-    [.014,.019,.012,0],[0,0,1]);
+  lock([[-.04,.444,-.008],[.011,.517,.006],[.078,.554,.009],[.139,.511,.023]],
+    [.018,.022,.013,0],[.71,.7,0]);
   mount(head,0,0,0,hair);
 
   // Gold, feather-shaped hair clips. A star-cut stone matches the shield.
@@ -170,7 +194,7 @@ export function createPortrait(T, body, kit) {
       const base=.204+i*.019;
       const a=clip(.19,.217-i*.017,.182);
       const b=clip(.211,.29-i*.017,.16);
-      const end=clip(base+.074,.393-i*.053,.126);
+      const end=clip(base+.104,.393-i*.053,.159);
       const c=clip(.254,.278-i*.02,.134);
       const mid=clip(.227,.283-i*.02,.17);
       face(gold,a,b,mid,c);
@@ -180,6 +204,7 @@ export function createPortrait(T, body, kit) {
     badge(brass,.203*s,.224,.192,.039,.061);
     badge(light,.203*s,.224,.199,.032,.052);
     badge(0x00c9d0,.203*s,.224,.208,.019,.034);
+    badge(0xe4ffff,.2*s,.235,.221,.006,.014);
     oval(gold,.222*s,.083,.115,.013,.022,.014);
     badge(0x2ccbd6,.221*s,.041,.117,.015,.028);
   }
@@ -222,11 +247,12 @@ export function createPortrait(T, body, kit) {
   const streamer=mount(pony,0,0,0,hair);
   return function pose(phase,walking,salute,t,turn){
     const beat=sin(phase-.65)*walking;
-    head.rotation.set(-.118-.072*salute-.085*walking,-.072*beat-.52*turn-.14*salute,.04*salute);
+    head.rotation.set(-.118-.2*salute-.085*walking,-.072*beat-.51*turn+.015*salute,.058*salute,"YXZ");
     pony.rotation.set(.093*sin(3.7*t)+.19*beat,.24*beat+.13*salute,
       .076*sin(3.4*t)+.082*walking*sin(phase*2-.85)+.13*salute);
     streamer.rotation.z=.09*cos(t*5)+.12*beat;
     const blink=(t>2.61 && t<2.715) || (t>4.04 && t<4.14);
-    cheeks.material.map=skin[blink?1:salute>.66?2:0];
+    const flourish=t>3.54 && t<3.89;
+    cheeks.material.map=blink ? closed : flourish ? wink : salute>.66 ? smiling : neutral;
   };
 }

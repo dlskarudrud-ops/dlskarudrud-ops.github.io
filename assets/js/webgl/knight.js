@@ -1,4 +1,4 @@
-import { createPortrait } from "./portrait.js?v=1";
+import { createPortrait } from "./portrait.js?v=2";
 import { createRegalia } from "./regalia.js?v=1";
 import { createSteed } from "./steed.js?v=1";
 

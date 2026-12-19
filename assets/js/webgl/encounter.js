@@ -69,9 +69,8 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   const position = new T.Vector3(), direction = new T.Vector3();
   const focus = new T.Vector3(), center = new T.Vector3(0,.16,0);
   const view = {focus, zoom:1, dolly:0, flying:false};
-  const duration = 8.4, arrival = 4.74;
-  // Both clocks advance only while the scene is visible. Only the knight's
-  // clock starts on input. A flying hawk finishes its pass if the gate opens.
+  const duration = 5.6, cueRate = 8.4/duration, arrival = 4.74;
+  // Keep ambient flight in real time. The gate pass follows the rider's cues.
   let takeoff = null, nextPass = 4 + Math.random()*3;
   let lastLanding = -Infinity, previousCue = -1;
   let flightLength = 0, side = 1, altitude = 0;
@@ -107,7 +106,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     const ambient = cue < 0 && time >= nextPass;
     if (allowMotion && takeoff === null && (ambient || fromGate)) {
       takeoff = time;
-      flightLength = ambient ? 3.9 + Math.random()*.7 : duration-arrival;
+      flightLength = ambient ? 3.9 + Math.random()*.7 : duration-cue/cueRate;
       side = ambient && Math.random()<.5 ? -1 : 1;
       altitude = ambient ? .06 + Math.random()*.38 : 0;
       // Start outside the current view even after the user has rotated the castle.
@@ -117,7 +116,8 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     if (hawk.visible) fly((time-takeoff)/flightLength);
     view.flying = hawk.visible;
   }
-  function update(t, night, time, orbit, allowMotion, building=false) {
+  function update(elapsed, night, time, orbit, allowMotion, building=false) {
+    const t=elapsed*cueRate;
     const step = (a,b) => smooth(t,a,b);
     const pulse = (start,peak,end) => step(start,peak)-step(peak,end);
     const opening = step(.18,.77)-step(6.27,6.78);
@@ -178,5 +178,5 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     view.dolly = zoom;
     return view;
   }
-  return {update, duration};
+  return {update, duration, saluteTime:3.33/cueRate};
 }

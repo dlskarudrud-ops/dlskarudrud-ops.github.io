@@ -37,7 +37,7 @@ export function createBlueprint(T, roots) {
       const lines = new T.LineSegments(contours(mesh),ink);
       lines.raycast = () => {};
       mesh.add(lines);
-      parts.push({mesh, lines, version:mesh.geometry.attributes.position.version});
+      parts.push({mesh, lines});
     });
   }
 
@@ -77,16 +77,9 @@ export function createBlueprint(T, roots) {
         mesh.castShadow = false;
         lines.visible = true;
       }
-      // A completed build restores the exact rest vertices. Only the waving
-      // pennant needs fresh edges when returning to this view.
-      const version = mesh.geometry.attributes.position.version;
-      const moved = mesh.name==="Pennant" && version!==part.version;
-      if (moved) {
-        lines.geometry.dispose();
-        lines.geometry = contours(mesh);
-        part.version = version;
-      }
-      if (repaint || moved || !lines.geometry.attributes.color) shade(part);
+      // Each replay restores the same completed model and flag pose.
+      // Reuse the contours even after the WebGL context is restored.
+      if (repaint || !lines.geometry.attributes.color) shade(part);
     }
     active = true;
   }

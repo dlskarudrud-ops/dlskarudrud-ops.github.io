@@ -196,17 +196,20 @@ export function createHighland(THREE) {
   // Descend from the gate in the castle's own coordinate system.
   const stair = (x,z) => [x*cos(bearing)-z*sin(bearing),x*sin(bearing)+z*cos(bearing)];
   const deck = -.43, Z = 1.67;
+  const pitch = .069, landing = deck+.009;
   for(let i=0;i<14;i++) {
-    const t=i/13, level=.018+(deck-.018)*t;
-    const d=.885+i*.069;
+    const t=i/13, level=.018+(landing-.018)*t;
+    const d=.885+i*pitch;
     const [x,z]=stair(0,d);
-    piece(2.22+(1-t)*.52,.22,x,level-.12,z,.19);
-    block(x,level-.14,z,.355,.28,.072,masonry[1],bearing);
-    block(x,level-.023,z,.392,.046,.083,pick(masonry.slice(3)),bearing);
+    // Grow down from the finished walking surface. Only the tread owns
+    // that plane, including where the lowest step meets the bridge.
+    piece(2.22+(1-t)*.52,.22,x,level,z);
+    block(x,level-.155,z,.355,.25,pitch,masonry[1],bearing);
+    block(x,level-.015,z,.392,.03,pitch,pick(masonry.slice(3)),bearing);
     for (const s of [-1,1]) {
       const [u,v] = stair(s*.2,d);
       if (i>10 && s===1) continue;
-      block(u,level-.024,v,.062,.169,.071,masonry[2],bearing);
+      block(u,level-.024,v,.062,.169,pitch,masonry[2],bearing);
       if (i===4 || (i===10 && s===-1)) lantern(u,level+.06,v);
     }
   }
@@ -247,7 +250,8 @@ export function createHighland(THREE) {
   block(.14,deck-.095,Z,2.30,.098,.448,masonry[1]);
   for(let i=0;i<23;i++) {
     const x=-.96+i*.1;
-    piece(2.19+i*.017,.21,x,deck-.05,Z,.17);
+    // The paving under the stairs must never pass through the landing.
+    piece(2.19+i*.017,.21,x,deck,Z);
     block(x,deck-.032,Z,.098,.064,.478,pick(masonry.slice(3)));
     for(const s of [-1,1]) {
       if (s===-1 && (i<4 || i>20)) continue;
