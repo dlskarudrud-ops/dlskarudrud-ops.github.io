@@ -255,6 +255,12 @@ export function createHighland(THREE) {
     block(x,deck-.032,Z,.098,.064,.478,pick(masonry.slice(3)));
     for(const s of [-1,1]) {
       if (s===-1 && (i<4 || i>20)) continue;
+      // The centre bay opens onto the parade deck. Keep a low stone
+      // curb here so the horse's feet meet a visible ground plane.
+      if (s===1 && i>=6 && i<=18) {
+        block(x,deck+.005,Z+s*.207,.10,.022,.062,masonry[3]);
+        continue;
+      }
       block(x,deck+.034,Z+s*.207,.098,.07,.056,masonry[2+i%2]);
       block(x,deck+.081,Z+s*.207,.10,.026,.07,masonry[4]);
     }
@@ -264,6 +270,7 @@ export function createHighland(THREE) {
     piece(2.41+i*.052,.23,x,deck,Z,.16);
     for(const s of [-1,1]) {
       if(s===-1 && (i===0 || i===6)) continue;
+      if(s===1 && i>=2 && i<=4) continue;
       const z=Z+s*.204;
       block(x,deck+.039,z,.096,.193,.098,masonry[2]);
       block(x,deck+.143,z,.11,.036,.115,masonry[4],0,.82);

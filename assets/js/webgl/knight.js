@@ -1,6 +1,6 @@
-import { createPortrait } from "./portrait.js?v=2";
+import { createPortrait } from "./portrait.js?v=3";
 import { createRegalia } from "./regalia.js?v=1";
-import { createSteed } from "./steed.js?v=1";
+import { createSteed } from "./steed.js?v=2";
 
 // The mount owns locomotion. The rider's hips stay on the moving saddle
 // while the upper body turns toward the camera independently.
@@ -147,6 +147,7 @@ export function createKnight(THREE) {
   }
 
   const {shield,sword,tip}=createRegalia(THREE,arms,{shell,face,mount,glow});
+  sword.scale.set(1.06,1.22,1);
   mountRig.userData.swordTip=tip;
   const bladeAngle=new THREE.Euler();
   const wrist=new THREE.Quaternion();
@@ -156,28 +157,28 @@ export function createKnight(THREE) {
     gait(phase,walking,salute,time);
     const swing=sin(phase)*walking, breath=sin(time*3.1);
     body.position.set(-.008*swing,.004*breath+.01*salute,0);
-    body.rotation.set(-.048*walking-.04*salute,.047*swing-.64*turn,-.02*swing-.025*salute,"YXZ");
+    body.rotation.set(-.048*walking-.04*salute,.047*swing-.48*turn,-.02*swing-.025*salute,"YXZ");
     poseHead(phase,walking,salute,time,turn);
     for(let i=0;i<2;i++) {
       const s=i*2-1, boot=boots[i], {arm,elbow}=arms[i];
       boot.position.set(s*.193,-.068,.038+.009*s*swing);
       boot.rotation.set(.28+.032*swing,.15*s,.046*s);
       const reach=i===0?salute:0;
-      arm.rotation.set(-.12+.09*s*swing-.07*reach,0,s*(.53+1.22*reach+.11*salute),"ZXY");
-      elbow.rotation.set(-.56-.17*s*swing+.42*reach,0,s*(.092+.33*reach),"ZXY");
+      arm.rotation.set(-.12+.09*s*swing-.07*reach,0,s*(.53+1.36*reach+.11*salute),"ZXY");
+      elbow.rotation.set(-.56-.17*s*swing+.42*reach,0,s*(.092-.10*reach),"ZXY");
     }
     shield.rotation.set(.63+.08*swing,-.09,-.57-.14*salute);
     // Counter-rotate the hand so that raising the elbow does not swing the
     // cutting edge across the face. Keep the blade clear of the side locks.
     wrist.multiplyQuaternions(arms[0].arm.quaternion,arms[0].elbow.quaternion).invert();
     bladeAngle.set(.48-.42*salute-.045*swing,-.22+.18*salute,
-      1.91-1.07*salute+.034*swing,"ZXY");
+      1.91-1.4*salute+.034*swing,"ZXY");
     sword.quaternion.setFromEuler(bladeAngle).premultiply(wrist);
     const p=cape.geometry.attributes.position;
     for(let i=0;i<indexes.length;i++) {
       const [u,v]=capeVertices[indexes[i]];
       const wave=sin(4*u+time*5-3*v);
-      p.setXYZ(i,u*(.144+.157*v)+v*(.034*wave-.08-.32*turn),
+      p.setXYZ(i,u*(.144+.157*v)+v*(.034*wave-.08-.4*turn),
         -v*(.333-.028*u*u-.044*walking)+.018*v*wave,
         -.29*v-.09*v*v-.13*v*walking+.027*v*cos(4*PI*u)+.035*v*wave);
     }

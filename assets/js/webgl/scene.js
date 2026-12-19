@@ -37,13 +37,15 @@ function createStand(T) {
   return stand;
 }
 
-function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon, createBlueprint) {
+function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon, createBlueprint, createPicker) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", {alpha:true, antialias:true, powerPreference:"low-power"});
   if (!gl) return;
   const renderer = new T.WebGLRenderer({canvas, context:gl, alpha:true, antialias:true});
   const scene = new T.Scene();
+  const haze = new T.Fog(0x17223b,32,34);
+  scene.fog=haze;
   const camera = new T.OrthographicCamera(-3.45,3.45,3.45,-3.45,.1,32);
   const keep = createCitadel(T);
   const land = createHighland(T);
@@ -72,6 +74,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   let night;
   function lighting() {
     night = document.documentElement.dataset.theme === "dark";
+    haze.color.setHex(night ? 0x17223b : 0xe0e5ee);
     sky.color.set(night ? 0xa4c8ff : 0xe1f2ff);
     sky.groundColor.set(night ? 0x716789 : 0xd6ac86);
     sky.intensity = night ? 1.65 : 1.78;
@@ -86,7 +89,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   const originalName = stage.getAttribute("aria-label");
   const home = () => Math.round(current/TAU)*TAU;
   const ease = T.MathUtils.smoothstep;
-  const durations = {design:3.6, build:4.8, verify:play.duration};
+  const durations = {design:3.6, build:4.8, ...play.lengths};
   const autoplay = 180;
   const focus = new T.Vector3(0,.16,0);
   let current = 0, target = 0, previous = 0, frame = 0, timer;
@@ -113,12 +116,12 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     stage.setAttribute("aria-pressed", String(sequence));
     if (next === "design") {
       // Settle the gate and flag before extracting the hidden-line geometry.
-      play.update(-1,night,time,current,false,true);
+      play.update(0,night,time,current,false,"idle");
       flag.userData.wave(0);
       blueprint.show(night);
       spinStart = current;
       spinEnd = current + TAU;
-    } else if (next !== "idle") {
+    } else if (next==="build" || next==="verify" || next==="knight") {
       target = home();
     }
     requestDraw();
@@ -173,7 +176,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
         elapsed+=delta;
         while (stopped()) {
           if (mode==="design") current=target=spinEnd;
-          if (mode==="verify") {
+          if (mode in play.lengths) {
             finish();
             break;
           }
@@ -223,8 +226,8 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       keep.userData.build(ease(buildTime,4.52,7.14));
       if (flag.visible) flag.userData.wave(time);
       land.userData.flow(time);
-      const cue=mode==="verify" ? (reduced.matches ? play.saluteTime : elapsed) : -1;
-      const view=play.update(cue,night,time,current,!reduced.matches,building);
+      const view=play.update(elapsed,night,time,current,!reduced.matches,
+        mode==="build" && !building ? "idle" : mode);
       flying=view.flying;
       if (building) {
         // Follow the low features first, then pull back for the roof and flag.
@@ -237,13 +240,18 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
         focus.copy(view.focus);
         zoom=view.zoom;
         vignette=view.dolly;
-        yaw=-.13*view.dolly;
-        elevation-=.28*view.dolly;
+        yaw=.54*view.dolly;
+        elevation-=1.1*view.dolly;
       }
     }
     // No completed-tower shadows on the unbuilt terrain.
     sun.castShadow=!building && !drafting;
     const a=front-current+yaw;
+    // Ease in atmospheric depth behind the rider, leaving the whole horse clear.
+    const distance=Math.hypot(11.56,elevation);
+    const close=ease(vignette,.76,1);
+    haze.near=distance+.19+5*(1-close);
+    haze.far=haze.near+.87;
     camera.position.set(11.56*Math.sin(a),elevation,11.56*Math.cos(a));
     camera.position.add(focus);
     camera.lookAt(focus);
@@ -282,35 +290,33 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     requestDraw();
   }
   function stepView(step) {
-    if (mode!=="idle" && (!step || !stopped() || sequence || mode==="verify")) finish();
+    if (mode!=="idle" && (!step || !stopped() || sequence || mode in play.lengths)) finish();
     orbit(step ? target + step * TAU/8 : home());
   }
 
   stage.append(canvas);
-  // Only the model itself starts the scene. Dragging still works from the
-  // empty margins, and a second tap anywhere closes the close-up.
-  const ray = new T.Raycaster();
-  const pointer = new T.Vector2();
-  const surfaces = [...keep.children, ...land.children].filter(part => part.isMesh);
-  function onModel(e) {
-    if (sequence || (mode==="build" && !stopped())) return true;
-    const rect = stage.getBoundingClientRect();
-    pointer.set(2*(e.clientX-rect.left)/rect.width-1, 1-2*(e.clientY-rect.top)/rect.height);
-    ray.setFromCamera(pointer, camera);
-    return ray.intersectObjects(surfaces, false).length > 0;
+  const pick=createPicker(T,stage,camera,keep,land,stand);
+  function activate(e) {
+    // Don't pick through the rider in a close-up. Elsewhere a visible
+    // detail can interrupt the reel, even during the opening orbit.
+    const closeUp=mode==="verify" || mode==="knight";
+    const action=closeUp ? "all" : pick(e);
+    if (action && action!=="all") start(action);
+    else if (sequence || action || (mode==="build" && !stopped())) toggleSequence();
   }
 
   let release = -Infinity;
   stage.addEventListener("pointerup", e => {
     if (!e.isPrimary || e.pointerType !== "touch" || lost) return;
     release = e.timeStamp;
-    if (drag?.id === e.pointerId && !skipTap && onModel(e)) toggleSequence();
+    if (drag?.id === e.pointerId && !skipTap) activate(e);
   });
   stage.addEventListener("click", e => {
     if (lost || !stage.classList.contains("is-ready")) return;
     // A touch release may be followed by a synthetic click.
     if (e.detail && (skipTap || (e.pointerType !== "mouse" && e.timeStamp-release < 550))) return;
-    if (!e.detail || onModel(e)) toggleSequence();
+    if (e.detail) activate(e);
+    else toggleSequence();
   });
   stage.addEventListener("keydown", e => {
     if (e.repeat && (e.key === "Enter" || e.key === " ")) return;
@@ -337,7 +343,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     skipTap = true;
     if (Math.abs(dx) < 7 && !drag.orbiting) return;
     drag.orbiting = true;
-    if (!stopped() || sequence || mode==="verify") finish();
+    if (!stopped() || sequence || mode in play.lengths) finish();
     orbit(drag.start + dx * Math.PI / stage.clientWidth);
   });
   stage.addEventListener("lostpointercapture", () => { drag = null; });
@@ -378,9 +384,11 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
-  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=3"),
-    import("./blueprint.js?v=2"), import("./encounter.js?v=6"), import("./knight.js?v=3"), import("./falcon.js?v=2")])
-    .then(([T, keep, terrain, draft, event, guard, bird]) =>
-      mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon, draft.createBlueprint))
+  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=4"),
+    import("./blueprint.js?v=2"), import("./encounter.js?v=7"), import("./knight.js?v=4"), import("./falcon.js?v=2"),
+    import("./picking.js?v=1")])
+    .then(([T, keep, terrain, draft, event, guard, bird, input]) =>
+      mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight,
+        bird.createFalcon, draft.createBlueprint, input.createPicker))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));
 }

@@ -7,7 +7,7 @@ function complexion(T, eyesClosed, smile, wink=false) {
   const ctx=canvas.getContext("2d");
   ctx.translate(512,0);
   const skin=ctx.createLinearGradient(0,110,0,506);
-  for (const [p,c] of [[0,"#ce8290"],[.42,"#ffcfb9"],[.66,"#ffead9"],[.92,"#ffe5d3"],[1,"#f3a498"]]) {
+  for (const [p,c] of [[0,"#d38896"],[.4,"#ffd6cc"],[.62,"#fff1e7"],[.88,"#ffe6d9"],[1,"#f5afb0"]]) {
     skin.addColorStop(p,c);
   }
   ctx.fillStyle=skin;
@@ -30,57 +30,67 @@ function complexion(T, eyesClosed, smile, wink=false) {
     ctx.ellipse(x,y,w,h,0,0,2*Math.PI);
     ctx.fill();
   }
-  const ink="#281734";
+  const ink="#241634";
   for(const s of [-1,1]) {
     ctx.save();
     ctx.scale(s,1);
+    const rim=ctx.createLinearGradient(64,0,198,0);
+    rim.addColorStop(0,"#ea828500");
+    rim.addColorStop(1,"#c96286a0");
+    ctx.fillStyle=rim;
+    ctx.fillRect(64,0,444,512);
     ctx.save();
-    ctx.translate(114,383);
-    ctx.scale(1,.46);
+    ctx.translate(103,378);
+    ctx.scale(1,.41);
     const pink=ctx.createRadialGradient(0,0,0,0,0,84);
-    pink.addColorStop(0,"#ff718391");
+    pink.addColorStop(0,"#ff668783");
     pink.addColorStop(1,"#ff829100");
     disc(0,0,84,84,pink);
     ctx.restore();
-    for(let i=0;i<3;i++) line("M"+(92+i*14)+" 391 l6 -12","#ee7980",3);
-    disc(128,374,7,3,"#fff3de");
-    line("M35 248 Q74 214 119 237 Q78 226 39 257Z","#765170");
+    for(let i=0;i<3;i++) line("M"+(87+i*12)+" 385 l6 -9","#eb7783",2.5);
+    disc(116,372,6,3,"#fff3de");
+    line("M31 261 Q77 236 115 254 Q77 245 36 269Z","#856080");
     if (wink && s===1) {
-      line("M24 344 Q58 282 121 305 L145 292 L132 313 L147 313 L121 326 Q77 305 24 344Z",ink);
-      line("M34 348 Q72 320 112 334","#d17e79",3);
+      line("M27 342 Q63 294 110 311 L131 300 L123 315 L134 318 L114 328 Q72 311 27 342Z",ink);
+      line("M38 348 Q72 323 104 335","#d17e79",3);
     } else if (eyesClosed) {
-      line("M28 331 Q77 357 122 314 L143 312 Q91 372 28 338Z",ink);
+      line("M25 327 Q67 355 111 319 L135 312 Q84 375 25 327Z",ink);
     } else {
       ctx.save();
-      const eye=new Path2D("M24 331 Q31 269 85 269 Q121 269 130 298 C128 344 109 369 71 369 Q38 368 24 331Z");
+      const eye=new Path2D("M25 329 Q39 264 115 296 C113 352 91 368 64 368 Q32 361 25 329Z");
       ctx.clip(eye);
-      ctx.fillStyle="#fffaff";
+      ctx.fillStyle="#fffbff";
       ctx.fill(eye);
-      line("M22 330 Q65 269 134 307 V258 H22Z","#d3c3df");
-      const iris=ctx.createLinearGradient(0,275,0,366);
-      for(const [p,c] of [[0,"#201236"],[.27,"#26245c"],[.54,"#145c99"],[.79,"#01cacc"],[1,"#caffde"]]) iris.addColorStop(p,c);
-      disc(73,315,42,55,"#16203f");
-      disc(73,315,37,50,iris);
-      disc(73,307,19,33,"#141433");
-      line("M43 336 Q72 362 104 330 Q76 386 43 336","#7dffeb");
-      line("M72 336 76 349 86 353 76 355 72 366 69 355 59 353 69 350Z","#fffbd2");
+      line("M20 332 Q59 291 120 313 V260 H20Z","#baadd5");
+      const iris=ctx.createLinearGradient(0,286,0,358);
+      for(const [p,c] of [[0,"#191233"],[.33,"#28205c"],[.59,"#1761a0"],[.84,"#0dd3da"],[1,"#bcfff3"]]) iris.addColorStop(p,c);
+      disc(64,317,35,50,"#131339");
+      disc(64,316,31,47,iris);
+      disc(64,311,15,27,"#191338");
+      line("M43 329 Q62 353 87 327 Q67 369 43 329","#84ffff");
+      line("M64 332 67 342 76 345 67 347 64 355 61 347 54 345 61 342Z","#fff7ce");
       // Both eyes catch the same light, even though the lash shapes mirror.
-      disc(73-18*s,298,12,14,"#fff");
-      disc(73+23*s,331,6,7,"#fffef4");
-      disc(73+13*s,315,4,4,"#adf5ff");
+      disc(64-14*s,306,10,11,"#fff");
+      disc(65+17*s,331,5,6,"#fffef4");
+      disc(65+10*s,316,3,3,"#adf5ff");
       ctx.restore();
-      line("M22 332 C24 282 52 257 89 257 Q117 258 130 270 L151 257 L138 278 L154 275 L127 303 C112 268 42 256 22 332Z",ink);
-      line("M105 272 126 244 119 279Z",ink);
-      line("M41 355 Q70 377 105 356 Q79 384 41 355","#633947");
+      line("M32 300 Q66 263 111 279 Q70 270 32 300","#c98b93");
+      line("M21 331 C31 290 58 263 95 279 Q113 289 135 274 L125 291 L138 290 L111 313 Q51 269 21 331Z",ink);
+      line("M100 287 119 265 113 291Z M110 298 136 294 108 316Z",ink);
+      line("M86 357 Q103 347 113 322 Q112 347 86 357Z","#633149");
+      line("M44 355 Q62 363 81 358","#9d6465",2.5);
     }
     ctx.restore();
   }
-  line("M0 379 -4 386 2 386","#e59287",3);
-  if (smile) {
-    line("M-32 410 Q0 420 32 408 Q20 447 0 447 Q-20 446 -32 410Z","#932a4b");
-    line("M-20 432 Q0 417 21 431 Q0 457 -20 432Z","#ff91a1");
-    line("M-21 414 Q0 419 21 413 Q0 425 -21 414Z","#fff9e4");
-  } else line("M-21 414 Q-3 430 22 411","#9b4351",5);
+  line("M-1 375 -6 383 0 384","#e6a196",3);
+  if (wink) {
+    line("M-26 407 Q0 416 27 404 Q6 447 -26 407Z","#9b384d");
+    line("M-15 418 Q1 411 16 417 Q2 434 -15 418Z","#fa8191");
+  } else if (smile) {
+    line("M-29 405 Q-1 420 29 401 Q5 447 -29 405Z","#932e49");
+    line("M-12 419 Q0 414 13 417","#fd8996",5);
+  } else line("M-18 409 Q0 421 19 406","#a44960",4);
+  disc(1,431,9,2.5,"#ffffffcd");
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   return map;
@@ -95,8 +105,8 @@ export function createPortrait(T, body, kit) {
   const neutral=complexion(T,false,false), closed=complexion(T,true,false);
   const smiling=complexion(T,false,true), wink=complexion(T,false,true,true);
   const rows=[
-    [0,.006,.006,.087],[.015,.057,.06,.089],[.04,.112,.094,.079],
-    [.077,.161,.141,.05],[.126,.195,.17,.029],[.18,.209,.187,.012],
+    [0,.006,.006,.115],[.009,.041,.04,.115],[.036,.093,.082,.102],
+    [.076,.141,.134,.062],[.105,.165,.149,.047],[.135,.184,.165,.036],[.18,.201,.184,.017],
     [.236,.216,.198,.001],[.29,.211,.195,-.002],[.355,.17,.167,-.014],
     [.409,.09,.09,-.018],[.435,.002,.002,-.01]
   ];
@@ -150,15 +160,17 @@ export function createPortrait(T, body, kit) {
       previous=ring;
     }
   }
-  oval(violet,0,.217,-.066,.25,.25,.218,26);
+  oval(violet,0,.263,-.077,.25,.198,.209,26);
   oval(silk,0,.293,-.042,.246,.193,.223,28);
   for(const s of [-1,1]) {
     oval(0xffb59c,s*.204,.125,.019,.036,.055,.024);
     // Long side locks frame the cheeks and flick out over the pauldrons.
     lock([[s*.104,.433,.025],[s*.208,.298,.078],[s*.218,.12,.071],[s*.226,.035,.056],[s*.287,-.032,.08]],
       [.06,.071,.059,.043,0],[.8,0,-s*.55],1);
-    lock([[s*.099,.42,.071],[s*.188,.292,.131],[s*.197,.169,.119],[s*.181,.077,.127],[s*.167,.005,.165]],
-      [.06,.056,.036,.028,0],[.88,0,-s*.4]);
+    lock([[s*.099,.42,.071],[s*.188,.292,.131],[s*.193,.169,.119],[s*.17,.077,.127],[s*.141,-.018,.165]],
+      [.06,.056,.039,.032,0],[.88,0,-s*.4]);
+    lock([[s*.167,.27,.136],[s*.161,.174,.159],[s*.154,.095,.162],[s*.128,.053,.151]],
+      [.024,.019,.014,0],[.97,0,-s*.28]);
     lock([[s*.091,.398,-.08],[s*.211,.246,-.125],[s*.195,.081,-.129],[s*.26,-.021,-.157]],
       [.054,.076,.067,0],[.63,0,-s*.77],1);
   }
@@ -247,7 +259,7 @@ export function createPortrait(T, body, kit) {
   const streamer=mount(pony,0,0,0,hair);
   return function pose(phase,walking,salute,t,turn){
     const beat=sin(phase-.65)*walking;
-    head.rotation.set(-.118-.2*salute-.085*walking,-.072*beat-.51*turn+.015*salute,.058*salute,"YXZ");
+    head.rotation.set(-.118-.113*salute-.085*walking,-.072*beat-.43*turn+.102*salute,.089*salute,"YXZ");
     pony.rotation.set(.093*sin(3.7*t)+.19*beat,.24*beat+.13*salute,
       .076*sin(3.4*t)+.082*walking*sin(phase*2-.85)+.13*salute);
     streamer.rotation.z=.09*cos(t*5)+.12*beat;

@@ -290,14 +290,16 @@ export function createSteed(T) {
       const q=Math.max(0,(t-.58)/.42);
       const swing=(.145-.5*t+.5*q*q*(3-2*q))*walking;
       const lift=.083*sin(PI*q)**2*walking;
-      const y=.312+bounce-lift;
-      const z=swing+(front?.024:-.018)+.01*s*(1-walking);
+      // Paw once as the rider raises her sword. The other three feet stay planted.
+      const paw=front && s===-1 ? salute : 0;
+      const y=.312+bounce-lift-.12*paw;
+      const z=.045*paw+swing+(front?.024:-.018)+.01*s*(1-walking);
       const bend=(front?1:-1)*Math.acos(T.MathUtils.clamp((y*y+z*z-a*a-b*b)/(2*a*b),-1,1));
       const tilt=-Math.atan2(z,y)-Math.atan2(b*sin(bend),a+b*cos(bend));
       root.position.y=.371+bounce;
       upper.rotation.x=tilt;
       lower.rotation.x=bend;
-      hoof.rotation.x=-tilt-bend+.32*walking*sin(q*tau)*sin(PI*q);
+      hoof.rotation.x=-tilt-bend+.81*paw+.32*walking*sin(q*tau)*sin(PI*q);
     }
   };
   horse.userData.pose();

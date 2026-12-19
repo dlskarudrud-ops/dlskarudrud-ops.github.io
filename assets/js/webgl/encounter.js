@@ -8,6 +8,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   const arch = keep.getObjectByName("Passage");
   const grille = keep.getObjectByName("Portcullis");
   const lamps = land.getObjectByName("Bridge lanterns");
+  const lampColor = lamps.material.color.clone();
   const knightRoot = new T.Group();
   knightRoot.rotation.y = bearing;
   const flight = new T.Group();
@@ -57,7 +58,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
 
   const path = new T.CatmullRomCurve3([
     [-.46,.03,.80],[-.55,-.078,.96],[-.71,-.254,1.24],
-    [-.764,-.377,1.455],[-.626,-.426,1.614],[-.39,-.426,1.639],[-.085,-.426,1.64]
+    [-.764,-.377,1.455],[-.626,-.426,1.614],[-.34,-.426,1.669],[.105,-.426,1.67]
   ].map(p=>new T.Vector3(...p)));
   // One descending arc behind the spire, then a low pass over the bridge.
   const sky = new T.CatmullRomCurve3([
@@ -70,6 +71,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   const focus = new T.Vector3(), center = new T.Vector3(0,.16,0);
   const view = {focus, zoom:1, dolly:0, flying:false};
   const duration = 5.6, cueRate = 8.4/duration, arrival = 4.74;
+  const lengths={verify:duration, knight:6.9/cueRate, hawk:3.8, lights:1.65};
   // Keep ambient flight in real time. The gate pass follows the rider's cues.
   let takeoff = null, nextPass = 4 + Math.random()*3;
   let lastLanding = -Infinity, previousCue = -1;
@@ -116,25 +118,37 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     if (hawk.visible) fly((time-takeoff)/flightLength);
     view.flying = hawk.visible;
   }
-  function update(elapsed, night, time, orbit, allowMotion, building=false) {
-    const t=elapsed*cueRate;
+  function update(elapsed, night, time, orbit, allowMotion, mode) {
+    const building=mode==="build";
+    const solo=mode==="knight" || mode==="hawk" || mode==="lights";
+    const riding=mode==="verify" || mode==="knight";
+    const t=riding ? (allowMotion ? elapsed*cueRate : 3.33) : -1;
     const step = (a,b) => smooth(t,a,b);
     const pulse = (start,peak,end) => step(start,peak)-step(peak,end);
     const opening = step(.18,.77)-step(6.27,6.78);
     const blaze = pulse(2.72,3.27,3.86);
     const flare = pulse(.01,.26,1.18) + pulse(5.94,6.31,6.94);
-    const gleam = pulse(.08,.76,2.15)+pulse(3.37,3.94,4.72)+pulse(5.48,6.17,7.55);
+    const glint = (a,b,c)=>smooth(elapsed,a,b)-smooth(elapsed,b,c);
+    const flicker = mode!=="lights" ? 0 : !allowMotion ? 1 :
+      glint(.08,.35,.71)+glint(.79,1.09,1.65);
+    const shade = mode==="lights" && allowMotion ?
+      glint(0,.105,.31)+glint(.47,.74,1.04)+glint(1.18,1.39,1.65) : 0;
+    const gleam = solo ? 2.3*flicker :
+      pulse(.08,.76,2.15)+pulse(3.37,3.94,4.72)+pulse(5.48,6.17,7.55);
     const dim = night ? 1 : .32;
     grille.position.y = .54*opening;
     grille.visible = opening<.99;
-    arch.material.emissiveIntensity = .44*dim + .27 + opening*.43 + flare;
-    gate.intensity = .12*dim+.34*flare+.16*opening;
-    glass.material.emissiveIntensity = 1.22*dim+.12 + 2.23*gleam;
-    lamps.material.emissiveIntensity = .66*dim + .3 + 1.85*gleam;
-    doorway.opacity = .54*dim + .23*opening + .45*flare;
-    tower.forEach(glow => {glow.opacity=.38*dim+.78*gleam;});
-    torch.opacity=.64*dim + pulse(.09,.28,.66)+.45*gleam;
-    lantern.intensity=.11*dim + .23*gleam;
+    const lit=1-.93*shade;
+    arch.material.emissiveIntensity = (.44*dim + .27 + opening*.43 + flare)*lit+flicker;
+    gate.intensity = (.12*dim+.34*flare+.16*opening)*lit+.45*flicker;
+    glass.material.emissiveIntensity = (1.22*dim+.12)*lit + 2.23*gleam;
+    lamps.material.emissiveIntensity = (.66*dim + .3)*lit + 1.85*gleam;
+    glass.material.color.setScalar(lit);
+    lamps.material.color.copy(lampColor).multiplyScalar(lit);
+    doorway.opacity = (.54*dim + .23*opening + .45*flare)*lit+flicker;
+    tower.forEach(glow => {glow.opacity=.38*dim*lit+.78*gleam;});
+    torch.opacity=.64*dim*lit + pulse(.09,.28,.66)+.45*gleam;
+    lantern.intensity=.11*dim*lit + .23*gleam;
     flash.intensity=blaze*.15;
     sword.opacity=blaze*.84;
     knight.visible=foot.visible=t>.59 && t<6.43;
@@ -150,10 +164,10 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
       const rise = smooth(travel,0,.58);
       const scale = (.299+.216*rise)*smooth(travel,0,.053);
       knight.scale.setScalar(scale);
-      // The horse stays broadside on the bridge while the rider turns to salute.
+      // The horse follows the bridge while the rider turns toward the lens.
       const faceFront = step(2.03,2.74)-step(3.96,4.58);
       const turnBack=step(4.01,4.64);
-      const heading=Math.atan2(direction.x,direction.z)-.55*faceFront-Math.PI*turnBack;
+      const heading=Math.atan2(direction.x,direction.z)-.155*faceFront-Math.PI*turnBack;
       const slope=-Math.asin(direction.y)*(1-2*turnBack);
       knight.rotation.set(slope,heading,0,"YXZ");
       const stride=travel*8.6-1.58*travel*travel;
@@ -165,7 +179,8 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
       foot.rotation.set(slope-Math.PI/2,heading,0,"YXZ");
       foot.material.opacity=.85*smooth(travel,0,.1);
       focus.copy(position);
-      focus.y+=.64*scale;
+      focus.x+=.02*faceFront;
+      focus.y+=(.64+.076*faceFront)*scale;
       focus.applyAxisAngle(T.Object3D.DEFAULT_UP,bearing);
       focus.lerp(center,1-zoom*step(.59,1.24));
     }
@@ -173,10 +188,23 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
       doorway.opacity=torch.opacity=gate.intensity=lantern.intensity=0;
       tower.forEach(glow => {glow.opacity=0;});
     }
-    updateHawk(time,t,orbit,allowMotion && !building);
-    view.zoom = 1+zoom*2.15+1.15*(step(1.88,3.02)-step(3.85,4.64));
+    if (solo) {
+      // A direct hit overrides an ambient flight without queuing a second pass.
+      takeoff=null;
+      nextPass=time+18;
+      previousCue=-1;
+      hawk.visible=mode==="hawk";
+      if (hawk.visible) {
+        side=1;
+        altitude=0;
+        flight.rotation.y=-orbit;
+        fly(allowMotion ? .065+.935*elapsed/lengths.hawk : .47);
+      }
+      view.flying=false;
+    } else updateHawk(time,t,orbit,allowMotion && !building);
+    view.zoom = 1+zoom*2.15+1.20*(step(1.88,3.02)-step(3.85,4.64));
     view.dolly = zoom;
     return view;
   }
-  return {update, duration, saluteTime:3.33/cueRate};
+  return {update, lengths};
 }
