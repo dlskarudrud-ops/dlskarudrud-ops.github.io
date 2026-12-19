@@ -1,5 +1,5 @@
 /* The keep is assembled in local masonry coordinates. Profiles revolve around Y,
- * with +Z pointing out of a facade. Bake each finish into one static mesh. */
+ * with +Z pointing out of a facade. Bake each finish into one mesh. */
 export function createCitadel(THREE) {
   const keep = new THREE.Group();
   keep.name = 'Citadel';
@@ -7,7 +7,7 @@ export function createCitadel(THREE) {
   const turn = PI * 2;
   const finishes = [];
   function finish(name, roughness, metalness, emissive = 0) {
-    const batch = { name, roughness, metalness, emissive, points: [], colors: [] };
+    const batch = { name, roughness, metalness, emissive, points: [], colors: [], cursor: 0 };
     finishes.push(batch);
     return batch;
   }
@@ -18,6 +18,17 @@ export function createCitadel(THREE) {
   const fire = finish('Lit glass', .46, 0, 0xff932c);
   const passage = finish('Passage', .89, 0, 0xff8a29);
   const doors = finish('Portcullis', .56, .32);
+  // Record the runs of triangles just emitted, across all finishes. This lets
+  // the courses rise separately without a mesh or draw call per stone.
+  const runs = [];
+  function courseTime(start, end, base, ceiling) {
+    for (const batch of finishes) {
+      const first = batch.cursor, last = batch.points.length;
+      if (first === last || batch === pennant) continue;
+      runs.push({batch, first, last, start, end, base, ceiling, amount:1});
+      batch.cursor = last;
+    }
+  }
   const stone = 0xa38a75, cut = 0xcfb293, shade = 0x6d594e, joint = 0x423538;
   const gold = 0xe4a955, bronze = 0xa16435, dark = 0x241e26;
   const tile = 0x255d73, ridge = 0x5d9ca0, eave = 0x152d3c;
@@ -150,12 +161,14 @@ export function createCitadel(THREE) {
     patch([[0,.135],[-.23,.31],[0,.55],[.23,.31]]);
     for (const s of [-1,1]) patch([[s*.26,.35],[s*.64,.25],[s*.46,.39],[s*.1,.515]]);
   }
-  function spire(p,n,r,h,royal=false) {
+  function spire(p,n,r,h,royal,y,start) {
     const rows = royal ? 12 : 8;
     const radius = t => r*(.033+.78*(1-t)+.187*(1-t)**5);
     course(p,n,-.073,-.035,r*.8,r,eave);
     course(p,n,-.035,-.012,r,r,gold,metal);
     course(p,n,-.012,0,r*1.019,r*1.019,eave);
+    courseTime(start-.045,start,y-.073);
+    const span = royal ? .223 : .165;
     for (let i=0; i<rows; i++) {
       const u=i/rows, v=(i+1)/rows;
       const a=radius(u), b=radius(v), lip=.014*(1-u);
@@ -181,11 +194,13 @@ export function createCitadel(THREE) {
         face(solid,ridge,[mix(right,left,rib),polar(p,B,a+lip+.01,h*u),polar(p,B,b+.007,h*v),mix(topR,topL,rib)]);
       }
       if (i===rows-3 || (royal && i===3)) course(p,n,h*u,h*u+.016,a+lip+.004,a+lip+.001,bronze,metal);
+      courseTime(start+u*span,start+v*span+.009,y+h*u-.007);
     }
     course(p,n,h-.086,h+.031,radius(1-.086/h)+.008,.018,gold,metal);
     course(p,10,h+.031,h+.075,.018,.04,bronze,metal);
     course(p,10,h+.075,h+.11,.04,.014,gold,metal);
     course(p,8,h+.11,h+(royal?.34:.204),.014,.002,gold,metal);
+    courseTime(start+span,start+span+.065,y+h-.086);
     if (royal) {
       const fly = frame(0,h+.295,0,.52,p);
       const sample = (u,v) => fly(-.65*u, .055*sin(u*5)*u - v*.153*(1-u*.48) - .038*u,
@@ -198,15 +213,19 @@ export function createCitadel(THREE) {
       }
     }
   }
-  function tower(x,z,r,y,h,yaw,royal=false) {
+  function tower(x,z,r,y,h,yaw,start,roof,royal=false) {
     const p=frame(x,0,z,yaw);
     const n=royal ? 10 : 8;
     drum(p,n,r,y-.25);
+    // The drum has a capped core and separate masonry faces. A moving
+    // ceiling exposes the individual rows at their true, fixed thickness.
+    courseTime(start,roof-.104,0,y-.25);
     molding(p,n,y-.52,r,.055);
     course(p,n,y-.48,y-.415,r+.013,r+.045,shade);
     course(p,n,y-.415,y-.04,r+.046,r+.046,stone);
     course(p,n,y-.438,y-.415,r+.048,r+.048,cut);
     molding(p,n,y-.117,r+.046,.047);
+    courseTime(roof-.165,roof-.041,y-.52);
     for (let i=0; i<n; i++) {
       const a=i*turn/n;
       const q=around(p,a,(r+.046)*cos(PI/n),y-.389);
@@ -216,15 +235,20 @@ export function createCitadel(THREE) {
       const pier=around(p,a+PI/n,r,y-.48);
       block(pier,shade,0,-.041,.008,.056,.163,.053);
       block(pier,cut,0,.222,.046,.035,.32,.037);
-      if (i===0 && y>1.2) standard(around(p,a,r*cos(PI/n),y-.526),royal?.234:.164,royal?.823:.586);
+      if (i===0 && y>1.2) {
+        courseTime(roof-.095,roof-.02,y-.39);
+        standard(around(p,a,r*cos(PI/n),y-.526),royal?.234:.164,royal?.823:.586);
+        courseTime(.8,.93,y-.526);
+      }
       else if (y>1.14) lancet(around(p,a,r*cos(PI/n),y-.964),.083,.261,i%3!==0);
     }
-    spire(frame(0,y,0,0,p),n,r+.133,h,royal);
+    courseTime(roof-.095,roof-.02,y-.39);
+    spire(frame(0,y,0,0,p),n,r+.133,h,royal,y,roof);
   }
-  tower(-.12,-.205,.414,2.02,1.125,.5,true);
-  tower(-.752,.204,.221,1.36,.722,.47);
-  tower(.473,-.606,.226,1.543,.796,.612);
-  tower(.717,.175,.245,1.066,.594,.224);
+  tower(-.12,-.205,.414,2.02,1.125,.5,.17,.63,true);
+  tower(-.752,.204,.221,1.36,.722,.47,.07,.455);
+  tower(.473,-.606,.226,1.543,.796,.612,.13,.555);
+  tower(.717,.175,.245,1.066,.594,.224,.105,.50);
 
   // Curtain walls and the gatehouse.
   function wall(ax,az,bx,bz,y) {
@@ -245,14 +269,18 @@ export function createCitadel(THREE) {
   wall(.717,.175,.473,-.606,.618);
   wall(.473,-.606,-.487,-.622,.65);
   wall(-.487,-.622,-.752,.204,.611);
+  courseTime(0,.225,0);
   const rear=frame(-.487,0,-.622);
   drum(rear,8,.197,.94);
+  courseTime(.08,.31,0,.94);
   battlements(rear,8,.197,.94);
+  courseTime(.30,.395,.86);
 
   const house=frame(0,0,.457);
   block(house,stone,0,.514,-.112,.882,1.028,.578);
   block(house,shade,0,.982,-.112,.923,.086,.609);
   block(house,cut,0,1.026,-.112,.946,.034,.63);
+  courseTime(.085,.365,0);
   // Steep chapel gable with inset ribs and a stained-glass wheel.
   const g=frame(0,1.04,.198,0,house);
   face(solid,stone,[g(-.46,0,0),g(.46,0,0),g(0,.533,0)]);
@@ -271,6 +299,7 @@ export function createCitadel(THREE) {
       face(batch,c,s===1?points:points.reverse());
     }
   }
+  courseTime(.37,.535,1.027);
   function disk(x,y,z,r,c,batch=solid) {
     const points=[];
     for (let i=0;i<24;i++) points.push(g(x+r*cos(turn*i/24),y+r*sin(turn*i/24),z));
@@ -281,12 +310,17 @@ export function createCitadel(THREE) {
   disk(0,.131,.013,.119,joint);
   for (let i=0;i<8;i++) disk(.078*cos(i*PI/4),.131+.078*sin(i*PI/4),.017,.023,0xffab43,fire);
   disk(0,.131,.018,.037,0xffcc6b,fire);
+  courseTime(.54,.63,1.171);
   for (const s of [-1,1]) {
     lancet(frame(s*.266,.766,.18,0,house),.08,.179);
+    courseTime(.37,.445,.766);
     const q=frame(s*.382,0,.644);
     drum(q,8,.172,.71);
+    courseTime(.045,.24,0,.71);
     battlements(q,8,.172,.71);
+    courseTime(.24,.315,.627);
     standard(around(q,.28,.166,.586),.138,.396);
+    courseTime(.78,.895,.586);
   }
   const gate=frame(0,0,.883);
   block(gate,shade,0,.377,-.137,.688,.754,.272);
@@ -294,6 +328,7 @@ export function createCitadel(THREE) {
   block(gate,stone,0,.784,-.114,.656,.067,.233);
   for(let i=-2;i<=2;i++) block(gate,cut,i*.139,.849,-.069,.084,.082,.135);
   block(gate,shade,0,.012,.049,.555,.024,.173);
+  courseTime(.012,.246,0);
   arch(gate,joint,.513,.707,.003);
   arch(gate,cut,.469,.679,.006);
   arch(gate,bronze,.403,.617,.01,metal);
@@ -335,11 +370,18 @@ export function createCitadel(THREE) {
     course(lamp,6,.042,.085,.051,.006,bronze,metal);
   }
   block(gate,gold,0,.66,.071,.067,.097,.069,metal);
+  courseTime(.25,.36,0);
+  let banner;
   for (const batch of finishes) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(batch.points,3));
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(batch.colors,3));
     geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    batch.position = geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+    batch.rest = batch.position.array.slice();
+    // Typed attributes now own the source data.
+    batch.points = batch.colors = null;
     const material = new THREE.MeshStandardMaterial({
       vertexColors:true, roughness:batch.roughness, metalness:batch.metalness,
       emissive:batch.emissive, side:batch===cloth || batch===pennant ? THREE.DoubleSide : THREE.FrontSide
@@ -355,9 +397,9 @@ export function createCitadel(THREE) {
       };
     }
     if (batch===pennant) {
+      banner = mesh;
       const pos=geometry.attributes.position;
-      const rest=pos.array.slice();
-      pos.setUsage(THREE.DynamicDrawUsage);
+      const rest=batch.rest;
       mesh.userData.wave = time => {
         for (let i=0; i<pos.count; i++) {
           const u=Math.min(1,Math.hypot(rest[3*i]+.12,rest[3*i+2]+.205)/.65);
@@ -371,5 +413,38 @@ export function createCitadel(THREE) {
     }
     keep.add(mesh);
   }
+  let built=1;
+  keep.userData.build=(progress=1)=>{
+    const p=THREE.MathUtils.clamp(progress,0,1);
+    if (p===built) return;
+    built=p;
+    keep.visible=p>0;
+    if (!keep.visible) return;
+    for (const run of runs) {
+      const {batch,first,last,start,end,base,ceiling}=run;
+      const amount=THREE.MathUtils.smoothstep(p,start,end);
+      if (amount===run.amount) continue;
+      const {position,rest}=batch, live=position.array;
+      if (!amount) live.fill(0,first,last);
+      else {
+        if (!run.amount || amount===1) live.set(rest.subarray(first,last),first);
+        if (amount<1) {
+          if (ceiling!==undefined) {
+            const top=base+(ceiling-base)*amount;
+            for (let i=first+1;i<last;i+=3) live[i]=Math.min(top,rest[i]);
+          } else {
+            for (let i=first+1;i<last;i+=3) live[i]=base+(rest[i]-base)*amount;
+          }
+        }
+      }
+      run.amount=amount;
+      position.needsUpdate=true;
+    }
+    // Unfurl from the mast. The wind still acts on the unscaled cloth.
+    const unfurl=THREE.MathUtils.smoothstep(p,.91,1);
+    banner.visible=unfurl>0;
+    banner.scale.set(unfurl,1,unfurl);
+    banner.position.set(-.12*(1-unfurl),0,-.205*(1-unfurl));
+  };
   return keep;
 }

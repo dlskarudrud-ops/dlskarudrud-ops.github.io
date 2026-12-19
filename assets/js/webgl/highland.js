@@ -13,6 +13,13 @@ export function createHighland(THREE) {
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const pick = list => list[Math.floor(rand() * list.length)];
   const batches = new Map();
+  // Faces stay batched by material. Record contiguous spans for each stone,
+  // tree or water course so replaying the build never reallocates meshes.
+  const schedule = new Map();
+  let part;
+  function piece(start, length, x, y, z, lift=0) {
+    part={start, length, x, y, z, lift};
+  }
   const rock = [0x34404b, 0x45515a, 0x515c62, 0x646b6d, 0x737777];
   const grass = [0x435839, 0x596d3f, 0x74834a, 0x8c9550];
   const pine = [0x133532, 0x1e5142, 0x306e50, 0x508b5b, 0x8cab5a];
@@ -20,8 +27,13 @@ export function createHighland(THREE) {
   const masonry = [0x4e5050, 0x696860, 0x888174, 0xaba28c, 0xc3b89e, 0xd4c7a9];
   const bronze = 0x47392e, gold = 0xb18a48, fire = 0xffce73;
   function face(color, a, b, c, d) {
-    if (!batches.has(color)) batches.set(color, []);
+    if (!batches.has(color)) {
+      batches.set(color, []);
+      schedule.set(color, []);
+    }
     const p = batches.get(color);
+    const spans=schedule.get(color);
+    if (spans.at(-1)?.part !== part) spans.push({part,offset:p.length});
     p.push(...a, ...b, ...c);
     if (d) p.push(...a, ...c, ...d);
   }
@@ -45,6 +57,7 @@ export function createHighland(THREE) {
   }
   // Angular bedding planes, sheared with height and broken at the rim.
   function crag(x, z, rx, rz, bottom, top, moss = false, count = 7) {
+    piece(.02+.16* Math.hypot(x,z)+.085*(1+sin(x*9+z*13)),.69,x,-1.819,z);
     const phase = rand()*tau;
     const shape = Array.from({length:count}, (_,i) => {
       const a = phase + (i + rand()*.32)*tau/count;
@@ -105,6 +118,7 @@ export function createHighland(THREE) {
   }
   // Fir whorls alternate long and short boughs and droop toward the tips.
   function fir(x, y, z, h) {
+    piece(3.35+.48*(1.85-z)/3.55+.11*(1+sin(7*x+3*z)),.33+.17*h,x,y,z);
     roots.push([x, y, z, .32*h]);
     block(x,y+h*.21,z,h*.067,h*.54,h*.067,bronze,rand(),.52);
     const shade = rand()>.58 ? 1 : 0;
@@ -141,6 +155,7 @@ export function createHighland(THREE) {
   // Water drops behind the crossing. The flared toe joins a shelf of still water.
   const water = [0x256272,0x307e8b,0x4ba5ad,0x8ccbc7,0xc6e5d8];
   const pool = [.1,-1.793,1.77];
+  piece(3.36,.64,.54,-1.808,1.64);
   const bank = Array.from({length:24}, (_,i) => {
     const a = tau*i/24;
     return [.1+cos(a)*1.16,-1.793,1.77+sin(a)*(.59+rand()*.083)];
@@ -155,12 +170,14 @@ export function createHighland(THREE) {
     const color = pick([water[1],water[2],water[2],water[3]]);
     for(let k=0;k<strip.length-1;k++) {
       const a=strip[k], b=strip[k+1];
+      piece(2.89+k*.098,.16,a[0],a[1],a[2]);
       const across = (v,idx) => [v[0]+fall[idx][3]*.1,v[1],v[2]+.013*(sin((i+1)*1.7)-sin(i*1.7))];
       face(k===4 ? water[3] : color, a,b,across(b,k+1),across(a,k));
     }
   }
   for(let i=0;i<38;i++) {
     const x=rand()*1.59-.65, z=1.56+rand()*.68;
+    piece(3.45+.43*Math.hypot(x-.54,z-1.64),.14,x,-1.795,z);
     block(x,-1.79+rand()*.006,z,.035+rand()*.15,.006,.012,pick(water.slice(2)),rand()*.19);
   }
   for(let i=0;i<21;i++) {
@@ -183,6 +200,7 @@ export function createHighland(THREE) {
     const t=i/13, level=.018+(deck-.018)*t;
     const d=.885+i*.069;
     const [x,z]=stair(0,d);
+    piece(2.22+(1-t)*.52,.22,x,level-.12,z,.19);
     block(x,level-.14,z,.355,.28,.072,masonry[1],bearing);
     block(x,level-.023,z,.392,.046,.083,pick(masonry.slice(3)),bearing);
     for (const s of [-1,1]) {
@@ -207,6 +225,7 @@ export function createHighland(THREE) {
   }
   const spring = -1.17;
   for(const x of [-.85,.14,1.13]) {
+    piece(1.19+(x+.85)*.08,.38,x,-1.82,Z);
     block(x,-1.52,Z,.26,.73,.49,masonry[1],0,.67);
     for(let i=0;i<5;i++) block(x,-1.725+i*.117,Z,.257-.017*i,.112,.51-i*.019,masonry[2-i%2]);
     block(x,spring-.031,Z,.248,.081,.51,masonry[3]);
@@ -216,6 +235,7 @@ export function createHighland(THREE) {
     const point=(a,r) => [mid+cos(a)*r,spring+sin(a)*r];
     for(let i=0;i<13;i++) {
       const a=i*PI/13, b=(i+1)*PI/13;
+      piece(1.68+Math.min(i,12-i)*.047,.21,mid+.425*cos((a+b)/2),spring+.425*sin((a+b)/2),Z,.24);
       const p=point(a,.408), q=point(b,.408);
       stone([p,[p[0],-.535],[q[0],-.535],q],.375,masonry[2]);
       const r=i===6 ? .565 : .505;
@@ -223,9 +243,11 @@ export function createHighland(THREE) {
         i===6 ? .477 : .442,i===6 ? masonry[5] : masonry[3+i%2]);
     }
   }
+  piece(2.09,.19,.14,deck-.14,Z);
   block(.14,deck-.095,Z,2.30,.098,.448,masonry[1]);
   for(let i=0;i<23;i++) {
     const x=-.96+i*.1;
+    piece(2.19+i*.017,.21,x,deck-.05,Z,.17);
     block(x,deck-.032,Z,.098,.064,.478,pick(masonry.slice(3)));
     for(const s of [-1,1]) {
       if (s===-1 && (i<4 || i>20)) continue;
@@ -235,6 +257,7 @@ export function createHighland(THREE) {
   }
   for(let i=0;i<=6;i++) {
     const x=-.85+i*.33;
+    piece(2.41+i*.052,.23,x,deck,Z,.16);
     for(const s of [-1,1]) {
       if(s===-1 && (i===0 || i===6)) continue;
       const z=Z+s*.204;
@@ -269,6 +292,7 @@ export function createHighland(THREE) {
       totalEmissiveRadiance += vec3(.42,.86,.96) * (foam+.045);
       `);
   }
+  const construction=[];
   for (const [color, positions] of batches) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions,3));
@@ -298,9 +322,43 @@ export function createHighland(THREE) {
       geometry.setAttribute("color", new THREE.BufferAttribute(tint,3));
     }
     const mesh = new THREE.Mesh(geometry,material);
+    geometry.computeBoundingSphere();
+    const attr=geometry.attributes.position;
+    const spans=schedule.get(color);
+    construction.push({attr,spans,original:attr.array.slice()});
     mesh.name = color===fire ? "Bridge lanterns" : "Highland";
     mesh.castShadow = mesh.receiveShadow = !wet && color!==fire;
     land.add(mesh);
   }
+  let last = Infinity;
+  land.userData.build = seconds => {
+    if (seconds===last || (last>=4.6 && seconds>=4.6)) return;
+    land.visible = seconds>0;
+    for (const {attr,spans,original} of construction) {
+      const xyz=attr.array;
+      let dirty=false;
+      for (let j=0;j<spans.length;j++) {
+        const {part,offset}=spans[j];
+        const {start,length,x,y,z,lift}=part;
+        const end=start+length;
+        if ((seconds>=end && last>=end) || (seconds<=start && last<=start)) continue;
+        const limit=spans[j+1]?.offset ?? xyz.length;
+        dirty=true;
+        if (seconds>=end) {
+          xyz.set(original.subarray(offset,limit),offset);
+          continue;
+        }
+        const p=THREE.MathUtils.smoothstep(seconds,start,end);
+        const spread=1-(1-p)**2;
+        for(let i=offset;i<limit;i+=3) {
+          xyz[i]=x+(original[i]-x)*spread;
+          xyz[i+1]=y+(original[i+1]-y)*p+lift*(1-p);
+          xyz[i+2]=z+(original[i+2]-z)*spread;
+        }
+      }
+      if (dirty) attr.needsUpdate=true;
+    }
+    last=seconds;
+  };
   return land;
 }

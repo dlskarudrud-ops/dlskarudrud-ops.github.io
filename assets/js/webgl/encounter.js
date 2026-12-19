@@ -117,13 +117,13 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     if (hawk.visible) fly((time-takeoff)/flightLength);
     view.flying = hawk.visible;
   }
-  function update(t, night, time, orbit, allowMotion) {
+  function update(t, night, time, orbit, allowMotion, building=false) {
     const step = (a,b) => smooth(t,a,b);
     const pulse = (start,peak,end) => step(start,peak)-step(peak,end);
     const opening = step(.18,.77)-step(6.27,6.78);
     const blaze = pulse(2.72,3.27,3.86);
     const flare = pulse(.01,.26,1.18) + pulse(5.94,6.31,6.94);
-    const gleam = pulse(.5,1.1,1.87)+pulse(3.37,3.94,4.72);
+    const gleam = pulse(.08,.76,2.15)+pulse(3.37,3.94,4.72)+pulse(5.48,6.17,7.55);
     const dim = night ? 1 : .32;
     grille.position.y = .54*opening;
     grille.visible = opening<.99;
@@ -169,7 +169,11 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
       focus.applyAxisAngle(T.Object3D.DEFAULT_UP,bearing);
       focus.lerp(center,1-zoom*step(.59,1.24));
     }
-    updateHawk(time,t,orbit,allowMotion);
+    if (building) {
+      doorway.opacity=torch.opacity=gate.intensity=lantern.intensity=0;
+      tower.forEach(glow => {glow.opacity=0;});
+    }
+    updateHawk(time,t,orbit,allowMotion && !building);
     view.zoom = 1+zoom*2.15+1.15*(step(1.88,3.02)-step(3.85,4.64));
     view.dolly = zoom;
     return view;

@@ -232,7 +232,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.system-loop__track button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: .48em;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  transition: color .2s ease;
+  touch-action: manipulation;
+}
+
+.system-loop__track button:disabled { cursor: default; }
+.system-loop__track button:enabled:hover,
+.system-loop__track button[aria-pressed="true"],
+.system-loop__track button[aria-pressed="true"] svg {
+  color: var(--accent-hover);
+}
+
+.diorama__stage[data-scene="design"] {
+  --draft-grid: color-mix(in srgb, #6daedb 15%, transparent);
+  background-size: 24px 24px;
+}
+
+.diorama__stage[data-scene="design"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(var(--draft-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--draft-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse, #000 40%, transparent 72%);
 }
 
 .system-loop__track svg {
@@ -323,7 +359,7 @@
 }
 
 @media (max-width: 480px) {
-  .system-loop__track li { gap: .25em; }
+  .system-loop__track button { gap: .25em; }
   .system-loop__track li:nth-child(2)::before,
   .system-loop__track li:nth-child(2)::after { margin-inline: .15rem; }
 }

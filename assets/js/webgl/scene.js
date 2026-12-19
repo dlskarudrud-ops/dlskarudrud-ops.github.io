@@ -37,7 +37,7 @@ function createStand(T) {
   return stand;
 }
 
-function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon) {
+function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon, createBlueprint) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", {alpha:true, antialias:true, powerPreference:"low-power"});
@@ -47,7 +47,8 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   const camera = new T.OrthographicCamera(-3.45,3.45,3.45,-3.45,.1,32);
   const keep = createCitadel(T);
   const land = createHighland(T);
-  scene.add(createStand(T), land, keep);
+  const stand=createStand(T);
+  scene.add(stand, land, keep);
   const sky = new T.HemisphereLight();
   const sun = new T.DirectionalLight();
   const rim = new T.DirectionalLight();
@@ -80,64 +81,178 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     rim.intensity = night ? 4.15 : 1.72;
   }
 
-  let current = 0, target = 0, previous = 0, frame = 0;
-  let visible = true, lost = false, flying = false, drag = null;
-  let time = 0, elapsed = -1, timer, skipTap = false;
+  const buttons = [...document.querySelectorAll(".system-loop__track [data-phase]")];
+  const blueprint = createBlueprint(T,[stand,land,keep]);
   const originalName = stage.getAttribute("aria-label");
   const home = () => Math.round(current/TAU)*TAU;
+  const ease = T.MathUtils.smoothstep;
+  const durations = {design:5.6, build:7.4, verify:play.duration};
+  const autoplay = 180;
+  const focus = new T.Vector3(0,.16,0);
+  let current = 0, target = 0, previous = 0, frame = 0, timer;
+  let visible = false, lost = false, flying = false, drag = null, skipTap = false;
+  let time = 0, sincePlay = 0, mode = "idle", elapsed = 0, sequence = false;
+  let spinStart = 0, spinEnd = 0;
+  const stopped = () => mode === "idle" || elapsed >= durations[mode];
   function requestDraw() {
     clearTimeout(timer);
     if (!frame && visible && !lost && !document.hidden) frame = requestAnimationFrame(draw);
   }
-  function toggleEncounter(active) {
-    elapsed = active ? 0 : -1;
-    stage.setAttribute("aria-label", active ? "장면 닫기" : "말을 탄 여기사 등장");
-    stage.setAttribute("aria-pressed", String(active));
-    if (active) orbit(home());
+  function changeMode(next) {
+    blueprint.hide();
+    land.userData.build(Infinity);
+    keep.userData.build(1);
+    mode = next;
+    elapsed = 0;
+    stage.dataset.scene = next;
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.phase===next));
+    }
+    stage.setAttribute("aria-label", sequence ? "전체 연출 닫기" : "성채 전체 연출 재생");
+    stage.setAttribute("aria-pressed", String(sequence));
+    if (next === "design") {
+      // Settle the gate and flag before extracting the hidden-line geometry.
+      play.update(-1,night,time,current,false,true);
+      flag.userData.wave(0);
+      blueprint.show(night);
+      spinStart = current;
+      spinEnd = current + TAU;
+    } else if (next !== "idle") {
+      target = home();
+    }
     requestDraw();
   }
+  function start(next) {
+    if (lost || !stage.classList.contains("is-ready")) return;
+    sincePlay = 0;
+    sequence = next==="all";
+    changeMode(sequence ? "design" : next);
+  }
+  function finish() {
+    sequence = false;
+    changeMode("idle");
+  }
+  function toggleSequence() {
+    if (sequence) finish();
+    else start("all");
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => start(button.dataset.phase));
+    button.addEventListener("keydown", e => {
+      if (e.key === "Escape") finish();
+    });
+  }
+
   function draw(now) {
     frame = 0;
     if (!visible || lost || document.hidden) return;
-    if ((elapsed >= 0 || flying) && !reduced.matches && now - previous < 15) {
+    if ((!stopped() || flying) && !reduced.matches && now-previous < 15) {
       requestDraw();
       return;
     }
-    const dt = previous ? Math.min(125,now-previous) : 0;
+    const delta = previous ? (now-previous)/1000 : 0;
     previous = now;
-    const diff = target - current;
-    if (reduced.matches || drag || Math.abs(diff) < .001) current = target;
-    else current += diff * (1 - Math.exp(-dt/105));
-    // On reduced motion, a tap toggles the salute as a still image.
-    if (elapsed >= 0) {
-      elapsed = reduced.matches ? 3.33 : elapsed + dt/1000;
-      if (!reduced.matches && elapsed >= play.duration) toggleEncounter(false);
+    const dt = Math.min(.125,delta);
+    if (!reduced.matches) {
+      time += dt;
+      sincePlay += delta;
+      if (sincePlay >= autoplay && !drag && stopped() && current===target) start("all");
     }
-    if (!reduced.matches) time += dt/1000;
-    flag.userData.wave(time);
-    land.userData.flow(time);
-    const view = play.update(elapsed,night,time,current,!reduced.matches);
-    flying = view.flying;
-    const a = front - current - .13*view.dolly;
-    camera.position.set(11.56*Math.sin(a), 4.6-.28*view.dolly, 11.56*Math.cos(a));
-    camera.position.add(view.focus);
-    camera.lookAt(view.focus);
-    if (camera.zoom !== view.zoom) {
-      camera.zoom = view.zoom;
+    if (mode!=="idle") {
+      if (reduced.matches) {
+        // Show the three stills in order for an explicit full replay.
+        if (sequence) {
+          elapsed+=dt;
+          if (elapsed>=1.4 && mode!=="verify") changeMode(mode==="design"?"build":"verify");
+        } else elapsed=durations[mode];
+      } else {
+        elapsed=Math.min(durations[mode],elapsed+dt);
+        if (stopped()) {
+          if (mode==="design") current=target=spinEnd;
+          if (sequence && mode!=="verify") changeMode(mode==="design"?"build":"verify");
+          else if (mode==="verify") finish();
+        }
+      }
+    }
+
+    let elevation=4.6, zoom=1, vignette=0, yaw=0;
+    focus.set(0,.16,0);
+    const drafting=mode==="design";
+    const building=mode==="build" && !stopped() && !reduced.matches;
+    if (drafting && !reduced.matches && !stopped()) {
+      const p=elapsed/durations.design;
+      // A short low-angle approach, an elevated rear view and a level return.
+      // Linear middle segment with smooth acceleration and braking at both ends.
+      const ramp=.18;
+      const easeIn=x => x*x/(2*ramp*(1-ramp));
+      const u=p<ramp ? easeIn(p) : p>1-ramp ? 1-easeIn(1-p) : (p-ramp/2)/(1-ramp);
+      current=target=spinStart+(spinEnd-spinStart)*u;
+      // Frame both the flag and the front edge of the plinth as the camera
+      // rises. The rim projects lower than the spire at high elevations.
+      const height = Math.sin(Math.PI*p)**2;
+      elevation+=height*(2.65-5.85*Math.sin(TAU*p));
+      const pitch=Math.atan2(elevation,11.56);
+      const high=ease(elevation,4.6,10);
+      focus.y=.16-.47*high;
+      const lower=(2.24+focus.y)*Math.cos(pitch)+2.61*Math.sin(pitch);
+      const upper=(3.49-focus.y)*Math.cos(pitch)+.42*Math.sin(pitch);
+      zoom=Math.min(1+height*.04,3.32/Math.max(lower,upper));
+    } else {
+      const diff=target-current;
+      if (reduced.matches || drag || Math.abs(diff)<.001) current=target;
+      else current+=diff*(1-Math.exp(-dt/.105));
+    }
+
+    if (drafting) {
+      blueprint.show(night);
+      flying=false;
+    } else {
+      const buildTime=building ? elapsed : Infinity;
+      land.userData.build(buildTime);
+      keep.userData.build(ease(buildTime,4.52,7.14));
+      if (flag.visible) flag.userData.wave(time);
+      land.userData.flow(time);
+      const cue=mode==="verify" ? (reduced.matches ? 3.33 : elapsed) : -1;
+      const view=play.update(cue,night,time,current,!reduced.matches,building);
+      flying=view.flying;
+      if (building) {
+        // Follow the low features first, then pull back for the roof and flag.
+        const close=1-ease(buildTime,4.15,7.1);
+        focus.y-=1.21*close;
+        zoom+=.19*close;
+        elevation+=1.95*close;
+        yaw=.19*Math.sin(TAU*buildTime/durations.build);
+      } else {
+        focus.copy(view.focus);
+        zoom=view.zoom;
+        vignette=view.dolly;
+        yaw=-.13*view.dolly;
+        elevation-=.28*view.dolly;
+      }
+    }
+    // No completed-tower shadows on the unbuilt terrain.
+    sun.castShadow=!building && !drafting;
+    const a=front-current+yaw;
+    camera.position.set(11.56*Math.sin(a),elevation,11.56*Math.cos(a));
+    camera.position.add(focus);
+    camera.lookAt(focus);
+    if (camera.zoom!==zoom) {
+      camera.zoom=zoom;
       camera.updateProjectionMatrix();
-      stage.style.setProperty("--vignette", String(view.dolly));
+      stage.style.setProperty("--vignette",String(vignette));
     }
     renderer.render(scene, camera);
     if (gl.isContextLost()) return;
     if (!stage.classList.contains("is-ready")) {
       stage.classList.add("is-ready");
       stage.setAttribute("role","button");
-      stage.setAttribute("aria-label","말을 탄 여기사 등장");
+      stage.setAttribute("aria-label","성채 전체 연출 재생");
       stage.setAttribute("aria-pressed","false");
-      stage.tabIndex = 0;
+      stage.tabIndex=0;
+      for (const button of buttons) button.disabled=false;
     }
-    if (current !== target || flying || (elapsed>=0 && !reduced.matches)) requestDraw();
-    else if (!reduced.matches) timer = setTimeout(requestDraw, 65);
+    if (current!==target || flying || (!stopped() && !reduced.matches)) requestDraw();
+    else if (!reduced.matches || (sequence && mode!=="verify")) timer=setTimeout(requestDraw,65);
   }
   function resize() {
     const px = Math.round(stage.clientWidth * Math.min(2,Math.max(1.4,window.devicePixelRatio || 1)));
@@ -145,11 +260,12 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     requestDraw();
   }
   function orbit(angle) {
+    sincePlay = 0;
     target = angle;
     requestDraw();
   }
   function stepView(step) {
-    if (elapsed >= 0) toggleEncounter(false);
+    if (mode!=="idle" && (!step || !stopped() || sequence || mode==="verify")) finish();
     orbit(step ? target + step * TAU/8 : home());
   }
 
@@ -160,7 +276,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   const pointer = new T.Vector2();
   const surfaces = [...keep.children, ...land.children].filter(part => part.isMesh);
   function onModel(e) {
-    if (elapsed >= 0) return true;
+    if (sequence || (mode==="build" && !stopped())) return true;
     const rect = stage.getBoundingClientRect();
     pointer.set(2*(e.clientX-rect.left)/rect.width-1, 1-2*(e.clientY-rect.top)/rect.height);
     ray.setFromCamera(pointer, camera);
@@ -171,13 +287,13 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   stage.addEventListener("pointerup", e => {
     if (!e.isPrimary || e.pointerType !== "touch" || lost) return;
     release = e.timeStamp;
-    if (drag?.id === e.pointerId && !skipTap && onModel(e)) toggleEncounter(elapsed < 0);
+    if (drag?.id === e.pointerId && !skipTap && onModel(e)) toggleSequence();
   });
   stage.addEventListener("click", e => {
     if (lost || !stage.classList.contains("is-ready")) return;
     // A touch release may be followed by a synthetic click.
     if (e.detail && (skipTap || (e.pointerType !== "mouse" && e.timeStamp-release < 550))) return;
-    if (!e.detail || onModel(e)) toggleEncounter(elapsed < 0);
+    if (!e.detail || onModel(e)) toggleSequence();
   });
   stage.addEventListener("keydown", e => {
     if (e.repeat && (e.key === "Enter" || e.key === " ")) return;
@@ -192,6 +308,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   });
   stage.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0 || lost || !stage.classList.contains("is-ready")) return;
+    sincePlay = 0;
     skipTap = false;
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:current};
     stage.setPointerCapture(e.pointerId);
@@ -203,7 +320,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     skipTap = true;
     if (Math.abs(dx) < 7 && !drag.orbiting) return;
     drag.orbiting = true;
-    if (elapsed >= 0) toggleEncounter(false);
+    if (!stopped() || sequence || mode==="verify") finish();
     orbit(drag.start + dx * Math.PI / stage.clientWidth);
   });
   stage.addEventListener("lostpointercapture", () => { drag = null; });
@@ -211,7 +328,8 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     e.preventDefault();
     lost = true;
     drag = null;
-    toggleEncounter(false);
+    finish();
+    for (const button of buttons) button.disabled=true;
     stage.classList.remove("is-ready");
     stage.style.removeProperty("--vignette");
     stage.setAttribute("role","img");
@@ -243,9 +361,9 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
-  Promise.all([import(THREE_URL), import("./citadel.js?v=1"), import("./highland.js?v=1"),
-    import("./encounter.js?v=4"), import("./knight.js?v=2"), import("./falcon.js?v=2")])
-    .then(([T, keep, terrain, event, guard, bird]) =>
-      mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon))
+  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=2"),
+    import("./blueprint.js?v=1"), import("./encounter.js?v=5"), import("./knight.js?v=2"), import("./falcon.js?v=2")])
+    .then(([T, keep, terrain, draft, event, guard, bird]) =>
+      mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon, draft.createBlueprint))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));
 }
