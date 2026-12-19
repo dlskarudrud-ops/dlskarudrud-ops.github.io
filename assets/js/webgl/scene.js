@@ -81,7 +81,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   }
 
   let current = 0, target = 0, previous = 0, frame = 0;
-  let visible = true, lost = false, drag = null;
+  let visible = true, lost = false, flying = false, drag = null;
   let time = 0, elapsed = -1, timer, skipTap = false;
   const originalName = stage.getAttribute("aria-label");
   const home = () => Math.round(current/TAU)*TAU;
@@ -99,7 +99,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   function draw(now) {
     frame = 0;
     if (!visible || lost || document.hidden) return;
-    if (elapsed >= 0 && !reduced.matches && now - previous < 15) {
+    if ((elapsed >= 0 || flying) && !reduced.matches && now - previous < 15) {
       requestDraw();
       return;
     }
@@ -116,7 +116,8 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     if (!reduced.matches) time += dt/1000;
     flag.userData.wave(time);
     land.userData.flow(time);
-    const view = play.update(elapsed,night);
+    const view = play.update(elapsed,night,time,current,!reduced.matches);
+    flying = view.flying;
     const a = front - current - .13*view.dolly;
     camera.position.set(11.56*Math.sin(a), 4.6-1.75*view.dolly, 11.56*Math.cos(a));
     camera.position.add(view.focus);
@@ -135,7 +136,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       stage.setAttribute("aria-pressed","false");
       stage.tabIndex = 0;
     }
-    if (current !== target || (elapsed>=0 && !reduced.matches)) requestDraw();
+    if (current !== target || flying || (elapsed>=0 && !reduced.matches)) requestDraw();
     else if (!reduced.matches) timer = setTimeout(requestDraw, 65);
   }
   function resize() {
@@ -225,10 +226,14 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   });
   reduced.addEventListener("change", requestDraw);
   window.addEventListener("themechange", () => { lighting(); requestDraw(); });
-  document.addEventListener("visibilitychange", requestDraw);
+  document.addEventListener("visibilitychange", () => {
+    previous = 0;
+    requestDraw();
+  });
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    previous = 0;
     requestDraw();
   }).observe(stage);
   lighting();
@@ -239,7 +244,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
   Promise.all([import(THREE_URL), import("./citadel.js?v=1"), import("./highland.js?v=1"),
-    import("./encounter.js?v=2"), import("./knight.js?v=1"), import("./falcon.js?v=2")])
+    import("./encounter.js?v=3"), import("./knight.js?v=1"), import("./falcon.js?v=2")])
     .then(([T, keep, terrain, event, guard, bird]) =>
       mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));

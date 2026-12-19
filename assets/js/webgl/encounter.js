@@ -10,7 +10,9 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   const lamps = land.getObjectByName("Bridge lanterns");
   const knightRoot = new T.Group();
   knightRoot.rotation.y = bearing;
-  knightRoot.add(knight, hawk);
+  const flight = new T.Group();
+  flight.add(hawk);
+  knightRoot.add(knight, flight);
   scene.add(knightRoot);
   const flash = new T.PointLight(0xffc256,0,1.1);
   const lantern = new T.PointLight(0xffb453,0,1.36);
@@ -66,8 +68,13 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   const behind = new T.Vector3(), ahead = new T.Vector3();
   const position = new T.Vector3(), direction = new T.Vector3();
   const focus = new T.Vector3(), center = new T.Vector3(0,.16,0);
-  const view = {focus, zoom:1, dolly:0};
+  const view = {focus, zoom:1, dolly:0, flying:false};
   const duration = 8.4, arrival = 4.74;
+  // Both clocks advance only while the scene is visible. Only the knight's
+  // clock starts on input. A flying hawk finishes its pass if the gate opens.
+  let takeoff = null, nextPass = 4 + Math.random()*3;
+  let lastLanding = -Infinity, previousCue = -1;
+  let flightLength = 0, side = 1, altitude = 0;
   hawk.scale.setScalar(1.16);
   function fly(q) {
     // Pick up speed in the dive, spend it on the climb. Bank slightly
@@ -80,15 +87,37 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     sky.getPointAt(Math.max(0,u-.071),behind).sub(hawk.position).negate();
     sky.getPointAt(Math.min(1,u+.108),ahead).sub(hawk.position);
     const bend=Math.atan2(behind.z*ahead.x-behind.x*ahead.z,behind.x*ahead.x+behind.z*ahead.z);
-    const roll=-.64*Math.tanh(1.65*bend);
+    const roll=-.64*Math.tanh(1.65*bend)*side;
     const pitch=Math.asin(direction.y);
     const power=.66*(1-smooth(q,.05,.23)) + .93*smooth(q,.58,.7)*(1-smooth(q,.9,1));
     const phase=turn*(q*8.6+1.12*q*q);
-    hawk.position.y-=.024*power*Math.sin(phase-.55);
-    hawk.rotation.set(-pitch-.04,Math.atan2(direction.x,direction.z),roll,"YXZ");
+    hawk.position.x*=side;
+    hawk.position.y+=altitude-.024*power*Math.sin(phase-.55);
+    hawk.rotation.set(-pitch-.04,Math.atan2(side*direction.x,direction.z),roll,"YXZ");
     hawk.userData.pose(phase,1-power,1,roll);
   }
-  function update(t, night) {
+  function updateHawk(time, cue, orbit, allowMotion) {
+    if (takeoff !== null && (!allowMotion || time-takeoff >= flightLength)) {
+      takeoff = null;
+      lastLanding = time;
+      nextPass = time + 15 + Math.random()*11;
+    }
+    const fromGate = previousCue < arrival && cue >= arrival && time-lastLanding > 6;
+    previousCue = cue;
+    const ambient = cue < 0 && time >= nextPass;
+    if (allowMotion && takeoff === null && (ambient || fromGate)) {
+      takeoff = time;
+      flightLength = ambient ? 3.9 + Math.random()*.7 : duration-arrival;
+      side = ambient && Math.random()<.5 ? -1 : 1;
+      altitude = ambient ? .06 + Math.random()*.38 : 0;
+      // Start outside the current view even after the user has rotated the castle.
+      flight.rotation.y = -orbit;
+    }
+    hawk.visible = takeoff !== null;
+    if (hawk.visible) fly((time-takeoff)/flightLength);
+    view.flying = hawk.visible;
+  }
+  function update(t, night, time, orbit, allowMotion) {
     const step = (a,b) => smooth(t,a,b);
     const pulse = (start,peak,end) => step(start,peak)-step(peak,end);
     const opening = step(.18,.77)-step(6.27,6.78);
@@ -109,7 +138,6 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     flash.intensity=blaze*.35;
     sword.opacity=blaze;
     knight.visible=foot.visible=t>.59 && t<6.43;
-    hawk.visible=t>=arrival && t<duration;
     const zoom = step(.09,2.85)-step(3.63,5.17);
     focus.copy(center);
     if (knight.visible) {
@@ -133,7 +161,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
       focus.applyAxisAngle(T.Object3D.DEFAULT_UP,bearing);
       focus.lerp(center,1-zoom*step(.59,1.24));
     }
-    if (hawk.visible) fly((t-arrival)/(duration-arrival));
+    updateHawk(time,t,orbit,allowMotion);
     view.zoom = 1+zoom*2.15;
     view.dolly = zoom;
     return view;
