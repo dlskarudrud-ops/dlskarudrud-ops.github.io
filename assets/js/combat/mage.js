@@ -1,243 +1,212 @@
-import {createPortrait} from "./portrait.js?v=1";
-import {createRobe} from "./robe.js?v=1";
+import {createPortrait} from "./portrait.js?v=2";
+import {createRobe} from "./robe.js?v=2";
+import {makeTailor} from "./atelier.js?v=2";
+import {animateArms} from "./gesture.js?v=2";
 
-// Local +Z is the face. Keep the hips independent of the shoulder and
-// elbow chains so neither the wind-up nor the release moves the feet.
+// Bind pose in metres, +Z forward. Hip and ankle travel are intentionally
+// independent of spine twist so the cast stays in its original cell.
 export function createMage(T) {
-  const root=new T.Group();
-  const group=(parent,x=0,y=0,z=0)=>{
-    const g=new T.Group();
-    parent.add(g);
-    g.position.set(x,y,z);
-    return g;
-  };
-  const {sin,cos,PI}=Math, tau=2*PI;
-  const V=(...xyz)=>new T.Vector3(...xyz);
-  const mat=(color,metalness=0,roughness=.68)=>new T.MeshStandardMaterial({
-    color,metalness,roughness,side:T.DoubleSide
-  });
-  const skin=mat(0xffd7c4), silk=mat(0x29244f,.12), dark=mat(0x110f24);
-  const white=mat(0xf4efff), hem=mat(0x53447d,.24), gold=mat(0xf2be72,.53,.36);
-  const black=mat(0x161329,.23), gem=mat(0x825ade,.29,.23);
-  gem.emissive.setHex(0x2c1263);
-  const sphere=new T.SphereGeometry(1,22,16);
-  function add(parent,geo,material,x=0,y=0,z=0){
-    const m=new T.Mesh(geo,material);
-    m.position.set(x,y,z);
-    parent.add(m);
-    return m;
-  }
-  function oval(p,m,x,y,z,w,h,d) {
-    const o=add(p,sphere,m,x,y,z);
-    o.scale.set(w,h,d);
-    return o;
-  }
-  function cord(p,m,r,points){
-    const curve=new T.CatmullRomCurve3(points.map(a=>V(...a)));
-    return add(p,new T.TubeGeometry(curve,Math.max(10,points.length*4),r,7,false),m);
-  }
-  // Profiles are in the horizontal plane. Adjacent rings share their normals.
-  function lathe(p,m,rows,segments=40){
-    const a=[],ix=[];
-    rows.forEach(([y,w,d,z=0],j)=>{
-      for(let i=0;i<segments;i++){
-        const u=tau*i/segments;
-        a.push(w*sin(u),y,d*cos(u)+z);
-        const b=j*segments+i,c=j*segments+(i+1)%segments;
-        if(j) ix.push(b-segments,c-segments,b,b,c-segments,c);
-      }
-    });
-    const geo=new T.BufferGeometry();
-    geo.setAttribute("position",new T.Float32BufferAttribute(a,3));
-    geo.setIndex(ix);
-    geo.computeVertexNormals();
-    return add(p,geo,m);
-  }
-  function band(p,m,y,w,d,h,z=0) {
-    return lathe(p,m,[[y-h,w,d,z],[y,w+.002,d+.002,z],[y+h,w,d,z]]);
-  }
-  function jewel(p,x,y,z,size) {
-    const g=group(p,x,y,z);
-    g.scale.setScalar(size);
-    const stone=new T.OctahedronGeometry(1);
-    add(g,stone,gold).scale.set(.58,1,.29);
-    add(g,stone,gem,0,0,.12).scale.set(.4,.78,.28);
-    return g;
-  }
-  const hips=group(root,0,1.115,0), torso=group(hips);
-  const head=createPortrait(T), robe=createRobe(T);
+  const root=new T.Group(),head=createPortrait(T),robe=createRobe(T);
+  const {sin,cos,PI}=Math, ease=T.MathUtils.smoothstep;
+  const {bone,cloth,skin,ink,gold,gem,pearl,blue,loft,rigid,jewel,cord,stitch,bead}=makeTailor(T,root);
+  const hips=bone("Pelvis",root,0,1.115,0);
+  const spine=bone("Spine",hips,0,.106,0);
+  const ribs=bone("Thorax",spine,0,.147,0);
+  const neck=bone("Neck",ribs,0,.132,0);
+  const skull=bone("Head",neck,0,.09,.018);
   root.add(robe.root);
-  torso.add(head.root);
-  head.root.position.set(0,.475,.018);
-  // High collar, cross-over brocade and ivory bodice.
-  lathe(torso,skin,[[.24,.15,.09],[.3,.186,.089],[.34,.19,.078],
-    [.366,.13,.063],[.385,.077,.055],[.424,.048,.048],[.502,.043,.041,.015]]);
-  lathe(torso,silk,[[-.046,.149,.114],[.03,.136,.095],[.127,.145,.1],
-    [.188,.164,.113,.009],[.243,.18,.126,.018],[.29,.177,.114,.009],
-    [.323,.153,.093],[.365,.11,.082],[.412,.065,.062]]);
-  lathe(torso,white,[[.136,.131,.078,.028],[.165,.151,.095,.035],[.222,.174,.119,.043],
-    [.26,.176,.121,.04],[.289,.152,.104,.024],[.323,.105,.078,.02]]);
-  band(torso,dark,.421,.06,.059,.043);
-  for(const y of [.38,.464]) band(torso,gold,y,.062,.061,.004);
+  skull.add(head.root);
+  const trunk=({y})=>y>.314?[ribs,neck,ease(y,.314,.453)]:
+    y>.151?[spine,ribs,ease(y,.151,.287)]:[hips,spine,ease(y,.02,.151)];
+  loft(hips,skin,[[.545,.041,.04,.02],[.482,.042,.042,.014],[.424,.047,.045,0],
+    [.392,.061,.052],[.373,.103,.06],[.351,.16,.071],[.338,.194,.069],
+    [.291,.19,.083],[.25,.161,.069],[.185,.135,.074]],72,42,trunk);
+  // High neck, petal-shaped ivory inset and an embroidered petal collar.
+  loft(hips,cloth.collar,[[.462,.055,.056,.009],[.451,.056,.056,.009],
+    [.408,.057,.056],[.388,.081,.063],[.356,.12,.082],[.311,.153,.099,.01],
+    [.268,.178,.116,.012],[.2,.163,.116,.014],[.13,.145,.1]],80,44,trunk);
+  loft(hips,cloth.satin,[[.312,.149,.103,.017],[.285,.165,.121,.03],
+    [.254,.172,.126,.039],[.216,.166,.122,.038],[.178,.151,.101,.028],[.147,.135,.089,.011]],
+    88,36,trunk,(p,a,v)=>{
+      const f=Math.max(0,cos(a));
+      p.y+=((.024*sin(a*4)**2-.023)*f-.034*(1-f))*(1-v)**2;
+      p.z+=f*(.0035*sin(12*v+6*Math.abs(a))-.014*Math.exp(-39*a*a))*sin(v*PI);
+    });
+  loft(hips,cloth.waist,[[.166,.155,.135,.012],[.159,.155,.135,.009],[.114,.14,.112],
+    [.068,.136,.108],[.02,.149,.119],[-.018,.16,.123],[-.054,.17,.121]],84,36,trunk,(p,a,v)=>{
+      p.y+=.019*(sin(a*2)**2)*((1-v)**3+v*v);
+    });
+  for(const sign of [-1,1]){
+    const curve=(m,r,...pts)=>cord(ribs,m,r,pts.map(([x,y,z])=>[x*sign,y-.253,z]));
+    curve(blue,.008,[0,.283,.138],[.041,.302,.127],[.093,.307,.102],[.144,.288,.086],[.164,.254,.062]);
+    curve(gold,.0035,[0,.278,.14],[.041,.298,.13],[.093,.303,.105],[.144,.283,.089],[.164,.248,.065]);
+    curve(gold,.0034,[.029,.348,.093],[.061,.35,.079],[.119,.34,.061],[.151,.313,.056],[.158,.266,.072]);
+    curve(blue,.007,[.043,.401,.037],[.084,.38,.036],[.124,.366,.04],[.132,.344,.055],[.104,.303,.103]);
+    curve(gold,.0027,[.035,.401,.048],[.082,.38,.045],[.117,.363,.052],[.124,.342,.067],[.097,.305,.107]);
+    curve(gold,.0022,[0,.291,.139],[.011,.274,.159],[.027,.263,.164],[.023,.279,.156],[.011,.291,.145]);
+    curve(pearl,.0016,[0,.281,.142],[.019,.256,.166],[.035,.249,.167],[.063,.254,.159]);
+    curve(gold,.0022,[0,.192,.156],[.032,.184,.149],[.092,.2,.13],[.132,.231,.118],[.161,.274,.078]);
+    curve(gold,.002,[0,.162,.153],[.037,.174,.146],[.076,.198,.143],[.088,.222,.146]);
+    curve(pearl,.0021,[.012,.346,.099],[.051,.33,.103],[.049,.313,.109],[.034,.32,.109],[.032,.33,.107]);
+    curve(gold,.0032,[0,.304,.124],[.028,.345,.095],[.035,.377,.075],[0,.397,.067]);
+    curve(gold,.0022,[0,.337,.113],[.016,.32,.117],[.022,.303,.122],[0,.28,.144]);
+    for(let i=0;i<5;i++){
+      const a=.22*i;
+      rigid(hips,pearl,bead,sign*(.035+.108*sin(a)),.052-.043*sin(a*3),.12*cos(a)+.005,.004,.005,.004);
+    }
+    cord(hips,gold,.003,[[0,.079,.117],[.064*sign,.033,.118],[.094*sign,.023,.103],[.147*sign,.064,.026]]);
+    cord(hips,gold,.004,[[0,.046,.131],[.063*sign,-.005,.121],[.104*sign,-.021,.108],[.168*sign,.044,.025]]);
+    jewel(hips,.062*sign,.011,.129,.029,-sign*.39);
+    jewel(hips,.117*sign,-.015,.104,.022,-sign*.39);
+  }
+  jewel(ribs,0,.101,.099,.039);
+  jewel(ribs,0,-.066,.159,.026);
+  jewel(ribs,0,.049,.134,.016);
+  jewel(hips,0,.043,.135,.058);
+  jewel(hips,0,-.029,.144,.023);
+  const drop=bone("Opal fringe",hips,0,-.047,.149);
+  cord(drop,gold,.0023,[[0,0,0],[.004,-.029,.006],[0,-.059,.009]]);
+  jewel(drop,0,-.077,.011,.025);
+
+  const guard=bone("Scabbard",hips,.17,-.065,-.035);
+  loft(guard,ink,[[.283,.019,.017],[.05,.02,.019],[.025,.028,.024],
+    [-.06,.027,.024],[-.65,.025,.019],[-.734,.013,.011]],28,22);
+  for(let i=0;i<6;i++){
+    const y=.056+.042*i;
+    loft(guard,gold,[[y+.009,.021,.02],[y+.003,.022,.021],[y,.021,.02]],24,4,null,
+      (p,a)=>{p.y+=.011*sin(2*a);});
+  }
   for(const s of [-1,1]){
-    cord(torso,gold,.004,[[s*.154,.188,.079],[s*.165,.275,.072],[s*.14,.329,.06],[s*.091,.368,.056],[s*.052,.397,.043]]);
-    cord(torso,hem,.005,[[0,.291,.125],[.034*s,.306,.115],[.09*s,.314,.09],[.13*s,.301,.083]]);
-    cord(torso,gold,.004,[[0,.287,.131],[.041*s,.298,.123],[.113*s,.303,.095],[.157*s,.284,.082]]);
-    cord(torso,gold,.003,[[0,.327,.103],[s*.051,.361,.084],[s*.048,.394,.055],[0,.414,.068]]);
+    cord(guard,gold,.008,[[0,.032,0],[.051*s,.049,0],[.09*s,.038,0],[.093*s,.016,0],[.064*s,.022,0],[0,.026,0]]);
+    cord(guard,gold,.003,[[s*.017,0,.018],[s*.024,-.035,.015],[s*.019,-.062,.021],[0,-.085,.025]]);
   }
-  jewel(torso,0,.367,.092,.037);
-  lathe(torso,black,[[-.058,.164,.122],[.03,.147,.115],[.102,.149,.113],[.151,.165,.136,.009],[.17,.166,.142,.014]]);
-  for (const [y,w,d,z] of [[-.044,.166,.123,0],[.028,.152,.117,0],[.14,.166,.134,.01],[.16,.169,.143,.014]])
-    band(torso,gold,y,w,d,.004,z);
-  for(const s of [-1,1]) {
-    for(const y of [0,.048,.084]) {
-      cord(torso,gold,.003,[[s*.15,y+.04,.033],[s*.105,y+.047,.098],[s*.052,y+.028,.118],[0,y,.129]]);
-    }
-    for(let i=0;i<4;i++){
-      const x=s*(.047+.023*i);
-      oval(torso,gold,x,.009+.007*i,.125-.009*i,.008,.012,.008);
-    }
-  }
-  jewel(torso,0,.031,.139,.07);
-  jewel(torso,0,-.053,.14,.025);
-  // Sword at the far hip, with a wrapped grip and trailing silk knot.
-  const grip=group(hips,.173,-.045,0);
-  grip.rotation.z=-.86;
-  lathe(grip,black,[[-.68,.015,.012],[-.62,.026,.02],[.03,.03,.023],[.044,.023,.022],[.287,.019,.018]]);
-  for (let i=0;i<6;i++) band(grip,gold,.066+i*.041,.023,.021,.002);
-  oval(grip,gold,0,.041,0,.086,.016,.039);
-  jewel(grip,0,.05,.034,.031);
-  oval(grip,gold,0,.296,0,.027,.019,.025);
-  const knot=group(grip,0,.308,0);
-  cord(knot,gold,.003,[[0,0,0],[.009,-.071,0],[0,-.136,0]]);
-  oval(knot,gold,0,-.143,0,.014,.019,.013);
-  lathe(knot,gem,[[-.25,.025,.018],[-.225,.021,.013],[-.152,.008,.008]],16);
+  rigid(guard,gold,bead,0,.29,0,.031,.019,.026);
+  jewel(guard,0,.039,.029,.028);
+  const tassel=bone("Silk knot",guard,0,.292,0);
+  cord(tassel,gold,.002,[[0,0,0],[.009,-.071,0],[0,-.136,0]]);
+  rigid(tassel,gold,bead,0,-.143,0,.011,.017,.011);
+  loft(tassel,gem,[[-.152,.008,.008],[-.194,.013,.012],[-.258,.024,.018]],32,14,null,
+    (p,a,v)=>{p.y+=.006*cos(7*a)*v*v;p.x+=.002*sin(12*a);});
 
   const arms=[];
-  // A silk sleeve is a flared bell hanging from the forearm. The top edge
-  // follows the wrist while the weight below it falls in world space.
-  function sleeve(p) {
-    const n=38, rows=13, a=new Float32Array((rows+1)*n*3), ix=[],uv=[];
-    for(let j=0;j<=rows;j++) for(let i=0;i<n;i++){
-      const b=j*n+i,c=j*n+(i+1)%n;
-      if(j) ix.push(b-n,c-n,b,b,c-n,c);
-      uv.push(i/n,j/rows);
+  const upper=.268,lower=.253;
+  for(const side of [-1,1]){
+    const suffix=side<0?".R":".L";
+    const clavicle=bone("Clavicle"+suffix,ribs,side*.079,.067,0);
+    const shoulder=bone("Humerus"+suffix,clavicle,side*.111,0,0);
+    const elbow=bone("Forearm"+suffix,shoulder,0,-upper,0);
+    const wrist=bone("Carpus"+suffix,elbow,0,-lower,0);
+    // The grade across the deltoid favours the clavicle at its upper pole.
+    // The elbow blends from humerus to radius before the dark lace cuff.
+    const armWeights=({y})=>y>-.087?[shoulder,clavicle,ease(y,-.061,.049)]:
+      y>-.389?[shoulder,elbow,ease(-y,.218,.317)]:[elbow,wrist,ease(-y,.49,.557)];
+    loft(shoulder,skin,[[.038,.005,.005,0,-side*.04],[.034,.04,.04,0,-side*.036],
+      [.022,.065,.06,0,-side*.024],[-.009,.074,.067,0,-side*.015],[-.045,.069,.063,0,-side*.004],
+      [-.087,.06,.058],[-.144,.052,.052],[-.224,.044,.043],[-.268,.04,.04,-.004],
+      [-.301,.045,.045],[-.337,.046,.046],[-.406,.038,.037],[-.495,.027,.025],[-.534,.025,.02]],
+      44,64,armWeights);
+    loft(shoulder,cloth.bracer,[[-.078,.064,.064],[-.093,.066,.064],[-.153,.059,.059],
+      [-.211,.053,.054],[-.253,.053,.05],[-.272,.049,.049],[-.301,.052,.052],[-.324,.053,.054]],
+      44,44,armWeights,(p,a,v)=>{p.y-=.028*(1-v)**4*Math.cos(a*3);});
+    jewel(shoulder,side*.046,-.119,.05,.038,-side*.25);
+    // A cut-out clasp on the upper arm, with a loose, articulated blue cord.
+    const charm=bone("Shoulder charm"+suffix,shoulder,.072*side,-.126,.023);
+    for(let i=0;i<3;i++){
+      const y=-.014-.021*i;
+      rigid(charm,i===1?gem:pearl,bead,0,y,0,.006,.01,.006);
     }
-    const geo=new T.BufferGeometry(), pos=new T.BufferAttribute(a,3);
-    pos.setUsage(T.DynamicDrawUsage);
-    geo.setAttribute("position",pos);
-    geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-    geo.setIndex(ix);
-    const fabric=mat(0x645884,.07);
-    fabric.transparent=true;
-    fabric.opacity=.81;
-    fabric.depthWrite=false;
-    const silkMesh=add(p,geo,fabric);
-    silkMesh.frustumCulled=false;
-    const hems=[0,1].map(()=>{
-      const g=new T.BufferGeometry();
-      const coord=new T.BufferAttribute(new Float32Array(n*6),3);
-      g.setAttribute("position",coord);
-      const idx=[];
-      for(let i=0;i<n;i++){
-        const b=i*2,c=(b+2)%(2*n);
-        idx.push(b,b+1,c,c,b+1,c+1);
-      }
-      g.setIndex(idx);
-      add(p,g,gold).frustumCulled=false;
-      return {g,coord};
-    });
-    const down=V(), windDir=V(), q=new T.Quaternion();
-    return (time,wind,reach)=>{
-      p.getWorldQuaternion(q).invert();
-      down.set(0,-1,0).applyQuaternion(q);
-      windDir.set(-1,0,-.4).applyQuaternion(q);
-      for(let j=0;j<=rows;j++){
-        const v=j/rows, flare=v*v;
-        for(let i=0;i<n;i++){
-          const u=tau*i/n;
-          const scallop=.009*sin(u*5+time*2+v*3);
-          const radius=.06+.058*flare+v*scallop;
-          // The loose half of the hem is always the lower half, even when
-          // the forearm rolls over. Keep the upper edge near the cuff.
-          const lower=.5+.5*(down.x*sin(u)+down.z*cos(u));
-          const fall=v*(.056+.24*reach+.052*wind)*lower*lower;
-          const drift=flare*(.012+.056*wind)*(.8+.2*sin(time*3+u*2));
-          const x=sin(u)*radius+down.x*fall+windDir.x*drift;
-          const y=-.227*v+down.y*fall+windDir.y*drift+.016*reach*flare;
-          const z=cos(u)*radius+down.z*fall+windDir.z*drift;
-          pos.setXYZ(j*n+i,x,y,z);
-          if(j===rows || j===rows-2){
-            const attr=hems[j===rows?0:1].coord;
-            attr.setXYZ(i*2,x,y,z);
-            attr.setXYZ(i*2+1,x,y+(j===rows?.012:.005),z);
-          }
-        }
-      }
-      pos.needsUpdate=true;
-      geo.computeVertexNormals();
-      for(const {coord,g} of hems){coord.needsUpdate=true;g.computeVertexNormals();}
-    };
-  }
-  for(const s of [-1,1]){
-    const shoulder=group(torso,s*.201,.315,0);
-    oval(shoulder,skin,0,-.048,0,.064,.111,.065);
-    lathe(shoulder,skin,[[-.265,.041,.044],[-.171,.047,.051],[-.066,.063,.063]],24);
-    lathe(shoulder,silk,[[-.259,.052,.052],[-.204,.062,.054],[-.107,.069,.067]],28);
-    for(const y of [-.115,-.139,-.23]) band(shoulder,gold,y,.07+(y+.115)*.09,.069+(y+.115)*.09,.004);
-    jewel(shoulder,s*.048,-.13,.056,.043);
-    const elbow=group(shoulder,0,-.267,0);
-    oval(elbow,silk,0,.003,0,.053,.055,.055);
-    lathe(elbow,black,[[-.258,.033,.036],[-.18,.039,.041],[-.071,.045,.048],[0,.045,.048]],24);
-    const cloth=sleeve(elbow);
-    for(const y of [-.24,-.22]) band(elbow,gold,y,.046,.045,.005);
-    const wrist=group(elbow,0,-.255,0);
-    oval(wrist,skin,0,-.043,.002,.038,.065,.022);
-    const fingers=[];
-    for(let i=0;i<4;i++){
-      const digit=group(wrist,(i-1.5)*.016,-.077,0);
-      const len=[.066,.074,.071,.056][i];
-      oval(digit,skin,0,-len*.42,0,.0087,len*.53,.009);
-      fingers.push(digit);
+    cord(charm,gold,.002,[[0,0,0],[0,-.068,0],[.005*side,-.091,0]]);
+    loft(charm,blue,[[-.076,.005,.006],[-.121,.012,.01],[-.168,.018,.014]],18,9,null,
+      (p,a,v)=>{p.x+=side*.032*v*v;p.y+=v*v*.009*sin(5*a);});
+    loft(charm,gold,[[-.067,.009,.009],[-.077,.01,.01],[-.087,.009,.009]],18,4);
+    for(const sign of [-1,1]) {
+      cord(shoulder,gold,.0026,[[side*.04,-.164,.046],[side*.043+.021*sign,-.126,.061-sign*side*.017],
+        [side*.044+.022*sign,-.104,.056-sign*side*.013],[side*.046,-.078,.049]]);
     }
-    const thumb=oval(wrist,skin,-s*.033,-.048,.012,.013,.04,.013);
-    const palm=group(wrist,0,-.148,.004);
-    arms.push({s,shoulder,elbow,wrist,thumb,fingers,cloth,palm});
-  }
-  const hand=V();
-  function pose(p) {
-    const {time,wind,stun,confuse,sleep,death,look,reach,lift,cast,turn,follow}=p;
-    const breath=.007*sin(time*3.1)*(1-sleep)+sleep*.012*sin(time*1.92);
-    hips.position.y=1.115-.49*death;
-    torso.rotation.set(.09*lift+.17*sleep+.43*death-.09*stun-.033*cast,
-      .12*lift+.53*reach-.29*p.sway,
-      .016*sin(3*time)+.042*stun*sin(10*time)+.08*p.sway-.08*death,"YXZ");
-    torso.scale.y=1+breath-.042*lift+.024*reach;
-    head.root.rotation.set(.033+.07*lift-.05*reach+.34*p.nod+.28*death-.1*stun,
-      (.39+.22*confuse)*look-.43*reach,.037*sin(time*2)-.12*confuse*cos(time*4.3)+.04*stun);
-    head.pose(p);
-    robe.pose(p);
-    knot.rotation.z=.89+.12*sin(time*2.7)-.19*wind;
-    for(const {s,shoulder,elbow,wrist,thumb,fingers,cloth} of arms){
-      const active=s===-1;
-      const r=active?reach:0, l=active?lift:0;
-      const high=active?0:turn, puzzle=active?0:confuse;
-      const open=l*.85+r+high;
-      const spread=active?follow:high;
-      const sway=.037*sin(3*time+.8*s);
-      shoulder.rotation.set(-.09-sway-.13*stun-.14*confuse-.29*death-1.02*l-1.49*r-1.62*high-1.03*puzzle,
-        -.14*s+.40*r+.47*l+.59*high-.08*puzzle,s*(.24+.16*stun+.11*confuse-.12*sleep+.13*wind+.15*death-.12*l-.25*r+.23*high+.19*puzzle),"YXZ");
-      elbow.rotation.set(-.21-.36*death-.18*confuse-.065*sleep-1.29*l+.14*r-.23*high-2.05*puzzle,
-        .1*s,-s*(.085+.19*l+.09*r+.13*high+.14*puzzle));
-      wrist.rotation.set(.16-.21*l-.49*spread-.15*death+.19*high,-.32*s+.19*l-1.19*spread+.8*high,-s*(.07+.51*l+.13*r));
-      thumb.rotation.z=-s*(.46+open*.48);
-      fingers.forEach((d,i)=>{
-        d.rotation.x=-.28-.13*i+.44*open+.115*spread+.05*sin(time*3+i);
-        d.rotation.z=(i-1.5)*(.054+.148*l+.235*spread);
+    loft(elbow,ink,[[-.046,.05,.05],[-.133,.044,.044],[-.24,.032,.031],[-.258,.028,.025]],32,23);
+    for(const y of [-.222,-.244]){
+      loft(elbow,gold,[[y+.004,.035,.035],[y,.038,.038],[y-.004,.035,.035]],28,4);
+    }
+    // Each luminous half-sleeve rides its own four-link train. It hangs
+    // below the bracer, with successively delayed bends towards the hem.
+    const silk=[];
+    for(let i=0;i<4;i++)silk.push(bone("Chiffon"+i+suffix,silk[i-1]||elbow,0,i?-.092:-.018,0));
+    loft(silk[0],cloth.sleeve,[[0,.055,.055],[-.019,.061,.059],[-.07,.069,.068],[-.137,.09,.084],
+      [-.181,.104,.094],[-.192,.109,.107],[-.213,.119,.106]],56,43,
+      ({y})=>{
+        const dist=-y/.092;
+        const i=Math.min(2,Math.max(0,Math.floor(dist)));
+        const w=ease(dist,i,i+1);
+        return [silk[i],silk[i+1],w];
+      },(p,a,v)=>{
+        const fall=.5+.5*cos(a);
+        const z=.018*sin(4*a+v*2.1)*v*v;
+        p.x+=sin(a)*z;p.z+=cos(a)*z;
+        p.y-=(.04*fall**2+.012*sin(a*4+.3))*v*v;
       });
-      cloth(time,wind,open);
+    const palmWeight=({y})=>[elbow,wrist,ease(-y,-.027,.029)];
+    loft(wrist,skin,[[.02,.025,.025],[0,.027,.021],[-.021,.032,.021],
+      [-.045,.038,.02],[-.067,.037,.016],[-.081,.034,.012],[-.086,.024,.004]],32,18,palmWeight,
+      (p,a,v)=>{p.z+=.004*sin(PI*v)*sin(2*a);});
+    const fingers=[];
+    for(let i=0;i<5;i++){
+      const thumb=i===4;
+      const len=[.077,.084,.078,.062,.067][i];
+      const x=side*(thumb?-.025:(i-1.5)*.0181);
+      const y=thumb?-.025:-.077+.003*Math.abs(i-1);
+      const name=["Index","Middle","Ring","Little","Thumb"][i];
+      const a=bone(name+"1"+suffix,wrist,x,y,thumb?.011:.001);
+      const b=bone(name+"2"+suffix,a,0,-len*.44,0);
+      const c=bone(name+"3"+suffix,b,0,-len*.306,0);
+      const size=thumb?.012:i===3?.0084:.0093;
+      loft(a,skin,[[.011,size*1.21,size*1.16],[0,size*1.08,size*1.12],
+        [-len*.36,size*.93,size],[-len*.45,size*.99,size],[-len*.54,size*.92,size*.86],
+        [-len*.72,size*.82,size*.84],[-len*.78,size*.86,size*.82],
+        [-len*.932,size*.683,size*.73],[-len*.986,size*.42,size*.51],[-len,.0001,.0001]],
+        16,24,({y})=>y>-.016?[wrist,a,ease(-y,-.01,.016)]:
+          -y/len<.593?[a,b,ease(-y/len,.306,.588)]:[b,c,ease(-y/len,.614,.865)]);
+      if(i===2){
+        loft(a,gold,[[-.013,.0099,.0106],[-.016,.01,.011],[-.019,.0098,.01]],18,4);
+        rigid(a,gem,bead,0,-.016,-.009,.004,.006,.003);
+      }
+      fingers.push([a,b,c]);
     }
-    arms[turn>0?1:0].palm.getWorldPosition(hand);
+    arms.push({side,clavicle,shoulder,elbow,wrist,silk,fingers,charm});
+  }
+  const gesture=animateArms(T,root,arms,upper,lower);
+  stitch();
+  const local=new T.Quaternion(),tiltQ=new T.Quaternion(),swayEuler=new T.Euler();
+  function pose(p){
+    const {time:t,clock,wind,lift,reach,turn,death,sleep,stun,look,confuse,sway}=p;
+    const pulse=(a,b,c,d)=>ease(clock,a,b)-ease(clock,c,d);
+    const shock=pulse(9.68,9.91,9.93,10.34)+stun*.36*pulse(12.66,12.9,12.91,13.29);
+    const settle=pulse(10.37,10.91,10.93,11.28);
+    const coil=pulse(.33,.91,1.06,1.71)+.5*pulse(1.65,1.89,1.9,2.19);
+    const release=pulse(1.92,2.26,2.27,2.73);
+    const rise=pulse(7.31,8.07,9.77,10.34);
+    const breath=(.72*sin(t*2.91)+.28*sin(t*5.82+.15))*(1-sleep)+1.23*sleep*sin(t*1.91);
+    const lean=.163*sleep+.411*death+.11*settle-.174*shock-.06*stun+.102*coil-.033*turn+.035*release;
+    const twist=.12*lift+.576*reach-.31*sway-.105*rise-.235*coil+.064*release;
+    const tilt=.018*sin(2.3*t)+.065*stun*sin(t*8)+.096*sway-.079*death+.105*shock-.039*lift;
+    hips.position.y=1.115-.49*death;
+    spine.rotation.set(lean*.44,twist*.34,tilt*.44,"YXZ");
+    ribs.rotation.set(lean*.56-.018*breath,twist*.66,tilt*.56,"YXZ");
+    ribs.position.y=.147+.004*breath-.014*coil+.006*release;
+    neck.rotation.set(.025*lift+.13*p.nod+.096*death,(.103*look-.126*reach),-.014*breath);
+    skull.rotation.set(.024+.053*coil-.042*reach+.254*p.nod+.202*death-.087*stun-.063*shock,
+      (.256+.386*confuse)*look-.342*reach+.095*coil-.06*sin(t*2.61)*(1-lift-reach),
+      .02*sin(t*2.61)-.146*confuse*cos(t*4.3)+.06*stun+.092*settle+.043*lift,"YXZ");
+    head.pose(p);robe.pose(p);
+    guard.rotation.set(.29*death,-.23,-.77-.38*death);
+    tassel.rotation.z=.77+.12*sin(t*2.7)-.28*wind+.34*death;
+    drop.rotation.set(-.24*death-.18*wind,0,.12*sin(t*2.6)+.21*wind);
+    const hand=gesture(p,shock,settle);
+    for(const {side,shoulder,charm} of arms){
+      shoulder.getWorldQuaternion(local).invert();
+      charm.quaternion.copy(local);
+      swayEuler.set(-.233*wind+.072*sin(t*3),0,.29*wind+.13*side+.117*sin(t*4.3+.7*side));
+      charm.quaternion.multiply(tiltQ.setFromEuler(swayEuler));
+    }
     return hand;
   }
   return {root,pose};

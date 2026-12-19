@@ -1,7 +1,7 @@
 import * as T from "../vendor/three.r169.min.js";
-import {createMage} from "./mage.js?v=1";
-import {createBlades} from "./blades.js?v=1";
-import {createCourt} from "./court.js?v=1";
+import {createMage} from "./mage.js?v=2";
+import {createBlades} from "./blades.js?v=2";
+import {createCourt} from "./court.js?v=2";
 
 const reel=document.querySelector(".reel");
 const canvas=reel.querySelector("canvas");
@@ -40,21 +40,37 @@ function markers(scene){
   const question=label("?","#ffc0fb",.285);
   const sleep=[0,1,2].map(i=>label("Z","#c9eeff",.12+.05*i));
   const orbit=new T.Group();group.add(orbit);
+  const glints=[];
   const gold=new T.MeshBasicMaterial({color:0xffdf88});
-  const ring=new T.Mesh(new T.TorusGeometry(.257,.003,8,72),gold);
+  const ring=new T.Mesh(new T.TorusGeometry(.257,.0018,8,88),gold);
   ring.rotation.x=Math.PI/2;
   orbit.add(ring);
   for(let i=0;i<4;i++){
     const a=i*Math.PI/2;
-    const star=new T.Mesh(new T.OctahedronGeometry(.026),gold);
+    const shape=new T.Shape();
+    shape.moveTo(0,.041);
+    shape.quadraticCurveTo(.005,.006,.03,0);
+    shape.quadraticCurveTo(.005,-.006,0,-.041);
+    shape.quadraticCurveTo(-.005,-.006,-.03,0);
+    shape.quadraticCurveTo(-.005,.006,0,.041);
+    const star=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.004,bevelSize:.002,bevelThickness:.003,bevelSegments:2}),gold);
     star.position.set(.257*Math.cos(a),0,.257*Math.sin(a));
-    star.scale.y=1.55;
+    glints.push(star);
     orbit.add(star);
   }
-  return ({time,stun,confuse,sleep:doze})=>{
+  const inverse=new T.Quaternion();
+  return ({time,stun,confuse,sleep:doze},angle)=>{
     orbit.visible=!!stun;
     orbit.scale.setScalar(stun);
-    orbit.rotation.set(.12*Math.cos(4*time),time*3.5,.19,"ZXY");
+    orbit.rotation.set(.19*Math.cos(4*time),time*3.5,.177,"ZXY");
+    if(orbit.visible){
+      inverse.copy(orbit.quaternion).invert();
+      glints.forEach((star,i)=>{
+        star.rotation.set(.04,angle,.28*Math.sin(time*3+i));
+        star.quaternion.premultiply(inverse);
+        star.scale.setScalar(.82+.153*Math.cos(3.5*time+i*1.57));
+      });
+    }
     question.visible=!!confuse;
     question.position.set(Math.sin(time*4)*.194,.03*Math.sin(time*6),0);
     question.material.opacity=confuse;
@@ -79,7 +95,7 @@ function mount(){
   key.position.set(-2.8,4,3);rim.position.set(2,2,-3);
   const shine=new T.PointLight(0x9575ff,0,2);
   scene.add(key,rim,new T.HemisphereLight(0xffefff,0x9784ce,1.63),shine);
-  const court=createCourt(T,scene);
+  const court=createCourt(T,scene,request);
   const mage=createMage(T), swords=createBlades(T);
   scene.add(mage.root,swords.root);
   mage.root.position.x=-.98;
@@ -92,6 +108,7 @@ function mount(){
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   let playing=!reduce.matches, visible=false, lost=false, angle=0, rate=1;
   let time=playing ? 0 : 1.8, frame=0, previous=null, drag=null;
+  let firstFrame=true;
   function paint(t){
     const step=(a,b)=>ease(t,a,b);
     const pulse=(a,b,c,d)=>step(a,b)-step(c,d);
@@ -99,7 +116,6 @@ function mount(){
     const turn=pulse(7.56,8.49,9.71,10.43)+.052*pulse(8.36,8.51,8.51,8.72);
     const lift=pulse(.37,1.16,1.86,launch);
     const reach=pulse(1.87,launch,2.86,3.83);
-    const follow=pulse(2.04,launch,impact,3.43);
     const wind=pulse(.53,launch+.07,2.67,4.58)+.54*pulse(7.5,8.33,9.68,11.1);
     const summon=pulse(1.16,1.81,4.48,4.54)+pulse(8.49,8.99,12.26,12.31);
     const fade=attack?step(impact+1,4.44):step(11.33,12.18);
@@ -112,25 +128,27 @@ function mount(){
     const look=.9*pulse(.12,.55,3.02,3.92)+.89*pulse(7.32,7.73,9.75,10.28)
       +confuse*Math.sin(4.3*t+.62);
     const motionTime=t-clamp(t-11.28,0,.89);
-    const pose={time:motionTime,cast:lift+reach+turn,wind,lift,reach,follow,turn,death,stun,confuse,sleep,look};
+    const pose={time:motionTime,clock:t,cast:lift+reach+turn,wind,lift,reach,turn,death,stun,confuse,sleep,look};
     pose.sway=confuse*Math.sin(4.3*t);
     pose.nod=pulse(18.61,19.16,21.29,21.96);
     const hand=mage.pose(pose);
     swords.pose({time:t,summon,flight,hitAge,fade,hand});
     shine.position.copy(hand);
     shine.intensity=.117*summon*(1-fade)*(1-flight);
-    marks(pose);
-    court(t,hitAge,1-step(4.58,5.56)+step(21.64,22.2),death);
 
     // The attack keeps a single shot. Reframe around the planted character
     // for the state poses, without translating the rig across the floor.
     const closer=pulse(4.72,5.6,7.32,8.45)+pulse(12.05,12.7,21.48,22.2);
     const mid=pulse(7.32,8.45,12.05,12.7);
+    const detail=pulse(4.76,6.04,6.87,8.42)+pulse(12.3,13.45,21.18,22.2);
     const x=-.98*closer-.375*mid;
-    const y=1.017-.036*death;
-    camera.position.set(x+6*Math.sin(angle),y+.68,6*Math.cos(angle));
+    const y=1.017-.036*death+.507*detail+.036*mid;
+    const view=angle+detail*(.346+.169*Math.sin(.88*t));
+    marks(pose,view);
+    court(t,hitAge,1-step(4.58,5.56)+step(21.64,22.2),death,view,detail,summon*(1-fade),flight);
+    camera.position.set(x+6*Math.sin(view),y+.68-.475*detail,6*Math.cos(view));
     camera.lookAt(x,y,0);
-    camera.zoom=1+.057*closer+.046*mid;
+    camera.zoom=1+.057*closer+.029*mid+.761*detail;
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);
     const cue=captions.findLast(([at])=>t>=at)[1];
@@ -156,6 +174,9 @@ function mount(){
       console.error(error);
       return;
     }
+    // Compilation and texture uploads can block the first render.
+    // Start the clock only after the opening pose has reached the screen.
+    if(firstFrame){previous=null;firstFrame=false;}
     if(time>=duration && playing)setPlay(false);
     if(playing)request();
   }
@@ -236,6 +257,7 @@ function mount(){
   });
   canvas.addEventListener("webglcontextrestored",()=>{
     lost=false;
+    firstFrame=true;
     canvas.hidden=false;
     reel.querySelector(".reel-static").hidden=true;
     document.querySelector(".reel-parts").hidden=false;

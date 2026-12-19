@@ -81,6 +81,86 @@ float noise(vec2 p) {
              mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
 }`;
 
+// Curved plum petals in the wake of the wrist. Give each petal a spin axis,
+// a curved leading edge and two colours so it still reads when seen side-on.
+function wake(T,root){
+  const V=T.Vector3;
+  const path=new T.PlaneGeometry(1,1,8,11);
+  const pos=path.attributes.position,col=[];
+  for(let i=0;i<pos.count;i++){
+    const u=pos.getX(i)*2,v=pos.getY(i)+.5;
+    const flare=Math.sin(v*2.83)**.71;
+    pos.setXYZ(i,u*.38*flare,v-.46-.095*(1-Math.abs(u))*v**8,.23*u*u+.205*v*v);
+    col.push(.4+.6*v,.26+.63*v,.78+.22*v);
+  }
+  path.computeVertexNormals();
+  path.setAttribute("color",new T.Float32BufferAttribute(col,3));
+  const petals=new T.InstancedMesh(path,new T.MeshBasicMaterial({
+    vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true,opacity:.86
+  }),34);
+  petals.renderOrder=6;
+  petals.frustumCulled=false;
+  root.add(petals);
+  const star=new T.Sprite(new T.SpriteMaterial({
+    color:0xffffff,blending:T.AdditiveBlending,transparent:true,depthWrite:false
+  }));
+  const c=document.createElement("canvas");c.width=c.height=256;
+  const g=c.getContext("2d");
+  const a=g.createRadialGradient(128,128,0,128,128,127);
+  for(const [u,s] of [[0,"#fff5ef"],[.08,"#ffdfa9cc"],[.26,"#bb7eff88"],[.67,"#7f52ff33"],[1,"#7945ff00"]])a.addColorStop(u,s);
+  g.fillStyle=a;g.fillRect(0,0,256,256);
+  g.translate(128,128);
+  for(let i=0;i<4;i++){
+    g.rotate(Math.PI*.5);
+    const size=i%2?106:65;
+    g.fillStyle="#fff7e8bf";g.beginPath();g.moveTo(-9,0);
+    g.quadraticCurveTo(-2,-9,0,-size);g.quadraticCurveTo(2,-9,9,0);g.fill();
+  }
+  star.material.map=new T.CanvasTexture(c);
+  star.material.map.colorSpace=T.SRGBColorSpace;
+  star.renderOrder=7;
+  root.add(star);
+  const p=new T.Object3D(),from=new V();
+  const {sin,cos,PI}=Math,smooth=T.MathUtils.smoothstep;
+  return (time,origin,energy,flight,fade,contact)=>{
+    const charging=energy*(1-smooth(flight,.01,.38))*(1-smooth(time,9.73,10.19));
+    const flash=(.55+.086*sin(time*9)+.42*smooth(time,1.9,2.24)*(1-smooth(time,2.27,2.51)))*charging;
+    star.visible=flash>.001;
+    star.position.copy(origin);
+    star.scale.setScalar(.25*flash+.185*flash**3);
+    star.material.rotation=.55*time;
+    star.material.opacity=flash;
+    const burst=contact<0?0:smooth(contact,0,.41);
+    from.copy(origin);
+    from.x-=.10;
+    for(let i=0;i<petals.count;i++){
+      const phase=(i*.618034+time*(.34+.07*sin(i*34.1)))%1;
+      const a=i*2.401+phase*3.48;
+      const r=.31+.13*sin(i*4.1);
+      const h=sin(PI*phase);
+      const s=(.018+.041*(.5+.5*sin(7*i)))*h;
+      const k=i<12;
+      const scale=k?charging:(energy+.49*sin(PI*fade));
+      const point=p.position;
+      if(k){
+        point.set(from.x+phase*.68,from.y+r*h*cos(a),from.z+h*r*sin(a)-.071*phase);
+      }else{
+        const offset=i%5;
+        point.set(.052-.512*cos(a)*h+1.14*flight+.18*burst*sin(a*3),
+          .21+1.73*phase+.052*sin(a)+.11*fade,.38*sin(a)-.152);
+        if(flight>.48){
+          const l=smooth(flight,.48,1);
+          point.y=T.MathUtils.lerp(point.y,1.49-.239*offset+.37*sin(a)*h+.42*fade,l);
+        }
+      }
+      p.rotation.set(a*2.52,i+phase*6.22,2*a+.13*time);
+      p.scale.setScalar(s*scale);
+      p.updateMatrix();petals.setMatrixAt(i,p.matrix);
+    }
+    petals.instanceMatrix.needsUpdate=true;
+  };
+}
+
 export function createBlades(T) {
   const root=new T.Group();
   root.name="Phantom swords";
@@ -115,6 +195,7 @@ export function createBlades(T) {
     return mesh;
   }
   add(blades,4);
+  const petals=wake(T,root);
   // A lengthwise falloff inside each sword's own transform, including
   // the rotation into attack, keeps its bloom attached to the edges.
   const bloom=add(new T.InstancedMesh(new T.PlaneGeometry(1.38,.54),new T.ShaderMaterial({
@@ -126,7 +207,7 @@ export function createBlades(T) {
     fragmentShader:`varying vec2 p; uniform float dissolve,light;
       void main(){
         float x=max(0.,abs(p.x)-.41);
-        float glow=exp(-12.*length(vec2(x,p.y)))+.6*exp(-31.*length(p-vec2(-.25,0.)));
+        float glow=exp(-14.*length(vec2(x,p.y)))+.6*exp(-31.*length(p-vec2(-.25,0.)));
         glow*=smoothstep(dissolve-.08,dissolve+.16,p.x+.57)*(1.-dissolve);
         glow*=1.-smoothstep(.16,.265,length(vec2(x,p.y)));
         gl_FragColor=vec4(.35,.29,1.,glow*(.74+light));
@@ -146,7 +227,7 @@ export function createBlades(T) {
       void main(){
         float r=length(p);
         float beam=pow(max(0.,1.-r),3.)*exp(-abs(p.y)*56.);
-        float star=beam+.53*pow(max(0.,1.-r),4.)*exp(-abs(p.x)*42.);
+        float star=beam+.66*pow(max(0.,1.-r),4.)*exp(-abs(p.x)*42.);
         float core=exp(-r*11.);
         float halo=exp(-r*4.)*(1.-smoothstep(.51,1.,r));
         vec3 c=vec3(.3,.23,.94)*halo+vec3(.94,.71,1.)*core+vec3(.91,.84,1.)*star;
@@ -209,13 +290,14 @@ export function createBlades(T) {
     if(!root.visible) return;
     clock.value=time;
     dissolve.value=fade;
-    const impact=hitAge>=0 ? Math.exp(-hitAge*7) : 0;
+    const impact=hitAge>=0 ? Math.exp(-hitAge*9.5) : 0;
     const launch=sin(PI*flight);
     const energy=summon*(1-fade);
-    light.value=.37*launch+.91*impact;
+    petals(time,hand,energy,flight,fade,hitAge);
+    light.value=.32*launch+.61*impact;
     flashes.visible=hitAge>=0;
-    contact.value=energy*(.41+1.78*impact);
-    intensity.value=energy*(.94+.65*launch+.81*impact)*(1-.57*ease(hitAge,0,.55));
+    contact.value=energy*(.33+1.12*impact);
+    intensity.value=energy*(.95+.48*launch+.44*impact)*(1-.57*ease(hitAge,0,.55));
     cursor=0;
     for(let i=0;i<5;i++){
       const a=origins[i],b=aims[i];
@@ -243,7 +325,7 @@ export function createBlades(T) {
       if(flashes.visible) {
         matrix.position.set(b[0]-.097,b[1],.182);
         matrix.rotation.set(0,0,destAngle);
-        matrix.scale.set(.65+.47*impact,.50+.34*impact,1);
+        matrix.scale.set(.56+.43*impact,.37+.17*impact,1);
         matrix.updateMatrix();
         flashes.setMatrixAt(i,matrix.matrix);
       }
@@ -270,7 +352,7 @@ export function createBlades(T) {
       const w=(.104+.053*sin(v*5+time*3+i))*q*energy;
       if(i<3) {
         const r=.72-.51*v;
-        strip(.03+.87*flight+r*sin(a),.158+1.77*v+.093*sin(3*a),-.035+r*cos(a),1.4*w,cos(a),.58,sin(a));
+        strip(.03+.87*flight+r*sin(a),.158+1.77*v+.093*sin(3*a),-.035+r*cos(a),1.61*w,cos(a),.58,sin(a));
       } else {
         const spiral=q*(.48+.18*sin(i));
         strip(lerp(center.x,points[i-3].x+.24,v),lerp(center.y,points[i-3].y,v)+spiral*cos(a),
