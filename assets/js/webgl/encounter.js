@@ -57,15 +57,37 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     [-.46,.03,.80],[-.55,-.032,.96],[-.75,-.223,1.28],
     [-.87,-.40,1.54],[-.77,-.426,1.66],[-.46,-.426,1.67],[-.14,-.426,1.67]
   ].map(p=>new T.Vector3(...p)));
+  // One descending arc behind the spire, then a low pass over the bridge.
   const sky = new T.CatmullRomCurve3([
-    [-4.4,1.18,1.48],[-2,1.45,1.72],[-.57,1.54,2.05],[1.44,1.82,1.65],
-    [2.17,1.94,.25],[1.46,2.24,-1.63],[-.57,2.31,-2.19],
-    [-1.93,2.12,-.93],[-1.96,1.8,1.01],[-.32,1.56,2.42],[1.68,2.42,2.05],[4.5,3.1,.83]
+    [3.9,1.45,-1.02],[1.72,1.86,-1.55],[.1,1.97,-1.58],[-1.36,1.86,-1.14],
+    [-2.19,1.64,-.06],[-1.89,1.23,1.36],[-.66,1.07,2.24],
+    [1.15,1.46,2.54],[2.58,2.11,2.13],[4.2,2.91,.85]
   ].map(p=>new T.Vector3(...p)));
+  const behind = new T.Vector3(), ahead = new T.Vector3();
   const position = new T.Vector3(), direction = new T.Vector3();
   const focus = new T.Vector3(), center = new T.Vector3(0,.16,0);
   const view = {focus, zoom:1, dolly:0};
-  const duration = 8.4;
+  const duration = 8.4, arrival = 4.74;
+  hawk.scale.setScalar(1.16);
+  function fly(q) {
+    // Pick up speed in the dive, spend it on the climb. Bank slightly
+    // before a turn and unwind as the path straightens out.
+    const u=q-.22*(Math.sin(turn*(q-.11))+Math.sin(turn*.11))/turn;
+    sky.getPointAt(u,hawk.position);
+    sky.getTangentAt(u,direction);
+    // Average over roughly a wingspan on either side of the bird so the
+    // spline knots don't produce sudden rolls. Look farther into the turn.
+    sky.getPointAt(Math.max(0,u-.071),behind).sub(hawk.position).negate();
+    sky.getPointAt(Math.min(1,u+.108),ahead).sub(hawk.position);
+    const bend=Math.atan2(behind.z*ahead.x-behind.x*ahead.z,behind.x*ahead.x+behind.z*ahead.z);
+    const roll=-.64*Math.tanh(1.65*bend);
+    const pitch=Math.asin(direction.y);
+    const power=.66*(1-smooth(q,.05,.23)) + .93*smooth(q,.58,.7)*(1-smooth(q,.9,1));
+    const phase=turn*(q*8.6+1.12*q*q);
+    hawk.position.y-=.024*power*Math.sin(phase-.55);
+    hawk.rotation.set(-pitch-.04,Math.atan2(direction.x,direction.z),roll,"YXZ");
+    hawk.userData.pose(phase,1-power,1,roll);
+  }
   function update(t, night) {
     const step = (a,b) => smooth(t,a,b);
     const pulse = (start,peak,end) => step(start,peak)-step(peak,end);
@@ -87,7 +109,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     flash.intensity=blaze*.35;
     sword.opacity=blaze;
     knight.visible=foot.visible=t>.59 && t<6.43;
-    hawk.visible=t>=4.04 && t<duration;
+    hawk.visible=t>=arrival && t<duration;
     const zoom = step(.09,2.85)-step(3.63,5.17);
     focus.copy(center);
     if (knight.visible) {
@@ -111,15 +133,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
       focus.applyAxisAngle(T.Object3D.DEFAULT_UP,bearing);
       focus.lerp(center,1-zoom*step(.59,1.24));
     }
-    if (hawk.visible) {
-      const u=(t-4.04)/(duration-4.04);
-      sky.getPointAt(u,hawk.position);
-      sky.getTangentAt(u,direction);
-      const bank=.72*(smooth(u,.15,.29)-smooth(u,.63,.8));
-      hawk.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),-bank,"YXZ");
-      hawk.userData.pose(18*t,.05+bank*1.27);
-      hawk.scale.setScalar(1.21);
-    }
+    if (hawk.visible) fly((t-arrival)/(duration-arrival));
     view.zoom = 1+zoom*2.15;
     view.dolly = zoom;
     return view;

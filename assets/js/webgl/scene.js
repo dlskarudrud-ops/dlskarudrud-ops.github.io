@@ -38,9 +38,6 @@ function createStand(T) {
 }
 
 function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon) {
-  const controls = stage.nextElementSibling;
-  const trigger = controls.querySelector(".diorama__play");
-  const reset = controls.querySelector('[data-turn="0"]');
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", {alpha:true, antialias:true, powerPreference:"low-power"});
@@ -96,8 +93,6 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     elapsed = active ? 0 : -1;
     stage.setAttribute("aria-label", active ? "장면 닫기" : "기사와 매 등장");
     stage.setAttribute("aria-pressed", String(active));
-    trigger.setAttribute("aria-pressed", String(active));
-    trigger.textContent = active ? "돌아가기" : "기사 부르기";
     if (active) orbit(home());
     requestDraw();
   }
@@ -133,13 +128,12 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     }
     renderer.render(scene, camera);
     if (gl.isContextLost()) return;
-    if (controls.hidden) {
+    if (!stage.classList.contains("is-ready")) {
       stage.classList.add("is-ready");
       stage.setAttribute("role","button");
       stage.setAttribute("aria-label","기사와 매 등장");
       stage.setAttribute("aria-pressed","false");
       stage.tabIndex = 0;
-      controls.hidden = false;
     }
     if (current !== target || (elapsed>=0 && !reduced.matches)) requestDraw();
     else if (!reduced.matches) timer = setTimeout(requestDraw, 65);
@@ -151,7 +145,6 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   }
   function orbit(angle) {
     target = angle;
-    reset.hidden = Math.abs(Math.sin(target/2)) < .0001;
     requestDraw();
   }
   function stepView(step) {
@@ -160,34 +153,30 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   }
 
   stage.append(canvas);
-  // Some touch browsers consume the next synthetic click to stop a fling.
-  // Handle an actual release only inside the same button. A scroll dispatches
-  // pointercancel instead, and keyboard activation still uses the click path.
+  // Only the model itself starts the scene. Dragging still works from the
+  // empty margins, and a second tap anywhere closes the close-up.
+  const ray = new T.Raycaster();
+  const pointer = new T.Vector2();
+  const surfaces = [...keep.children, ...land.children].filter(part => part.isMesh);
+  function onModel(e) {
+    if (elapsed >= 0) return true;
+    const rect = stage.getBoundingClientRect();
+    pointer.set(2*(e.clientX-rect.left)/rect.width-1, 1-2*(e.clientY-rect.top)/rect.height);
+    ray.setFromCamera(pointer, camera);
+    return ray.intersectObjects(surfaces, false).length > 0;
+  }
+
   let release = -Infinity;
-  function activate(button) {
-    if (button===trigger || button===stage) {
-      toggleEncounter(elapsed < 0);
-      return;
-    }
-    const step = Number(button.dataset.turn);
-    if (!step && button.matches(":focus-visible")) stage.focus({preventScroll:true});
-    stepView(step);
-  }
-  function handleTouch(e) {
-    if (!e.isPrimary || e.pointerType!=="touch" || controls.hidden || lost) return;
-    const button = e.target.closest("button") || stage;
+  stage.addEventListener("pointerup", e => {
+    if (!e.isPrimary || e.pointerType !== "touch" || lost) return;
     release = e.timeStamp;
-    if (!button.contains(document.elementFromPoint(e.clientX,e.clientY))) return;
-    if (button!==stage || !skipTap) activate(button);
-  }
-  function touchClick(e) {
-    return e.detail && e.pointerType!=="mouse" && e.timeStamp-release<550;
-  }
-  controls.addEventListener("pointerup",handleTouch);
-  stage.addEventListener("pointerup",handleTouch);
+    if (drag?.id === e.pointerId && !skipTap && onModel(e)) toggleEncounter(elapsed < 0);
+  });
   stage.addEventListener("click", e => {
-    if (lost || controls.hidden || touchClick(e) || (skipTap && e.detail)) return;
-    activate(stage);
+    if (lost || !stage.classList.contains("is-ready")) return;
+    // A touch release may be followed by a synthetic click.
+    if (e.detail && (skipTap || (e.pointerType !== "mouse" && e.timeStamp-release < 550))) return;
+    if (!e.detail || onModel(e)) toggleEncounter(elapsed < 0);
   });
   stage.addEventListener("keydown", e => {
     if (e.repeat && (e.key === "Enter" || e.key === " ")) return;
@@ -200,21 +189,19 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     }
     e.preventDefault();
   });
-  controls.addEventListener("click", e => {
-    const button = e.target.closest("button");
-    if (button && !touchClick(e)) activate(button);
-  });
   stage.addEventListener("pointerdown", e => {
-    if (!e.isPrimary || e.button !== 0 || lost || controls.hidden) return;
+    if (!e.isPrimary || e.button !== 0 || lost || !stage.classList.contains("is-ready")) return;
     skipTap = false;
-    drag = {id:e.pointerId, x:e.clientX, start:current};
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:current};
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener("pointermove", e => {
     if (drag?.id !== e.pointerId) return;
     const dx = e.clientX - drag.x;
-    if (!skipTap && Math.abs(dx)<7) return;
+    if (!skipTap && Math.hypot(dx,e.clientY-drag.y) < 7) return;
     skipTap = true;
+    if (Math.abs(dx) < 7 && !drag.orbiting) return;
+    drag.orbiting = true;
     if (elapsed >= 0) toggleEncounter(false);
     orbit(drag.start + dx * Math.PI / stage.clientWidth);
   });
@@ -230,7 +217,6 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     stage.setAttribute("aria-label",originalName);
     stage.removeAttribute("aria-pressed");
     stage.removeAttribute("tabindex");
-    controls.hidden = true;
   });
   canvas.addEventListener("webglcontextrestored", () => {
     lost = false;
@@ -253,7 +239,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
   Promise.all([import(THREE_URL), import("./citadel.js?v=1"), import("./highland.js?v=1"),
-    import("./encounter.js?v=1"), import("./knight.js?v=1"), import("./falcon.js?v=1")])
+    import("./encounter.js?v=2"), import("./knight.js?v=1"), import("./falcon.js?v=2")])
     .then(([T, keep, terrain, event, guard, bird]) =>
       mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));

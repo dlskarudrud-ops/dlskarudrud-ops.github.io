@@ -127,21 +127,24 @@ export function createFalcon(THREE) {
     arms.push(shoulder);
   }
 
-  bird.userData.pose=(phase,glide,tuck=1) => {
+  bird.userData.pose=(phase,glide,tuck=1,roll=0) => {
     const beat=1-glide;
-    const lift=sin(phase), recovery=Math.max(0,cos(phase));
+    // Faster downstroke, folded primaries on the slower recovery.
+    const stroke=phase-.24*sin(phase);
+    const lift=sin(stroke), recovery=Math.max(0,cos(stroke));
     for (const arm of arms) {
       // Rotate the mirrored shoulder in the opposite direction in parent space.
-      arm.rotation.z=arm.scale.x*(.145+beat*.8*lift);
+      arm.rotation.z=arm.scale.x*(.145+beat*.8*lift)-roll*.09;
       const wrist=arm.children[0];
-      wrist.rotation.z=-.125-beat*(.42*cos(phase)+.16*recovery);
-      wrist.rotation.y=.045+beat*.46*recovery;
-      wrist.rotation.x=beat*.22*cos(phase);
+      wrist.rotation.z=-.125-beat*(.42*cos(stroke)+.16*recovery);
+      wrist.rotation.y=.045+beat*.46*recovery+.15*Math.abs(roll);
+      wrist.rotation.x=beat*.22*cos(stroke);
     }
     feet.rotation.x=1.29*tuck;
     feet.position.y=-.047+.039*tuck;
     tail.rotation.x=-.32*(1-tuck)+.08*beat*sin(phase-.6);
-    tail.scale.x=.88+.51*(1-tuck);
+    tail.rotation.y=roll*.22;
+    tail.scale.x=.88+.51*(1-tuck)+.66*Math.abs(roll);
   };
   bird.userData.pose(0,1);
   return bird;
