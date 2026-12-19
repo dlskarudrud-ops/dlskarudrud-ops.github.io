@@ -7,9 +7,14 @@
   -webkit-backdrop-filter: none;
 }
 
+.combat-presentation-page .nav[data-scrolled="true"] {
+  background: var(--bg-primary);
+}
+
 @media screen {
   .combat-presentation-page .page-hero {
     padding-block: calc(var(--nav-h) + 2rem) clamp(2rem,4vw,4rem);
+    overflow:clip;
   }
   .reel-layout {
     display:grid;
@@ -418,10 +423,6 @@
 }
 
 @media screen and (max-width: 900px) {
-  .combat-presentation-page .nav[data-scrolled="true"] {
-    background: var(--bg-primary);
-  }
-
   .combat-slide {
     --cp-fs-title: clamp(1.375rem, 4vw, 2rem);
     --cp-fs-heading: 1.125rem;
