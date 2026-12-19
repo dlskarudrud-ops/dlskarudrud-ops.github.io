@@ -1,0 +1,128 @@
+// The timed performance uses the same origin as the doorway and the bridge.
+// Walking distance drives the stride, independently of the screen refresh rate.
+export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
+  const turn = Math.PI * 2;
+  const bearing = land.rotation.y;
+  const smooth = T.MathUtils.smoothstep;
+  const glass = keep.getObjectByName("Lit glass");
+  const arch = keep.getObjectByName("Passage");
+  const grille = keep.getObjectByName("Portcullis");
+  const lamps = land.getObjectByName("Bridge lanterns");
+  const knightRoot = new T.Group();
+  knightRoot.rotation.y = bearing;
+  knightRoot.add(knight, hawk);
+  scene.add(knightRoot);
+  const flash = new T.PointLight(0xffc256,0,1.1);
+  const lantern = new T.PointLight(0xffb453,0,1.36);
+  lantern.position.set(-.27,.18,1.97);
+  knightRoot.add(lantern);
+  knight.userData.swordTip.add(flash);
+  // A soft optical halo around the emissive surfaces. Opaque objects nearer
+  // the camera, including the raised sword, still occlude the center.
+  const image = document.createElement("canvas");
+  image.width = image.height = 96;
+  const ctx = image.getContext("2d");
+  const gradient = ctx.createRadialGradient(48,48,0,48,48,48);
+  for (const [stop,alpha] of [[0,1],[.1,.7],[.35,.23],[.69,.058],[1,0]]) {
+    gradient.addColorStop(stop, "rgba(255,255,255," + alpha + ")");
+  }
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,96,96);
+  const radial = new T.CanvasTexture(image);
+  function bloom(parent,x,y,z,width) {
+    const glow = new T.Sprite(new T.SpriteMaterial({
+      map:radial, color:0xff9637, transparent:true, depthWrite:false, blending:T.AdditiveBlending
+    }));
+    glow.scale.setScalar(width);
+    glow.position.set(x,y,z);
+    parent.add(glow);
+    return glow.material;
+  }
+  const sword = bloom(knight.userData.swordTip,0,0,0,1.3);
+  sword.color.setHex(0xffe183);
+  const doorway = bloom(keep,0,.26,.998,1.13);
+  const torch = bloom(knightRoot,1.13,.018,1.874,.51);
+  const tower = [];
+  for (let i=0;i<10;i++) {
+    const a=.5+turn*i/10;
+    tower.push(bloom(keep,-.12+.48*Math.sin(a),1.73,-.205+.48*Math.cos(a),.54));
+  }
+  const foot = new T.Mesh(new T.PlaneGeometry(.54,.34),new T.MeshBasicMaterial({
+    color:0x120a04, map:radial, transparent:true, depthWrite:false
+  }));
+  foot.rotation.x=-Math.PI/2;
+  knightRoot.add(foot);
+
+  const path = new T.CatmullRomCurve3([
+    [-.46,.03,.80],[-.55,-.032,.96],[-.75,-.223,1.28],
+    [-.87,-.40,1.54],[-.77,-.426,1.66],[-.46,-.426,1.67],[-.14,-.426,1.67]
+  ].map(p=>new T.Vector3(...p)));
+  const sky = new T.CatmullRomCurve3([
+    [-4.4,1.18,1.48],[-2,1.45,1.72],[-.57,1.54,2.05],[1.44,1.82,1.65],
+    [2.17,1.94,.25],[1.46,2.24,-1.63],[-.57,2.31,-2.19],
+    [-1.93,2.12,-.93],[-1.96,1.8,1.01],[-.32,1.56,2.42],[1.68,2.42,2.05],[4.5,3.1,.83]
+  ].map(p=>new T.Vector3(...p)));
+  const position = new T.Vector3(), direction = new T.Vector3();
+  const focus = new T.Vector3(), center = new T.Vector3(0,.16,0);
+  const view = {focus, zoom:1, dolly:0};
+  const duration = 8.4;
+  function update(t, night) {
+    const step = (a,b) => smooth(t,a,b);
+    const pulse = (start,peak,end) => step(start,peak)-step(peak,end);
+    const opening = step(.18,.77)-step(6.27,6.78);
+    const blaze = pulse(2.72,3.27,3.86);
+    const flare = pulse(.01,.26,1.18) + pulse(5.94,6.31,6.94);
+    const gleam = pulse(.5,1.1,1.87)+pulse(3.37,3.94,4.72);
+    const dim = night ? 1 : .32;
+    grille.position.y = .54*opening;
+    grille.visible = opening<.99;
+    arch.material.emissiveIntensity = .44*dim + .27 + opening*.43 + flare;
+    gate.intensity = .12*dim+.34*flare+.16*opening;
+    glass.material.emissiveIntensity = 1.22*dim+.12 + 2.23*gleam;
+    lamps.material.emissiveIntensity = .66*dim + .3 + 1.85*gleam;
+    doorway.opacity = .54*dim + .23*opening + .45*flare;
+    tower.forEach(glow => {glow.opacity=.38*dim+.78*gleam;});
+    torch.opacity=.64*dim + pulse(.09,.28,.66)+.45*gleam;
+    lantern.intensity=.11*dim + .23*gleam;
+    flash.intensity=blaze*.35;
+    sword.opacity=blaze;
+    knight.visible=foot.visible=t>.59 && t<6.43;
+    hawk.visible=t>=4.04 && t<duration;
+    const zoom = step(.09,2.85)-step(3.63,5.17);
+    focus.copy(center);
+    if (knight.visible) {
+      const travel=step(.59,2.80)-step(4.18,6.43);
+      const salute=step(2.7,3.28)-step(3.88,4.32);
+      const walking=step(.6,.94)-step(2.5,2.79)+step(4.19,4.48)-step(6.15,6.42);
+      path.getPointAt(travel,position);
+      path.getTangentAt(travel,direction);
+      knight.position.copy(position);
+      const rise = smooth(travel,0,.58);
+      const scale = (.43+.14*rise)*smooth(travel,0,.052);
+      knight.scale.setScalar(scale);
+      const faceFront = step(2.35,2.86)-step(4.05,4.51);
+      knight.rotation.y=Math.atan2(direction.x,direction.z)*(1-faceFront) - Math.PI*step(4.05,4.51);
+      knight.userData.pose(travel*turn*7.6,walking,salute,t);
+      foot.position.copy(position);
+      foot.position.y+=.014;
+      foot.material.opacity=.85*smooth(travel,0,.1);
+      focus.copy(position);
+      focus.y+=.3;
+      focus.applyAxisAngle(T.Object3D.DEFAULT_UP,bearing);
+      focus.lerp(center,1-zoom*step(.59,1.24));
+    }
+    if (hawk.visible) {
+      const u=(t-4.04)/(duration-4.04);
+      sky.getPointAt(u,hawk.position);
+      sky.getTangentAt(u,direction);
+      const bank=.72*(smooth(u,.15,.29)-smooth(u,.63,.8));
+      hawk.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),-bank,"YXZ");
+      hawk.userData.pose(18*t,.05+bank*1.27);
+      hawk.scale.setScalar(1.21);
+    }
+    view.zoom = 1+zoom*2.15;
+    view.dolly = zoom;
+    return view;
+  }
+  return {update, duration};
+}

@@ -1,493 +1,260 @@
-/**
- * scene.js — homepage optical atmosphere lifecycle.
- *
- * WebGL is an enhancement, never a dependency. The CSS atmosphere remains
- * visible when three.js cannot load, data-saver is enabled, WebGL is missing,
- * or the graphics context is lost. Work pauses outside the hero and while the
- * tab is hidden. Reduced-motion renders one still frame instead of a GPU loop.
- */
+// A tabletop map for the masthead. The camera orbits the model so its
+// lighting stays fixed, and a single shadow map is enough for every view.
+const stage = document.querySelector(".diorama__stage");
+const THREE_URL = "../vendor/three.r169.min.js";
+const TAU = Math.PI * 2;
+const front = Math.atan2(5.8, 10);
 
-import { PALETTES, createVolume, createField } from "./materials.js?v=15";
-
-const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
-const host = document.querySelector("[data-atmosphere]");
-const motionQuery = window.matchMedia
-  ? window.matchMedia("(prefers-reduced-motion: reduce)")
-  : null;
-const forcedColorsQuery = window.matchMedia
-  ? window.matchMedia("(forced-colors: active)")
-  : null;
-const compactHeightQuery = window.matchMedia
-  ? window.matchMedia("(max-height: 260px)")
-  : null;
-
-/** Pick a conservative quality tier from viewport and coarse device signals. */
-function resolveTier() {
-  const connection = navigator.connection || navigator.mozConnection;
-  if (connection && connection.saveData) return null;
-
-  const width = window.innerWidth;
-  const cores = navigator.hardwareConcurrency || 8;
-  const memory = navigator.deviceMemory || 8;
-
-  if (width < 720 || cores <= 4 || memory <= 4) {
-    return { name: "low", segments: 44, dpr: 1, amplitude: 0.86, fps: 30 };
+function createStand(T) {
+  const stand = new T.Group();
+  const enamel = new T.MeshStandardMaterial({color: 0x253039, metalness: .23, roughness: .38});
+  const brass = new T.MeshStandardMaterial({color: 0xd9a35b, metalness: .44, roughness: .36});
+  const bronze = new T.MeshStandardMaterial({color: 0x895029, metalness: .31, roughness: .47});
+  function turn(material, profile) {
+    const geometry = new T.LatheGeometry(profile.map(([r,y]) => new T.Vector2(r,y)), 128);
+    const mesh = new T.Mesh(geometry, material);
+    mesh.receiveShadow = true;
+    stand.add(mesh);
   }
-  if (width < 1200 || cores <= 6) {
-    return { name: "medium", segments: 80, dpr: 1.35, amplitude: 1.02, fps: 45 };
+  turn(enamel, [[0,-2.24],[2.48,-2.24],[2.58,-2.20],[2.59,-2.14],[2.54,-2.08],
+    [2.54,-1.94],[2.62,-1.90],[2.62,-1.85],[2.56,-1.81],[0,-1.81]]);
+  turn(brass, [[2.59,-2.17],[2.61,-2.156],[2.60,-2.14],[2.55,-2.10]]);
+  turn(bronze, [[2.53,-1.958],[2.62,-1.922],[2.63,-1.886]]);
+  turn(brass, [[2.62,-1.889],[2.64,-1.85],[2.59,-1.805],[2.54,-1.805]]);
+  turn(brass, [[2.51,-1.807],[2.49,-1.807]]);
+  const ticks = new T.InstancedMesh(new T.BoxGeometry(), brass, 120);
+  const mark = new T.Object3D();
+  for (let i = 0; i < ticks.count; i++) {
+    const a = i * TAU / ticks.count + front;
+    const major = i % 10 === 0;
+    mark.position.set(Math.sin(a)*2.542, -2.024, Math.cos(a)*2.542);
+    mark.rotation.set(0, a, major ? Math.PI/4 : 0);
+    mark.scale.set(major ? .078 : .014, major ? .078 : i%5 ? .032 : .075, .012);
+    mark.updateMatrix();
+    ticks.setMatrixAt(i, mark.matrix);
   }
-  return { name: "high", segments: 120, dpr: 1.6, amplitude: 1.12, fps: 60 };
+  stand.add(ticks);
+  return stand;
 }
 
-function supportsWebGL2() {
-  return Boolean(window.WebGL2RenderingContext);
-}
-
-function boundedPixelRatio(width, height, cap, maxPixels) {
-  const budgetRatio = Math.sqrt(
-    maxPixels / Math.max(1, width * height)
-  );
-  return Math.max(
-    0.35,
-    Math.min(window.devicePixelRatio || 1, cap, budgetRatio)
-  );
-}
-
-async function init() {
-  const tier = resolveTier();
-  if (
-    !host ||
-    !tier ||
-    (forcedColorsQuery && forcedColorsQuery.matches) ||
-    (compactHeightQuery && compactHeightQuery.matches) ||
-    !supportsWebGL2()
-  ) return;
-
-  let THREE;
-  try {
-    THREE = await import(/* @vite-ignore */ THREE_URL);
-  } catch (_error) {
-    return;
+function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon) {
+  const controls = stage.nextElementSibling;
+  const trigger = controls.querySelector(".diorama__play");
+  const reset = controls.querySelector('[data-turn="0"]');
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2", {alpha:true, antialias:true, powerPreference:"low-power"});
+  if (!gl) return;
+  const renderer = new T.WebGLRenderer({canvas, context:gl, alpha:true, antialias:true});
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-3.45,3.45,3.45,-3.45,.1,32);
+  const keep = createCitadel(T);
+  const land = createHighland(T);
+  scene.add(createStand(T), land, keep);
+  const sky = new T.HemisphereLight();
+  const sun = new T.DirectionalLight();
+  const rim = new T.DirectionalLight();
+  const gate = new T.PointLight(0xff9232, 0, 1.55);
+  gate.position.set(0,.39,1.15);
+  sun.position.set(-3.2,6,5.6);
+  rim.position.set(3,4,-4);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  sun.castShadow = true;
+  const size = matchMedia("(pointer: coarse)").matches ? 1024 : 2048;
+  sun.shadow.mapSize.set(size,size);
+  Object.assign(sun.shadow.camera, {left:-3.6, right:3.6, bottom:-3.6, top:3.6, near:3, far:15});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.00016;
+  sun.shadow.normalBias = .006;
+  scene.add(sky,sun,rim,gate);
+  const play = createEncounter(T, scene, keep, land, gate, createKnight(T), createFalcon(T));
+  const flag = keep.getObjectByName("Pennant");
+  let night;
+  function lighting() {
+    night = document.documentElement.dataset.theme === "dark";
+    sky.color.set(night ? 0xa4c8ff : 0xe1f2ff);
+    sky.groundColor.set(night ? 0x716789 : 0xd6ac86);
+    sky.intensity = night ? 1.65 : 1.78;
+    sun.color.set(night ? 0xffd3a0 : 0xffe3bf);
+    sun.intensity = night ? 2.8 : 3.18;
+    rim.color.set(night ? 0x8bd5ff : 0xffefcb);
+    rim.intensity = night ? 4.15 : 1.72;
   }
 
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      // The material is already analytically feathered. Keeping MSAA off makes
-      // the renderer's pixel budget deterministic on 5K/8K displays.
-      antialias: false,
-      powerPreference: tier.name === "high" ? "high-performance" : "default",
-      failIfMajorPerformanceCaveat: false,
-    });
-  } catch (_error) {
-    return;
+  let current = 0, target = 0, previous = 0, frame = 0;
+  let visible = true, lost = false, drag = null;
+  let time = 0, elapsed = -1, timer, skipTap = false;
+  const originalName = stage.getAttribute("aria-label");
+  const home = () => Math.round(current/TAU)*TAU;
+  function requestDraw() {
+    clearTimeout(timer);
+    if (!frame && visible && !lost && !document.hidden) frame = requestAnimationFrame(draw);
   }
-
-  renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.domElement.className = "hero__canvas";
-  renderer.domElement.setAttribute("aria-hidden", "true");
-  host.appendChild(renderer.domElement);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.set(0, 0, 4.1);
-
-  const volume = createVolume(THREE, tier.segments);
-  volume.material.uniforms.uAmplitude.value = tier.amplitude;
-  const field = createField(THREE);
-  scene.add(field, volume);
-
-  let reduceMotion = Boolean(motionQuery && motionQuery.matches);
-  let forcedColors = false;
-  let firstTheme = true;
-  let disposed = false;
-  let contextLost = false;
-  let hasRendered = false;
-  let rendererDpr = 0;
-  let frameStep = 1000 / tier.fps;
-
-  const current = {
-    deep: new THREE.Color(),
-    light: new THREE.Color(),
-    tint: new THREE.Color(),
-    prismA: new THREE.Color(),
-    prismB: new THREE.Color(),
-    glow: new THREE.Color(),
-    shade: new THREE.Color(),
-    opacity: 0,
-    fieldOpacity: 0,
-    fresnel: 3,
-    specular: 0.7,
-    exposure: 1,
-  };
-
-  const target = {
-    deep: new THREE.Color(),
-    light: new THREE.Color(),
-    tint: new THREE.Color(),
-    prismA: new THREE.Color(),
-    prismB: new THREE.Color(),
-    glow: new THREE.Color(),
-    shade: new THREE.Color(),
-    opacity: 0,
-    fieldOpacity: 0,
-    fresnel: 3,
-    specular: 0.7,
-    exposure: 1,
-  };
-
-  function copyTarget(includeOpacity) {
-    current.deep.copy(target.deep);
-    current.light.copy(target.light);
-    current.tint.copy(target.tint);
-    current.prismA.copy(target.prismA);
-    current.prismB.copy(target.prismB);
-    current.glow.copy(target.glow);
-    current.shade.copy(target.shade);
-    current.fresnel = target.fresnel;
-    current.specular = target.specular;
-    current.exposure = target.exposure;
-    if (includeOpacity) {
-      current.opacity = target.opacity;
-      current.fieldOpacity = target.fieldOpacity;
+  function toggleEncounter(active) {
+    elapsed = active ? 0 : -1;
+    stage.setAttribute("aria-label", active ? "장면 닫기" : "기사와 매 등장");
+    stage.setAttribute("aria-pressed", String(active));
+    trigger.setAttribute("aria-pressed", String(active));
+    trigger.textContent = active ? "돌아가기" : "기사 부르기";
+    if (active) orbit(home());
+    requestDraw();
+  }
+  function draw(now) {
+    frame = 0;
+    if (!visible || lost || document.hidden) return;
+    if (elapsed >= 0 && !reduced.matches && now - previous < 15) {
+      requestDraw();
+      return;
     }
-  }
-
-  function readTheme() {
-    const name =
-      document.documentElement.getAttribute("data-theme") === "light"
-        ? "light"
-        : "dark";
-    const palette = PALETTES[name];
-
-    target.deep.setRGB(...palette.volume.deep);
-    target.light.setRGB(...palette.volume.light);
-    target.tint.setRGB(...palette.volume.tint);
-    target.prismA.setRGB(...palette.volume.prismA);
-    target.prismB.setRGB(...palette.volume.prismB);
-    target.glow.setRGB(...palette.field.glow);
-    target.shade.setRGB(...palette.field.shade);
-    target.opacity = palette.volume.opacity;
-    target.fieldOpacity = palette.field.opacity;
-    target.fresnel = palette.volume.fresnel;
-    target.specular = palette.volume.specular;
-    target.exposure = name === "light" ? 0.9 : 1.02;
-
-    if (firstTheme || reduceMotion) {
-      copyTarget(true);
-      firstTheme = false;
+    const dt = previous ? Math.min(125,now-previous) : 0;
+    previous = now;
+    const diff = target - current;
+    if (reduced.matches || drag || Math.abs(diff) < .001) current = target;
+    else current += diff * (1 - Math.exp(-dt/105));
+    // On reduced motion, a tap toggles the salute as a still image.
+    if (elapsed >= 0) {
+      elapsed = reduced.matches ? 3.33 : elapsed + dt/1000;
+      if (!reduced.matches && elapsed >= play.duration) toggleEncounter(false);
     }
-  }
-
-  readTheme();
-
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  const finePointer = Boolean(
-    window.matchMedia &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches
-  );
-
-  function onPointerMove(event) {
-    if (reduceMotion) return;
-    pointer.tx = (event.clientX / window.innerWidth - 0.5) * 2;
-    pointer.ty = (event.clientY / window.innerHeight - 0.5) * 2;
-  }
-
-  if (finePointer) {
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-  }
-
-  function resize() {
-    if (disposed || contextLost) return;
-    const rect = host.getBoundingClientRect();
-    const width = Math.max(1, Math.round(rect.width));
-    const height = Math.max(1, Math.round(rect.height));
-    const nextDpr = boundedPixelRatio(width, height, tier.dpr, 2400000);
-    if (Math.abs(nextDpr - rendererDpr) > 0.01) {
-      rendererDpr = nextDpr;
-      renderer.setPixelRatio(rendererDpr);
+    if (!reduced.matches) time += dt/1000;
+    flag.userData.wave(time);
+    land.userData.flow(time);
+    const view = play.update(elapsed,night);
+    const a = front - current - .13*view.dolly;
+    camera.position.set(11.56*Math.sin(a), 4.6-1.75*view.dolly, 11.56*Math.cos(a));
+    camera.position.add(view.focus);
+    camera.lookAt(view.focus);
+    if (camera.zoom !== view.zoom) {
+      camera.zoom = view.zoom;
+      camera.updateProjectionMatrix();
+      stage.style.setProperty("--vignette", String(view.dolly));
     }
-    const responsiveFps = window.innerWidth < 720
-      ? Math.min(tier.fps, 30)
-      : tier.fps;
-    frameStep = 1000 / responsiveFps;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  }
-
-  resize();
-  let resizeObserver = null;
-  if ("ResizeObserver" in window) {
-    resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(host);
-  } else {
-    window.addEventListener("resize", resize);
-  }
-
-  let heroVisible = true;
-  let tabVisible = document.visibilityState !== "hidden";
-  let running = false;
-  let frame = 0;
-  let staticFrame = 0;
-  let lastFrameTime = 0;
-  let elapsed = 0;
-  let scrollProgress = 0;
-  let scrollFrame = 0;
-  const clock = new THREE.Clock(false);
-  const hero = host.closest(".hero") || host;
-
-  const damp = (a, b, k) => a + (b - a) * k;
-
-  function draw(delta) {
-    if (disposed || contextLost || forcedColors) return;
-
-    const k = reduceMotion ? 1 : Math.min(1, Math.max(delta, 1 / 120) * 3.2);
-    current.deep.lerp(target.deep, k);
-    current.light.lerp(target.light, k);
-    current.tint.lerp(target.tint, k);
-    current.prismA.lerp(target.prismA, k);
-    current.prismB.lerp(target.prismB, k);
-    current.glow.lerp(target.glow, k);
-    current.shade.lerp(target.shade, k);
-    current.fresnel = damp(current.fresnel, target.fresnel, k);
-    current.specular = damp(current.specular, target.specular, k);
-    current.exposure = damp(current.exposure, target.exposure, k);
-    renderer.toneMappingExposure = current.exposure;
-
-    const recede = 1 - scrollProgress * 0.85;
-    current.opacity = damp(current.opacity, target.opacity * recede, k);
-    current.fieldOpacity = damp(
-      current.fieldOpacity,
-      target.fieldOpacity * recede,
-      k
-    );
-
-    const vu = volume.material.uniforms;
-    vu.uTime.value = elapsed;
-    vu.uDeep.value.copy(current.deep);
-    vu.uLight.value.copy(current.light);
-    vu.uTint.value.copy(current.tint);
-    vu.uPrismA.value.copy(current.prismA);
-    vu.uPrismB.value.copy(current.prismB);
-    vu.uOpacity.value = current.opacity;
-    vu.uFresnelPower.value = current.fresnel;
-    vu.uSpecular.value = current.specular;
-
-    const fu = field.material.uniforms;
-    fu.uTime.value = elapsed;
-    fu.uGlow.value.copy(current.glow);
-    fu.uShade.value.copy(current.shade);
-    fu.uOpacity.value = current.fieldOpacity;
-
-    pointer.x = damp(pointer.x, pointer.tx, reduceMotion ? 1 : 0.035);
-    pointer.y = damp(pointer.y, pointer.ty, reduceMotion ? 1 : 0.035);
-
-    camera.position.x = Math.sin(elapsed * 0.048) * 0.16 + pointer.x * 0.075;
-    camera.position.y = Math.cos(elapsed * 0.037) * 0.11 - pointer.y * 0.055;
-    camera.position.z = 3.6 + scrollProgress * 0.55;
-    camera.lookAt(0.3, 0.05, 0);
-
-    volume.rotation.z = -0.42 + Math.sin(elapsed * 0.026) * 0.03;
-    volume.rotation.x = -0.98 + Math.cos(elapsed * 0.021) * 0.024;
-
     renderer.render(scene, camera);
-    if (!hasRendered) {
-      hasRendered = true;
-      host.setAttribute("data-ready", "true");
+    if (gl.isContextLost()) return;
+    if (controls.hidden) {
+      stage.classList.add("is-ready");
+      stage.setAttribute("role","button");
+      stage.setAttribute("aria-label","기사와 매 등장");
+      stage.setAttribute("aria-pressed","false");
+      stage.tabIndex = 0;
+      controls.hidden = false;
     }
+    if (current !== target || (elapsed>=0 && !reduced.matches)) requestDraw();
+    else if (!reduced.matches) timer = setTimeout(requestDraw, 65);
+  }
+  function resize() {
+    const px = Math.round(stage.clientWidth * Math.min(2,Math.max(1.4,window.devicePixelRatio || 1)));
+    if (px && canvas.width !== px) renderer.setSize(px,px,false);
+    requestDraw();
+  }
+  function orbit(angle) {
+    target = angle;
+    reset.hidden = Math.abs(Math.sin(target/2)) < .0001;
+    requestDraw();
+  }
+  function stepView(step) {
+    if (elapsed >= 0) toggleEncounter(false);
+    orbit(step ? target + step * TAU/8 : home());
   }
 
-  function render(now) {
-    if (!running) return;
-    frame = requestAnimationFrame(render);
-    if (lastFrameTime) {
-      const frameDelta = now - lastFrameTime;
-      if (frameDelta < frameStep) return;
-      lastFrameTime = now - (frameDelta % frameStep);
-    } else {
-      lastFrameTime = now;
-    }
-    const delta = Math.min(clock.getDelta() || 1 / tier.fps, 0.05);
-    elapsed += delta;
-    draw(delta);
-  }
-
-  function renderStatic() {
-    cancelAnimationFrame(staticFrame);
-    staticFrame = requestAnimationFrame(() => draw(1 / 60));
-  }
-
-  function sync() {
-    const shouldRun =
-      heroVisible && tabVisible && !forcedColors && !contextLost && !disposed;
-
-    if (reduceMotion) {
-      if (running) {
-        running = false;
-        cancelAnimationFrame(frame);
-        clock.stop();
-      }
-      if (shouldRun) renderStatic();
+  stage.append(canvas);
+  // Some touch browsers consume the next synthetic click to stop a fling.
+  // Handle an actual release only inside the same button. A scroll dispatches
+  // pointercancel instead, and keyboard activation still uses the click path.
+  let release = -Infinity;
+  function activate(button) {
+    if (button===trigger || button===stage) {
+      toggleEncounter(elapsed < 0);
       return;
     }
-
-    if (shouldRun && !running) {
-      running = true;
-      lastFrameTime = 0;
-      clock.start();
-      frame = requestAnimationFrame(render);
-    } else if (!shouldRun && running) {
-      running = false;
-      cancelAnimationFrame(frame);
-      clock.stop();
+    const step = Number(button.dataset.turn);
+    if (!step && button.matches(":focus-visible")) stage.focus({preventScroll:true});
+    stepView(step);
+  }
+  function handleTouch(e) {
+    if (!e.isPrimary || e.pointerType!=="touch" || controls.hidden || lost) return;
+    const button = e.target.closest("button") || stage;
+    release = e.timeStamp;
+    if (!button.contains(document.elementFromPoint(e.clientX,e.clientY))) return;
+    if (button!==stage || !skipTap) activate(button);
+  }
+  function touchClick(e) {
+    return e.detail && e.pointerType!=="mouse" && e.timeStamp-release<550;
+  }
+  controls.addEventListener("pointerup",handleTouch);
+  stage.addEventListener("pointerup",handleTouch);
+  stage.addEventListener("click", e => {
+    if (lost || controls.hidden || touchClick(e) || (skipTap && e.detail)) return;
+    activate(stage);
+  });
+  stage.addEventListener("keydown", e => {
+    if (e.repeat && (e.key === "Enter" || e.key === " ")) return;
+    switch (e.key) {
+      case "ArrowLeft": stepView(-1); break;
+      case "ArrowRight": stepView(1); break;
+      case "Home": case "Escape": stepView(0); break;
+      case "Enter": case " ": stage.click(); break;
+      default: return;
     }
-  }
-
-  let visibilityObserver = null;
-  if ("IntersectionObserver" in window) {
-    visibilityObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          heroVisible = entry.isIntersecting;
-          sync();
-        });
-      },
-      { threshold: 0 }
-    );
-    visibilityObserver.observe(hero);
-  }
-
-  function onVisibilityChange() {
-    tabVisible = document.visibilityState !== "hidden";
-    sync();
-  }
-
-  function updateScroll() {
-    scrollFrame = 0;
-    const rect = hero.getBoundingClientRect();
-    const height = rect.height || 1;
-    scrollProgress = Math.min(1, Math.max(0, -rect.top / height));
-    if (reduceMotion && heroVisible) renderStatic();
-  }
-
-  function onScroll() {
-    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
-  }
-
-  function onThemeChange() {
-    readTheme();
-    if (reduceMotion && heroVisible) renderStatic();
-  }
-
-  function onMotionChange(event) {
-    reduceMotion = event.matches;
-    if (reduceMotion) copyTarget(true);
-    sync();
-  }
-
-  function onForcedColorsChange(event) {
-    forcedColors = event.matches;
-    if (forcedColors) {
-      host.removeAttribute("data-ready");
-      sync();
-      return;
-    }
-    hasRendered = false;
-    renderStatic();
-    sync();
-  }
-
-  function onContextLost(event) {
-    event.preventDefault();
-    contextLost = true;
-    hasRendered = false;
-    host.removeAttribute("data-ready");
-    sync();
-  }
-
-  function onContextRestored() {
-    contextLost = false;
+    e.preventDefault();
+  });
+  controls.addEventListener("click", e => {
+    const button = e.target.closest("button");
+    if (button && !touchClick(e)) activate(button);
+  });
+  stage.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0 || lost || controls.hidden) return;
+    skipTap = false;
+    drag = {id:e.pointerId, x:e.clientX, start:current};
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", e => {
+    if (drag?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    if (!skipTap && Math.abs(dx)<7) return;
+    skipTap = true;
+    if (elapsed >= 0) toggleEncounter(false);
+    orbit(drag.start + dx * Math.PI / stage.clientWidth);
+  });
+  stage.addEventListener("lostpointercapture", () => { drag = null; });
+  canvas.addEventListener("webglcontextlost", e => {
+    e.preventDefault();
+    lost = true;
+    drag = null;
+    toggleEncounter(false);
+    stage.classList.remove("is-ready");
+    stage.style.removeProperty("--vignette");
+    stage.setAttribute("role","img");
+    stage.setAttribute("aria-label",originalName);
+    stage.removeAttribute("aria-pressed");
+    stage.removeAttribute("tabindex");
+    controls.hidden = true;
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = false;
+    renderer.shadowMap.needsUpdate = true;
     resize();
-    sync();
-  }
-
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("themechange", onThemeChange);
-  renderer.domElement.addEventListener("webglcontextlost", onContextLost);
-  renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
-  if (motionQuery && motionQuery.addEventListener) {
-    motionQuery.addEventListener("change", onMotionChange);
-  }
-  if (forcedColorsQuery && forcedColorsQuery.addEventListener) {
-    forcedColorsQuery.addEventListener("change", onForcedColorsChange);
-  }
-
-  updateScroll();
-  draw(1 / 60);
-  sync();
-
-  function stop() {
-    running = false;
-    cancelAnimationFrame(frame);
-    cancelAnimationFrame(staticFrame);
-    cancelAnimationFrame(scrollFrame);
-    clock.stop();
-  }
-
-  function dispose() {
-    if (disposed) return;
-    disposed = true;
-    stop();
-    if (resizeObserver) resizeObserver.disconnect();
-    if (visibilityObserver) visibilityObserver.disconnect();
-    if (finePointer) window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("resize", resize);
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("themechange", onThemeChange);
-    window.removeEventListener("pagehide", onPageHide);
-    window.removeEventListener("pageshow", onPageShow);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
-    renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
-    if (motionQuery && motionQuery.removeEventListener) {
-      motionQuery.removeEventListener("change", onMotionChange);
-    }
-    if (forcedColorsQuery && forcedColorsQuery.removeEventListener) {
-      forcedColorsQuery.removeEventListener("change", onForcedColorsChange);
-    }
-    volume.geometry.dispose();
-    volume.material.dispose();
-    field.geometry.dispose();
-    field.material.dispose();
-    renderer.dispose();
-  }
-
-  function onPageHide(event) {
-    if (event.persisted) {
-      stop();
-      return;
-    }
-    dispose();
-  }
-
-  function onPageShow(event) {
-    if (!event.persisted || disposed) return;
-    tabVisible = document.visibilityState !== "hidden";
-    const rect = hero.getBoundingClientRect();
-    heroVisible = rect.bottom > 0 && rect.top < window.innerHeight;
-    resize();
-    updateScroll();
-    sync();
-  }
-
-  window.addEventListener("pagehide", onPageHide);
-  window.addEventListener("pageshow", onPageShow);
+  });
+  reduced.addEventListener("change", requestDraw);
+  window.addEventListener("themechange", () => { lighting(); requestDraw(); });
+  document.addEventListener("visibilitychange", requestDraw);
+  new ResizeObserver(resize).observe(stage);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    requestDraw();
+  }).observe(stage);
+  lighting();
+  renderer.shadowMap.needsUpdate = true;
+  resize();
 }
 
-init();
+if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
+    !matchMedia("(forced-colors: active)").matches) {
+  Promise.all([import(THREE_URL), import("./citadel.js?v=1"), import("./highland.js?v=1"),
+    import("./encounter.js?v=1"), import("./knight.js?v=1"), import("./falcon.js?v=1")])
+    .then(([T, keep, terrain, event, guard, bird]) =>
+      mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon))
+    .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));
+}
