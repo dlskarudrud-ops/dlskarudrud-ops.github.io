@@ -7,6 +7,88 @@
   -webkit-backdrop-filter: none;
 }
 
+@media screen {
+  .combat-presentation-page .page-hero {
+    padding-block: calc(var(--nav-h) + 2rem) clamp(2rem,4vw,4rem);
+  }
+  .reel-layout {
+    display:grid;
+    grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr);
+    gap:clamp(2rem,4.5vw,5rem);
+    align-items:center;
+  }
+  .reel-layout .page-hero__title {font-size:clamp(2.6rem,4.45vw,4.4rem)}
+  .reel-layout .page-hero__lede {font-size:var(--fs-body);max-width:21em}
+  .reel-parts {
+    display:flex;
+    flex-direction:column;
+    margin-top:clamp(1.6rem,3.6vw,3rem);
+    border-top:1px solid var(--border-strong);
+  }
+  .reel-parts button {
+    display:flex;
+    gap:1.4em;
+    align-items:center;
+    position:relative;
+    padding:.82em .15em;
+    font-weight:650;
+    color:var(--text-secondary);
+    border-bottom:1px solid var(--border-strong);
+  }
+  .reel-parts button span {font:500 var(--fs-tag) var(--font-mono);color:var(--text-muted)}
+  .reel-parts button[aria-pressed="true"],.reel-parts button:enabled:hover {color:var(--accent)}
+  .reel-parts button[aria-pressed="true"] span {color:inherit}
+  .reel-parts button[aria-pressed="true"]::after {
+    content:"";margin-left:auto;margin-right:.6rem;
+    width:.4rem;height:.4rem;transform:rotate(45deg);background:currentColor;
+  }
+  .reel {margin:0;min-width:0;background:#101120;color:#f8f7ff;isolation:isolate}
+  .reel [hidden],.reel-parts[hidden],.no-js .reel-parts,.no-js .reel {display:none}
+  .reel-stage {
+    position:relative;
+    width:100%;
+    aspect-ratio:8/5;
+    background:#111221 url("../images/combat-presentation-v2/phantom-3.png") center / contain no-repeat;
+  }
+  .reel canvas {position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+  .reel canvas:active {cursor:grabbing}
+  .reel-label,.reel-static {position:absolute;inset:0 0 auto;pointer-events:none;color:#f4eeff;font-size:var(--fs-tag);padding:.8em 1.1em;text-shadow:0 1px 5px #060511}
+  .reel-label {display:flex;justify-content:space-between;align-items:baseline;font-weight:650}
+  .reel-nudge {font-size:.87em;font-weight:500;color:#d3ccea}
+  .reel-static {inset:auto 0 0;background:#101120ec}
+  .reel-tools:not([hidden]) {display:flex;align-items:center;gap:.5rem;padding:.18rem .65rem;border-top:1px solid #ffffff24}
+  .reel-tools button {display:grid;place-items:center;min-width:2.65rem;min-height:2.75rem;color:#ece7ff;font-size:.92rem;font-weight:600}
+  .reel-tools button:hover {color:#c2a6ff;background:#ffffff0f}
+  .reel-tools svg {width:1.12rem;height:1.12rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .reel-tools [data-play] svg {fill:currentColor;stroke:none}
+  .reel-tools input {flex:1;min-width:0;width:100%;height:2rem;appearance:none;background:transparent;cursor:pointer;accent-color:#d4c8ff}
+  .reel-tools input::-webkit-slider-runnable-track {height:3px;background:linear-gradient(to right,#d4c8ff var(--played,0%),#ffffff38 0)}
+  .reel-tools input::-webkit-slider-thumb {appearance:none;width:12px;height:12px;margin-top:-4.5px;border-radius:50%;background:#f0e4ff}
+  .reel-tools input::-moz-range-track {height:3px;background:#ffffff38}
+  .reel-tools input::-moz-range-progress {background:#d4c8ff}
+  .reel-tools output {font:500 .8rem var(--font-mono);color:#e3dcf4;margin:0 .35rem;white-space:nowrap}
+  .reel-dialog {background:#080912;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100dvh;inset:0;margin:0}
+  .reel-dialog[open] {display:grid;place-items:center}
+  .reel-dialog::backdrop {background:#080912}
+  .reel-dialog .reel {width:min(100%, calc((100dvh - 4rem) * 1.6))}
+  body:has(.reel-dialog[open]) {overflow:hidden}
+  .reel-layout:has(.reel-dialog[open])::after {content:"";aspect-ratio:8/5;margin-bottom:3.1rem}
+}
+@media screen and (max-width:980px) {
+  .reel-layout {grid-template-columns:minmax(0,1fr);gap:1.15rem}
+  .reel-parts {margin-top:1.2rem;flex-direction:row;justify-content:space-between}
+  .reel-parts button {gap:.5rem;font-size:var(--fs-tag);padding-block:.9rem;border:none}
+  .reel-parts button[aria-pressed="true"]::after {position:absolute;bottom:0;left:0;width:100%;height:2px;transform:none}
+  .reel-layout .page-hero__lede {max-width:none;margin-top:.75rem}
+  .reel-tools:not([hidden]) {gap:0;padding-inline:.12rem}
+  .reel-tools output {font-size:.68rem;margin-inline:.42rem .2rem}
+  .reel-label {font-size:.75rem;padding:.48em .85em}
+}
+@media screen and (max-width:420px) {
+  .reel-parts button span {display:none}
+  .reel-tools button {min-width:2.3rem}
+}
+
 .combat-slide-scroll {
   overflow-x: auto;
   padding: 0.25rem 0 1rem;

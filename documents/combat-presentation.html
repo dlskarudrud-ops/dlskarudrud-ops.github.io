@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
 <link rel="stylesheet" href="../assets/css/project.css?v=16">
-<link rel="stylesheet" href="../assets/css/combat-presentation.css?v=10">
+<link rel="stylesheet" href="../assets/css/combat-presentation.css?v=11">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 <script>
   (function () {
@@ -62,8 +62,33 @@
   <section class="page-hero">
     <div class="shell">
       <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../index.html#practical">실무 포트폴리오</a><span aria-hidden="true">/</span><span aria-current="page">캐릭터 연출</span></nav>
-      <h1 class="page-hero__title">캐릭터 연출</h1>
-      <p class="page-hero__lede">이기어검 제자리 공격, 대기, 자신의 턴, 사망과 스턴, 혼란, 수면 상태의 제작 요구사항을 세 장에 정리했다.</p>
+      <div class="reel-layout">
+        <div>
+          <h1 class="page-hero__title">캐릭터 연출</h1>
+          <p class="page-hero__lede">이기어검 제자리 공격, 대기, 자신의 턴, 사망과 스턴, 혼란, 수면 상태의 제작 요구사항을 세 장에 정리했다.</p>
+          <nav class="reel-parts print-hide" aria-label="3D 연출 구간 선택">
+            <button type="button" data-cue="0" disabled><span>01</span>환영검 방출</button>
+            <button type="button" data-cue="5.6" disabled><span>02</span>전투 상태</button>
+            <button type="button" data-cue="12.6" disabled><span>03</span>상태이상</button>
+          </nav>
+        </div>
+        <figure id="motion" class="reel print-hide" aria-label="이기어검 3D 연출">
+          <div class="reel-stage">
+            <canvas aria-label="환영검 방출과 전투 모션. 드래그하거나 방향키로 시점 회전, Home으로 복귀" tabindex="0"></canvas>
+            <div class="reel-static" hidden>3D 재생을 지원하지 않는 환경입니다. 아래에서 장면별 동작을 확인할 수 있습니다.</div>
+            <div class="reel-label"><span class="reel-caption">이기어검</span><span class="reel-nudge">드래그로 시점 회전</span></div>
+          </div>
+          <div class="reel-tools" hidden>
+            <button type="button" data-play aria-label="재생"><svg viewBox="0 0 24 24"><path d="M6 4l13 8L6 20Z"/></svg></button>
+            <input type="range" min="0" max="22.2" step="0.01" value="0" aria-label="연출 재생 위치">
+            <output>00.0 / 22.2</output>
+            <button type="button" data-speed aria-label="재생 속도 변경">1×</button>
+            <button type="button" data-reset aria-label="시점 복귀" title="시점 복귀"><svg viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+            <button type="button" data-expand aria-label="화면 확대" title="화면 확대"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+          </div>
+        </figure>
+        <dialog class="reel-dialog print-hide" aria-label="캐릭터 연출 확대"></dialog>
+      </div>
     </div>
   </section>
 
@@ -206,5 +231,6 @@
 </main>
 <footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">Content &amp; Systems Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
 <script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=20" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
+<script type="module" src="../assets/js/combat/player.js?v=1"></script>
 </body>
 </html>
