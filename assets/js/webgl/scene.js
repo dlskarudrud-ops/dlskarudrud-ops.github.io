@@ -37,7 +37,7 @@ function createStand(T) {
   return stand;
 }
 
-function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon, createBlueprint, createPicker) {
+function mount(T, createCitadel, createHighland, createEncounter, createKnight, createFalcon, createBlueprint, createPicker, createTreeFire) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", {alpha:true, antialias:true, powerPreference:"low-power"});
@@ -70,6 +70,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   sun.shadow.normalBias = .006;
   scene.add(sky,sun,rim,gate);
   const play = createEncounter(T, scene, keep, land, gate, createKnight(T), createFalcon(T));
+  const fire = createTreeFire(T,scene,land,play.radial);
   const flag = keep.getObjectByName("Pennant");
   let night;
   function lighting() {
@@ -89,7 +90,8 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   const originalName = stage.getAttribute("aria-label");
   const home = () => Math.round(current/TAU)*TAU;
   const ease = T.MathUtils.smoothstep;
-  const durations = {design:3.6, build:4.8, ...play.lengths};
+  const actions = {...play.lengths, fire:fire.duration};
+  const durations = {design:3.6, build:4.8, ...actions};
   const autoplay = 180;
   const focus = new T.Vector3(0,.16,0);
   let current = 0, target = 0, previous = 0, frame = 0, timer;
@@ -104,6 +106,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   }
   function changeMode(next) {
     blueprint.hide();
+    if (mode==="fire") fire.update(-1);
     land.userData.build(Infinity);
     keep.userData.build(1);
     mode = next;
@@ -128,6 +131,10 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   }
   function start(next) {
     if (lost || !stage.classList.contains("is-ready")) return;
+    if (typeof next==="object") {
+      fire.ignite(next);
+      next="fire";
+    }
     sincePlay = 0;
     previous = 0;
     sequence = next==="all";
@@ -176,7 +183,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
         elapsed+=delta;
         while (stopped()) {
           if (mode==="design") current=target=spinEnd;
-          if (mode in play.lengths) {
+          if (mode in actions) {
             finish();
             break;
           }
@@ -226,6 +233,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       keep.userData.build(ease(buildTime,4.52,7.14));
       if (flag.visible) flag.userData.wave(time);
       land.userData.flow(time);
+      if (mode==="fire") fire.update(reduced.matches ? 1.43 : elapsed);
       const view=play.update(elapsed,night,time,current,!reduced.matches,
         mode==="build" && !building ? "idle" : mode);
       flying=view.flying;
@@ -273,7 +281,10 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       // also makes the stage ready, but should not restart the opening.
       if (openingPending) {
         openingPending=false;
-        if (!reduced.matches) start("all");
+        const shot=new URLSearchParams(location.search).get("scene");
+        if (shot==="fire") start(land.userData.trees[13]);
+        else if (["hawk","knight","lights","design","build","verify"].includes(shot)) start(shot);
+        else if (!reduced.matches) start("all");
       }
     }
     if (current!==target || flying || (!stopped() && !reduced.matches)) requestDraw();
@@ -290,7 +301,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     requestDraw();
   }
   function stepView(step) {
-    if (mode!=="idle" && (!step || !stopped() || sequence || mode in play.lengths)) finish();
+    if (mode!=="idle" && (!step || !stopped() || sequence || mode in actions)) finish();
     orbit(step ? target + step * TAU/8 : home());
   }
 
@@ -343,7 +354,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     skipTap = true;
     if (Math.abs(dx) < 7 && !drag.orbiting) return;
     drag.orbiting = true;
-    if (!stopped() || sequence || mode in play.lengths) finish();
+    if (!stopped() || sequence || mode in actions) finish();
     orbit(drag.start + dx * Math.PI / stage.clientWidth);
   });
   stage.addEventListener("lostpointercapture", () => { drag = null; });
@@ -384,11 +395,11 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
-  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=4"),
-    import("./blueprint.js?v=2"), import("./encounter.js?v=7"), import("./knight.js?v=4"), import("./falcon.js?v=2"),
-    import("./picking.js?v=1")])
-    .then(([T, keep, terrain, draft, event, guard, bird, input]) =>
+  Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=5"),
+    import("./blueprint.js?v=2"), import("./encounter.js?v=8"), import("./knight.js?v=4"), import("./falcon.js?v=2"),
+    import("./picking.js?v=2"), import("./tree-fire.js?v=1")])
+    .then(([T, keep, terrain, draft, event, guard, bird, input, effect]) =>
       mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight,
-        bird.createFalcon, draft.createBlueprint, input.createPicker))
+        bird.createFalcon, draft.createBlueprint, input.createPicker, effect.createTreeFire))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));
 }

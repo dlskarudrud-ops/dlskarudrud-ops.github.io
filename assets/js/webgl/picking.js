@@ -12,6 +12,8 @@ export function createPicker(T, stage, camera, keep, land, stand) {
   // Exclude the wireframe lines, flares and other decorative children.
   const surfaces = [keep, land, stand].flatMap(root => root.children.filter(o => o.isMesh));
   const targets = [...actions.keys()];
+  const trees = surfaces.filter(o => o.userData.treeAt);
+  const treeAt = hit => hit?.object.userData.treeAt?.(hit.faceIndex);
   const ray = new T.Raycaster();
   const pointer = new T.Vector2();
 
@@ -29,25 +31,37 @@ export function createPicker(T, stage, camera, keep, land, stand) {
     }
 
     aim(0,0);
-    const hit = ray.intersectObjects(visible, false)[0]?.object;
+    const first = ray.intersectObjects(visible, false)[0];
+    const hit = first?.object;
     if (actions.has(hit)) return actions.get(hit);
+    const tree = treeAt(first);
+    if (tree) return tree;
     if (hit?.parent === stand || hit?.name === "House standard") return "all";
 
     // Sample small rings in CSS pixels, nearest first. Test only the few
     // interactive meshes until a candidate needs a full occlusion check.
     const touch = event.pointerType === "touch";
     const padding = Math.min(width*.03, touch ? 10 : 5);
+    // Allow a narrow gap between branches against the sky or a hillside.
+    // Never move a tap from a building, bridge or lamp onto a nearby tree.
+    const canopy = !hit || hit.userData.ground
+      ? trees.filter(o => o.visible && o.parent.visible) : [];
+    let nearbyTree;
     for (let ring=1; ring<=3; ring++) {
       const radius = padding*ring/3;
       const count = 4*(ring+1);
       for (let i=0; i<count; i++) {
         const angle = 2*Math.PI*i/count;
         aim(radius*Math.cos(angle), radius*Math.sin(angle));
+        if (ring===1 && !nearbyTree && canopy.length &&
+            treeAt(ray.intersectObjects(canopy, false)[0])) {
+          nearbyTree = treeAt(ray.intersectObjects(visible, false)[0]);
+        }
         const near = ray.intersectObjects(active, false)[0]?.object;
         if (!near || (!hit && near!==flag)) continue;
         if (ray.intersectObjects(visible, false)[0]?.object === near) return actions.get(near);
       }
     }
-    return hit ? "all" : null;
+    return nearbyTree || (hit ? "all" : null);
   };
 }

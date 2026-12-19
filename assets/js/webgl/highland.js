@@ -117,8 +117,11 @@ export function createHighland(THREE) {
     crag(x,z,.085+rand()*.17,.10+rand()*.12,-1.89,-1.63+rand()*.55,false,5);
   }
   // Fir whorls alternate long and short boughs and droop toward the tips.
+  land.userData.trees = [];
   function fir(x, y, z, h) {
     piece(3.35+.48*(1.85-z)/3.55+.11*(1+sin(7*x+3*z)),.33+.17*h,x,y,z);
+    part.tree = {x,y,z,h};
+    land.userData.trees.push(part.tree);
     roots.push([x, y, z, .32*h]);
     block(x,y+h*.21,z,h*.067,h*.54,h*.067,bronze,rand(),.52);
     const shade = rand()>.58 ? 1 : 0;
@@ -336,6 +339,13 @@ export function createHighland(THREE) {
     geometry.computeBoundingSphere();
     const attr=geometry.attributes.position;
     const spans=schedule.get(color);
+    // A single fir spans several materials. Reuse its construction spans
+    // for picking, including the trunk that shares bronze with the lamps.
+    if (spans.some(span => span.part.tree)) {
+      mesh.userData.treeAt = faceIndex =>
+        spans.findLast(span => span.offset <= faceIndex*9)?.part.tree;
+    }
+    mesh.userData.ground = grass.includes(color) || rock.includes(color);
     construction.push({attr,spans,original:attr.array.slice()});
     mesh.name = color===fire ? "Bridge lanterns" : "Highland";
     mesh.castShadow = mesh.receiveShadow = !wet && color!==fire;

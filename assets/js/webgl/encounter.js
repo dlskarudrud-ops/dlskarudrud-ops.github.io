@@ -120,7 +120,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   }
   function update(elapsed, night, time, orbit, allowMotion, mode) {
     const building=mode==="build";
-    const solo=mode==="knight" || mode==="hawk" || mode==="lights";
+    const solo=mode==="knight" || mode==="hawk" || mode==="lights" || mode==="fire";
     const riding=mode==="verify" || mode==="knight";
     const t=riding ? (allowMotion ? elapsed*cueRate : 3.33) : -1;
     const step = (a,b) => smooth(t,a,b);
@@ -206,5 +206,5 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     view.dolly = zoom;
     return view;
   }
-  return {update, lengths};
+  return {update, lengths, radial};
 }
