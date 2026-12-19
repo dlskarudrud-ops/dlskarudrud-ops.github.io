@@ -92,12 +92,17 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   const ease = T.MathUtils.smoothstep;
   const actions = {...play.lengths, fire:fire.duration};
   const durations = {design:3.6, build:4.8, ...actions};
-  const autoplay = 180;
+  // The wall clock keeps running off screen, while the animation clock pauses.
+  const cooldown = 180_000;
+  let replayAt = Infinity;
+  function resetCooldown() {
+    replayAt = Date.now()+cooldown;
+  }
   const focus = new T.Vector3(0,.16,0);
   let current = 0, target = 0, previous = 0, frame = 0, timer;
   let visible = false, lost = false, flying = false, drag = null, skipTap = false;
   let openingPending = true;
-  let time = 0, sincePlay = 0, mode = "idle", elapsed = 0, sequence = false;
+  let time = 0, mode = "idle", elapsed = 0, sequence = false;
   let spinStart = 0, spinEnd = 0;
   const stopped = () => mode === "idle" || elapsed >= durations[mode];
   function requestDraw() {
@@ -135,7 +140,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
       fire.ignite(next);
       next="fire";
     }
-    sincePlay = 0;
+    resetCooldown();
     previous = 0;
     sequence = next==="all";
     changeMode(sequence ? "design" : next);
@@ -167,8 +172,9 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     const dt = Math.min(.125,delta);
     if (!reduced.matches) {
       time += delta;
-      sincePlay += delta;
-      if (sincePlay >= autoplay && !drag && stopped() && current===target) start("all");
+      // The visibility guard above defers a missed replay to the first visible
+      // frame. A fresh deadline replaces any number of missed intervals.
+      if (!drag && Date.now()>=replayAt) start("all");
     }
     if (mode!=="idle") {
       if (reduced.matches) {
@@ -296,7 +302,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     requestDraw();
   }
   function orbit(angle) {
-    sincePlay = 0;
+    resetCooldown();
     target = angle;
     requestDraw();
   }
@@ -342,7 +348,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   });
   stage.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0 || lost || !stage.classList.contains("is-ready")) return;
-    sincePlay = 0;
+    resetCooldown();
     skipTap = false;
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:current};
     stage.setPointerCapture(e.pointerId);
@@ -378,16 +384,33 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   });
   reduced.addEventListener("change", requestDraw);
   window.addEventListener("themechange", () => { lighting(); requestDraw(); });
-  document.addEventListener("visibilitychange", () => {
+  function syncVisibility() {
     previous = 0;
+    if (!visible || document.hidden) {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      frame=0;
+      return;
+    }
     requestDraw();
-  });
+  }
+  document.addEventListener("visibilitychange", syncVisibility);
   new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    previous = 0;
-    requestDraw();
-  }).observe(stage);
+  // Exclude the fixed navigation and the transparent edge of the stage.
+  const nav=document.querySelector("[data-nav]");
+  const threshold=.1;
+  let observer;
+  function observeStage() {
+    observer?.disconnect();
+    observer=new IntersectionObserver(entries => {
+      const entry=entries.at(-1);
+      visible=entry.isIntersecting && entry.intersectionRatio>=threshold;
+      syncVisibility();
+    },{threshold,rootMargin:`-${nav?.offsetHeight || 0}px 0px 0px`});
+    observer.observe(stage);
+  }
+  if (nav) new ResizeObserver(observeStage).observe(nav);
+  else observeStage();
   lighting();
   renderer.shadowMap.needsUpdate = true;
   resize();
@@ -396,7 +419,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
   Promise.all([import(THREE_URL), import("./citadel.js?v=2"), import("./highland.js?v=5"),
-    import("./blueprint.js?v=2"), import("./encounter.js?v=8"), import("./knight.js?v=4"), import("./falcon.js?v=2"),
+    import("./blueprint.js?v=2"), import("./encounter.js?v=9"), import("./knight.js?v=4"), import("./falcon.js?v=2"),
     import("./picking.js?v=2"), import("./tree-fire.js?v=1")])
     .then(([T, keep, terrain, draft, event, guard, bird, input, effect]) =>
       mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight,

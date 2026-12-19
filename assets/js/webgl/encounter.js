@@ -20,6 +20,31 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   lantern.position.set(-.27,.18,1.97);
   knightRoot.add(lantern);
   knight.userData.swordTip.add(flash);
+  // The illustrated face, hair and mane use unlit materials. Match their
+  // warm side to the bridge lamp without flattening the ink or eye detail.
+  const lampPosition={value:lantern.getWorldPosition(new T.Vector3())};
+  const bounce={value:0};
+  const cel=new Set();
+  knight.traverse(part=>{
+    if (part.material?.isMeshBasicMaterial) cel.add(part.material);
+  });
+  for (const material of cel) {
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.bridgeLamp=lampPosition;
+      shader.uniforms.bounce=bounce;
+      shader.vertexShader="uniform vec3 bridgeLamp; varying float lamplight;\n"+shader.vertexShader.replace(
+        "#include <project_vertex>", `#include <project_vertex>
+        vec3 toLamp=(viewMatrix*vec4(bridgeLamp,1.)).xyz-mvPosition.xyz;
+        float facing=dot(normalize(normalMatrix*normal),normalize(toLamp));
+        lamplight=(.16+.84*smoothstep(-.4,1.,facing))/(1.+dot(toLamp,toLamp));`);
+      shader.fragmentShader="uniform float bounce; varying float lamplight;\n"+shader.fragmentShader.replace(
+        "#include <opaque_fragment>", `
+        float luma=dot(outgoingLight,vec3(.213,.715,.072));
+        outgoingLight=mix(outgoingLight,vec3(luma),.12*bounce);
+        outgoingLight*=1.+bounce*(lamplight*vec3(.37,.035,-.26)-vec3(.035,.052,.065));
+        #include <opaque_fragment>`);
+    };
+  }
   // A soft optical halo around the emissive surfaces. Opaque objects nearer
   // the camera, including the raised sword, still occlude the center.
   const image = document.createElement("canvas");
@@ -148,7 +173,8 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     doorway.opacity = (.54*dim + .23*opening + .45*flare)*lit+flicker;
     tower.forEach(glow => {glow.opacity=.38*dim*lit+.78*gleam;});
     torch.opacity=.64*dim*lit + pulse(.09,.28,.66)+.45*gleam;
-    lantern.intensity=.11*dim*lit + .23*gleam;
+    bounce.value=(night ? 1 : .62)*pulse(1.14,2.74,5.02);
+    lantern.intensity=.11*dim*lit + .23*gleam + .24*bounce.value;
     flash.intensity=blaze*.15;
     sword.opacity=blaze*.84;
     knight.visible=foot.visible=t>.59 && t<6.43;
