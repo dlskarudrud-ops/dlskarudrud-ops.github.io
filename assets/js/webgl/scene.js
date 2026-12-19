@@ -91,7 +91,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   }
   function toggleEncounter(active) {
     elapsed = active ? 0 : -1;
-    stage.setAttribute("aria-label", active ? "장면 닫기" : "기사와 매 등장");
+    stage.setAttribute("aria-label", active ? "장면 닫기" : "말을 탄 여기사 등장");
     stage.setAttribute("aria-pressed", String(active));
     if (active) orbit(home());
     requestDraw();
@@ -119,7 +119,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     const view = play.update(elapsed,night,time,current,!reduced.matches);
     flying = view.flying;
     const a = front - current - .13*view.dolly;
-    camera.position.set(11.56*Math.sin(a), 4.6-1.75*view.dolly, 11.56*Math.cos(a));
+    camera.position.set(11.56*Math.sin(a), 4.6-.28*view.dolly, 11.56*Math.cos(a));
     camera.position.add(view.focus);
     camera.lookAt(view.focus);
     if (camera.zoom !== view.zoom) {
@@ -132,7 +132,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
     if (!stage.classList.contains("is-ready")) {
       stage.classList.add("is-ready");
       stage.setAttribute("role","button");
-      stage.setAttribute("aria-label","기사와 매 등장");
+      stage.setAttribute("aria-label","말을 탄 여기사 등장");
       stage.setAttribute("aria-pressed","false");
       stage.tabIndex = 0;
     }
@@ -244,7 +244,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
 if (stage && window.WebGL2RenderingContext && !navigator.connection?.saveData &&
     !matchMedia("(forced-colors: active)").matches) {
   Promise.all([import(THREE_URL), import("./citadel.js?v=1"), import("./highland.js?v=1"),
-    import("./encounter.js?v=3"), import("./knight.js?v=1"), import("./falcon.js?v=2")])
+    import("./encounter.js?v=4"), import("./knight.js?v=2"), import("./falcon.js?v=2")])
     .then(([T, keep, terrain, event, guard, bird]) =>
       mount(T, keep.createCitadel, terrain.createHighland, event.createEncounter, guard.createKnight, bird.createFalcon))
     .catch(error => console.warn("3D 미리보기를 불러오지 못했습니다.", error));

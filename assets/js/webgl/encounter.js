@@ -14,7 +14,7 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
   flight.add(hawk);
   knightRoot.add(knight, flight);
   scene.add(knightRoot);
-  const flash = new T.PointLight(0xffc256,0,1.1);
+  const flash = new T.PointLight(0x82f5ff,0,1.1);
   const lantern = new T.PointLight(0xffb453,0,1.36);
   lantern.position.set(-.27,.18,1.97);
   knightRoot.add(lantern);
@@ -40,8 +40,8 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     parent.add(glow);
     return glow.material;
   }
-  const sword = bloom(knight.userData.swordTip,0,0,0,1.3);
-  sword.color.setHex(0xffe183);
+  const sword = bloom(knight.userData.swordTip,0,0,0,1.10);
+  sword.color.setHex(0x72eaff);
   const doorway = bloom(keep,0,.26,.998,1.13);
   const torch = bloom(knightRoot,1.13,.018,1.874,.51);
   const tower = [];
@@ -49,15 +49,15 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     const a=.5+turn*i/10;
     tower.push(bloom(keep,-.12+.48*Math.sin(a),1.73,-.205+.48*Math.cos(a),.54));
   }
-  const foot = new T.Mesh(new T.PlaneGeometry(.54,.34),new T.MeshBasicMaterial({
+  const foot = new T.Mesh(new T.PlaneGeometry(.54,1.32),new T.MeshBasicMaterial({
     color:0x120a04, map:radial, transparent:true, depthWrite:false
   }));
   foot.rotation.x=-Math.PI/2;
   knightRoot.add(foot);
 
   const path = new T.CatmullRomCurve3([
-    [-.46,.03,.80],[-.55,-.032,.96],[-.75,-.223,1.28],
-    [-.87,-.40,1.54],[-.77,-.426,1.66],[-.46,-.426,1.67],[-.14,-.426,1.67]
+    [-.46,.03,.80],[-.55,-.078,.96],[-.71,-.254,1.24],
+    [-.764,-.377,1.455],[-.626,-.426,1.614],[-.39,-.426,1.639],[-.085,-.426,1.64]
   ].map(p=>new T.Vector3(...p)));
   // One descending arc behind the spire, then a low pass over the bridge.
   const sky = new T.CatmullRomCurve3([
@@ -135,34 +135,42 @@ export function createEncounter(T, scene, keep, land, gate, knight, hawk) {
     tower.forEach(glow => {glow.opacity=.38*dim+.78*gleam;});
     torch.opacity=.64*dim + pulse(.09,.28,.66)+.45*gleam;
     lantern.intensity=.11*dim + .23*gleam;
-    flash.intensity=blaze*.35;
-    sword.opacity=blaze;
+    flash.intensity=blaze*.15;
+    sword.opacity=blaze*.84;
     knight.visible=foot.visible=t>.59 && t<6.43;
-    const zoom = step(.09,2.85)-step(3.63,5.17);
+    const zoom = step(.08,2.32)-step(3.94,5.43);
     focus.copy(center);
     if (knight.visible) {
-      const travel=step(.59,2.80)-step(4.18,6.43);
+      const travel=step(.59,2.80)-step(4.29,6.43);
       const salute=step(2.7,3.28)-step(3.88,4.32);
-      const walking=step(.6,.94)-step(2.5,2.79)+step(4.19,4.48)-step(6.15,6.42);
+      const walking=step(.6,.94)-step(2.5,2.79)+step(4.02,4.44)-step(6.15,6.42);
       path.getPointAt(travel,position);
       path.getTangentAt(travel,direction);
       knight.position.copy(position);
       const rise = smooth(travel,0,.58);
-      const scale = (.43+.14*rise)*smooth(travel,0,.052);
+      const scale = (.299+.216*rise)*smooth(travel,0,.053);
       knight.scale.setScalar(scale);
-      const faceFront = step(2.35,2.86)-step(4.05,4.51);
-      knight.rotation.y=Math.atan2(direction.x,direction.z)*(1-faceFront) - Math.PI*step(4.05,4.51);
-      knight.userData.pose(travel*turn*7.6,walking,salute,t);
+      // The horse stays broadside on the bridge while the rider turns to salute.
+      const faceFront = step(2.03,2.74)-step(3.96,4.58);
+      const turnBack=step(4.01,4.64);
+      const heading=Math.atan2(direction.x,direction.z)-.55*faceFront-Math.PI*turnBack;
+      const slope=-Math.asin(direction.y)*(1-2*turnBack);
+      knight.rotation.set(slope,heading,0,"YXZ");
+      const stride=travel*8.6-1.58*travel*travel;
+      const gaitPhase=stride+(14.04-2*stride+1.1)*turnBack;
+      knight.userData.pose(gaitPhase*turn,walking,salute,t,faceFront);
       foot.position.copy(position);
       foot.position.y+=.014;
+      foot.scale.setScalar(scale);
+      foot.rotation.set(slope-Math.PI/2,heading,0,"YXZ");
       foot.material.opacity=.85*smooth(travel,0,.1);
       focus.copy(position);
-      focus.y+=.3;
+      focus.y+=.64*scale;
       focus.applyAxisAngle(T.Object3D.DEFAULT_UP,bearing);
       focus.lerp(center,1-zoom*step(.59,1.24));
     }
     updateHawk(time,t,orbit,allowMotion);
-    view.zoom = 1+zoom*2.15;
+    view.zoom = 1+zoom*2.15+1.15*(step(1.88,3.02)-step(3.85,4.64));
     view.dolly = zoom;
     return view;
   }
