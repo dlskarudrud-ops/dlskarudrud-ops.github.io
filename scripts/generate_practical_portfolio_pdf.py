@@ -689,8 +689,8 @@ def add_combat_presentation_pages(c: canvas.Canvas, styles: dict[str, ParagraphS
         "텍스트 시퀀스",
         "생성 → 방출 → 적중, 디졸브",
         (
-            ("Character_skill_ready.anim", "발과 골반을 고정하고 상체 중심을 낮춘다. 손을 들어 올리는 동작의 정점에 영체, 연기 효과와 환영검을 생성한다."),
-            ("Character_skill_attack.anim", "시선, 팔꿈치, 손끝 순으로 대상 방향을 연다. 손이 완전히 뻗는 프레임에 환영검을 출발시키며 캐릭터의 위치는 유지한다."),
+            ("Character_skill_ready.anim", "발을 옮기지 않고 무릎을 굽혀 중심을 낮춘다. 손을 들어 올리는 동작의 정점에 영체, 연기 효과와 환영검을 생성한다."),
+            ("Character_skill_attack.anim", "시선, 팔꿈치, 손끝 순으로 대상을 향한다. 앞다리에 체중을 싣고 손을 뻗는 순간 환영검을 방출한다."),
             ("Character_skill_return.anim", "환영검 적중 후 손목과 팔을 회수하고 상체를 중립으로 돌린다. 환영검은 적중 1초 뒤 디졸브하고 대기 모션으로 블렌드한다."),
         ),
     )
@@ -707,7 +707,7 @@ def add_combat_presentation_pages(c: canvas.Canvas, styles: dict[str, ParagraphS
         ],
         ("01, 대기 모션", "02, 자신의 턴", "03, 사망"),
         (
-            "골반과 발을 고정하고 상체 호흡과 후행 흔들림을 루프로 재생한다.",
+            "양발을 짚고 체중을 옮기며 천천히 호흡한다.",
             "시선과 상체를 전환한 뒤 손을 들어 환영검 생성 포즈를 잡는다.",
             "상체 붕괴 후 무릎이 닿고, 후행 동작이 끝난 자세를 고정한다.",
         ),

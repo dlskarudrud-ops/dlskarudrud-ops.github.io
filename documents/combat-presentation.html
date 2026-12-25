@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
 <link rel="stylesheet" href="../assets/css/project.css?v=16">
-<link rel="stylesheet" href="../assets/css/combat-presentation.css?v=14">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
+<link rel="stylesheet" href="../assets/css/combat-presentation.css?v=15">
 <script>
   (function () {
     var root = document.documentElement;
@@ -61,30 +61,15 @@
 <main id="main">
   <section class="page-hero">
     <div class="shell">
-      <div class="combat-intro">
-        <div>
-          <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../index.html#practical">실무 포트폴리오</a><span aria-hidden="true">/</span><span aria-current="page">캐릭터 연출</span></nav>
-          <h1 class="page-hero__title">캐릭터 연출</h1>
-          <p class="page-hero__lede">이기어검 제자리 공격, 대기, 자신의 턴, 사망과 스턴, 혼란, 수면 상태의 제작 요구사항을 세 장에 정리했다.</p>
-        </div>
-        <figure class="combat-preview print-hide">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="../assets/images/combat-presentation-v2/phantom-sword.webp">
-            <img id="phantom-sword" src="../assets/images/combat-presentation-v2/phantom-sword.gif" width="672" height="420"
-                 alt="캐릭터가 제자리에서 환영검 다섯 자루를 생성하고 손을 뻗어 방출한다. 검은 대상에 꽂힌 뒤 1초 후부터 사라진다.">
-          </picture>
-          <figcaption>
-            <span>이기어검, 환영검 방출</span>
-            <button type="button" aria-controls="phantom-sword" hidden>정지</button>
-          </figcaption>
-        </figure>
-      </div>
+      <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../index.html#practical">실무 포트폴리오</a><span aria-hidden="true">/</span><span aria-current="page">캐릭터 연출</span></nav>
+      <h1 class="page-hero__title">캐릭터 연출</h1>
+      <p class="page-hero__lede">이기어검, 전투 상태, 상태이상</p>
     </div>
   </section>
 
   <div class="shell combat-page-actions">
-    <div class="combat-slide-scroll">
-      <div class="combat-slide-stack">
+    <div class="combat-slide-stack">
+      <div class="combat-sheet" id="phantom-sword">
       <article class="combat-slide combat-slide--skill" aria-label="이기어검 스킬 캐릭터 연출 기획서 1쪽">
         <section class="combat-spec" aria-labelledby="combat-spec-title">
           <header>
@@ -107,27 +92,62 @@
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="제자리에서 환영검을 생성하는 자세"></div>
             <div class="combat-scene__caption"><strong>01, 생성</strong><span>제자리를 유지하고 손을 들어 영체, 연기와 함께 환영검을 생성한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="생성 반복 재생" aria-controls="reel-skill" aria-pressed="false" hidden></button>
           </article>
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="손짓으로 환영검을 방출하는 제자리 공격"></div>
             <div class="combat-scene__caption"><strong>02, 방출</strong><span>한 손을 대상 방향으로 내밀어 이기어검으로 환영검을 방출한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="방출 반복 재생" aria-controls="reel-skill" aria-pressed="false" hidden></button>
           </article>
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="대상에 꽂힌 환영검의 디졸브"></div>
             <div class="combat-scene__caption"><strong>03, 적중, 종료</strong><span>환영검이 대상에 꽂히고, 적중 1초 뒤 디졸브되어 사라진다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="적중, 종료 반복 재생" aria-controls="reel-skill" aria-pressed="false" hidden></button>
           </article>
         </section>
 
         <section class="combat-sequence" aria-labelledby="combat-sequence-title">
           <header class="combat-sequence__head"><h3 id="combat-sequence-title">텍스트 시퀀스</h3><span>생성 → 방출 → 적중, 디졸브</span></header>
           <ol>
-            <li><strong><code>Character_skill_ready.anim</code></strong>발과 골반을 고정하고 상체 중심을 낮춘다. 손을 들어 올리는 동작의 정점에 영체, 연기 효과와 환영검을 생성한다.</li>
-            <li><strong><code>Character_skill_attack.anim</code></strong>시선, 팔꿈치, 손끝 순으로 대상 방향을 연다. 손이 완전히 뻗는 프레임에 환영검을 출발시키며 캐릭터의 위치는 유지한다.</li>
-            <li><strong><code>Character_skill_return.anim</code></strong>환영검 적중 후 손목과 팔을 회수하고 상체를 중립으로 돌린다. 환영검은 적중 1초 뒤 디졸브하고 대기 모션으로 블렌드한다.</li>
+            <li><strong><code>Character_<wbr>skill_ready.anim</code></strong>발을 옮기지 않고 무릎을 굽혀 중심을 낮춘다. 손을 들어 올리는 동작의 정점에 영체, 연기 효과와 환영검을 생성한다.</li>
+            <li><strong><code>Character_<wbr>skill_attack.anim</code></strong>시선, 팔꿈치, 손끝 순으로 대상을 향한다. 앞다리에 체중을 싣고 손을 뻗는 순간 환영검을 방출한다.</li>
+            <li><strong><code>Character_<wbr>skill_return.anim</code></strong>환영검 적중 후 손목과 팔을 회수하고 상체를 중립으로 돌린다. 환영검은 적중 1초 뒤 디졸브하고 대기 모션으로 블렌드한다.</li>
           </ol>
         </section>
       </article>
+        <figure class="combat-reel print-hide" aria-label="이기어검 동작">
+          <div class="combat-reel__screen" id="reel-skill">
+            <picture data-duration="1760">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/skill-ready.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/skill-ready.gif" alt="양발을 짚고 중심을 낮췄다가 손을 들어 환영검을 생성한다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+            <picture data-duration="960">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/skill-attack.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/skill-attack.gif" alt="뒷발로 밀어 앞다리에 체중을 싣고 손을 뻗어 검을 방출한다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+            <picture data-duration="2880">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/skill-return.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/skill-return.gif" alt="검이 꽂히고 1초 뒤부터 사라지는 동안 자세를 회복한다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <figcaption hidden>
+            <div class="combat-reel__chapters" role="group" aria-label="이기어검 장면 선택">
+              <button type="button" aria-pressed="true" aria-controls="reel-skill">생성</button>
+              <button type="button" aria-pressed="false" aria-controls="reel-skill">방출</button>
+              <button type="button" aria-pressed="false" aria-controls="reel-skill">적중, 종료</button>
+            </div>
+            <div class="combat-reel__tools">
+              <button class="combat-reel__mode" type="button" aria-pressed="true" aria-controls="reel-skill">
+                <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a3 3 0 0 1 3-3h10m-3-3 3 3-3 3M17 11v2a3 3 0 0 1-3 3H4m3 3-3-3 3-3"/></svg>
+                연속 재생
+              </button>
+              <button class="combat-reel__toggle" type="button" aria-controls="reel-skill">정지</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
 
+      <div class="combat-sheet">
       <article class="combat-slide combat-slide--states" aria-label="전투 상태 연출 기획서 2쪽">
         <section class="combat-spec" aria-labelledby="combat-state-title">
           <header>
@@ -149,28 +169,63 @@
         <section class="combat-scenes" aria-label="전투 상태별 연출">
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="대기 모션"></div>
-            <div class="combat-scene__caption"><strong>01, 대기 모션</strong><span>골반과 발을 고정하고 상체 호흡과 후행 흔들림을 루프로 재생한다.</span></div>
+            <div class="combat-scene__caption"><strong>01, 대기 모션</strong><span>양발을 짚고 체중을 옮기며 천천히 호흡한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="대기 모션 반복 재생" aria-controls="reel-states" aria-pressed="false" hidden></button>
           </article>
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="자신의 턴 시작 연출"></div>
             <div class="combat-scene__caption"><strong>02, 자신의 턴</strong><span>시선과 상체를 전환한 뒤 손을 들어 환영검 생성 포즈를 잡는다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="자신의 턴 반복 재생" aria-controls="reel-states" aria-pressed="false" hidden></button>
           </article>
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="사망 연출"></div>
             <div class="combat-scene__caption"><strong>03, 사망</strong><span>상체 붕괴 후 무릎이 닿고, 후행 동작이 끝난 자세를 고정한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="사망 반복 재생" aria-controls="reel-states" aria-pressed="false" hidden></button>
           </article>
         </section>
 
         <section class="combat-sequence" aria-labelledby="combat-state-sequence-title">
           <header class="combat-sequence__head"><h3 id="combat-state-sequence-title">상태별 시퀀스</h3><span>대기 → 자신의 턴 → 사망</span></header>
           <ol>
-            <li><strong><code>Character_idle.anim</code></strong>무게 중심은 골반에 두고 흉곽을 낮게 들고 내린다. 머리카락과 소매는 상체보다 늦게 따라오게 한다.</li>
-            <li><strong><code>Character_Battle_idle.anim</code></strong>시선, 어깨, 손 순서로 대상 방향을 잡는다. 손이 정점에 도달하면 환영검과 연기 효과를 생성하고, 짧은 오버슈트 뒤 공격 대기 포즈로 정착한다.</li>
-            <li><strong><code>Character_die_idle.anim</code></strong>피격 방향으로 상체가 무너진 뒤 무릎이 바닥에 닿는다. 손과 머리카락의 후행 동작이 끝난 프레임을 유지하고, 그 뒤 환영검과 연기 효과를 디졸브한다.</li>
+            <li><strong><code>Character_<wbr>idle.anim</code></strong>무게 중심은 골반에 두고 흉곽을 낮게 들고 내린다. 머리카락과 소매는 상체보다 늦게 따라오게 한다.</li>
+            <li><strong><code>Character_<wbr>Battle_idle.anim</code></strong>시선, 어깨, 손 순서로 대상 방향을 잡는다. 손이 정점에 도달하면 환영검과 연기 효과를 생성하고, 짧은 오버슈트 뒤 공격 대기 포즈로 정착한다.</li>
+            <li><strong><code>Character_<wbr>die_idle.anim</code></strong>피격 방향으로 상체가 무너진 뒤 무릎이 바닥에 닿는다. 손과 머리카락의 후행 동작이 끝난 프레임을 유지하고, 그 뒤 환영검과 연기 효과를 디졸브한다.</li>
           </ol>
         </section>
       </article>
+        <figure class="combat-reel print-hide" aria-label="전투 상태 동작">
+          <div class="combat-reel__screen" id="reel-states">
+            <picture data-duration="3600">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/idle.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/idle.gif" alt="양발 사이로 무게 중심을 옮긴다. 호흡에 따라 머리카락과 소매가 뒤따라 움직인다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+            <picture data-duration="2400">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/battle-idle.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/battle-idle.gif" alt="몸을 돌리고 손을 들어 환영검을 생성한 뒤 공격 대기 자세를 잡는다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+            <picture data-duration="2520">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/die-idle.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/die-idle.gif" alt="피격 후 무릎을 꿇는다. 옷자락이 가라앉은 뒤 환영검이 사라진다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <figcaption hidden>
+            <div class="combat-reel__chapters" role="group" aria-label="전투 상태 장면 선택">
+              <button type="button" aria-pressed="true" aria-controls="reel-states">대기 모션</button>
+              <button type="button" aria-pressed="false" aria-controls="reel-states">자신의 턴</button>
+              <button type="button" aria-pressed="false" aria-controls="reel-states">사망</button>
+            </div>
+            <div class="combat-reel__tools">
+              <button class="combat-reel__mode" type="button" aria-pressed="true" aria-controls="reel-states">
+                <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a3 3 0 0 1 3-3h10m-3-3 3 3-3 3M17 11v2a3 3 0 0 1-3 3H4m3 3-3-3 3-3"/></svg>
+                연속 재생
+              </button>
+              <button class="combat-reel__toggle" type="button" aria-controls="reel-states">정지</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
 
+      <div class="combat-sheet">
       <article class="combat-slide combat-slide--status-effects" aria-label="상태이상 연출 기획서 3쪽">
         <section class="combat-spec" aria-labelledby="combat-status-title">
           <header>
@@ -193,26 +248,59 @@
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="스턴 상태 모션"></div>
             <div class="combat-scene__caption"><strong>01, 스턴</strong><span>발을 고정하고 팔 힘을 뺀 채 머리 위 궤도 표식과 작은 중심 흔들림을 유지한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="스턴 반복 재생" aria-controls="reel-status-effects" aria-pressed="false" hidden></button>
           </article>
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="혼란 상태 모션"></div>
             <div class="combat-scene__caption"><strong>02, 혼란</strong><span>시선과 몸 방향을 엇갈리게 두고 ? 표식과 좌우 전환을 반복한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="혼란 반복 재생" aria-controls="reel-status-effects" aria-pressed="false" hidden></button>
           </article>
           <article class="combat-scene">
             <div class="combat-scene__image" role="img" aria-label="수면 상태 모션"></div>
             <div class="combat-scene__caption"><strong>03, 수면</strong><span>눈을 감고 고개와 어깨를 내린 자세에서 Zzz 표식과 낮은 호흡을 반복한다.</span></div>
+            <button class="combat-scene__play print-hide" type="button" aria-label="수면 반복 재생" aria-controls="reel-status-effects" aria-pressed="false" hidden></button>
           </article>
         </section>
 
         <section class="combat-sequence" aria-labelledby="combat-status-sequence-title">
           <header class="combat-sequence__head"><h3 id="combat-status-sequence-title">상태별 시퀀스</h3><span>진입 → 유지 → 해제</span></header>
           <ol>
-            <li><strong><code>Character_stun_idle.anim</code></strong>진입 시 상체와 팔을 짧게 경직시킨다. 발을 고정한 채 머리와 흉곽을 작은 범위로 흔들고, 해제 시 중심을 세워 대기 모션으로 블렌드한다.</li>
-            <li><strong><code>Character_confusion_idle.anim</code></strong>진입 시 시선을 한쪽으로 먼저 돌리고 몸은 반대 방향으로 늦게 전환한다. 좌우 엇갈림을 반복하고, 해제 시 정면 대기 모션으로 블렌드한다.</li>
-            <li><strong><code>Character_sleep_idle.anim</code></strong>진입 시 눈을 감고 고개, 어깨, 팔 순으로 힘을 뺀다. 낮은 흉곽 호흡을 유지하며, 해제 시 고개와 상체를 세워 대기 모션으로 블렌드한다.</li>
+            <li><strong><code>Character_<wbr>stun_idle.anim</code></strong>진입 시 상체와 팔을 짧게 경직시킨다. 발을 고정한 채 머리와 흉곽을 작은 범위로 흔들고, 해제 시 중심을 세워 대기 모션으로 블렌드한다.</li>
+            <li><strong><code>Character_<wbr>confusion_idle.anim</code></strong>진입 시 시선을 한쪽으로 먼저 돌리고 몸은 반대 방향으로 늦게 전환한다. 좌우 엇갈림을 반복하고, 해제 시 정면 대기 모션으로 블렌드한다.</li>
+            <li><strong><code>Character_<wbr>sleep_idle.anim</code></strong>진입 시 눈을 감고 고개, 어깨, 팔 순으로 힘을 뺀다. 낮은 흉곽 호흡을 유지하며, 해제 시 고개와 상체를 세워 대기 모션으로 블렌드한다.</li>
           </ol>
         </section>
       </article>
+        <figure class="combat-reel print-hide" aria-label="상태이상 동작">
+          <div class="combat-reel__screen" id="reel-status-effects">
+            <picture data-duration="2840">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/stun-idle.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/stun-idle.gif" alt="스턴에 걸려 중심이 흔들리며 머리 위에 별이 회전한다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+            <picture data-duration="3000">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/confusion-idle.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/confusion-idle.gif" alt="시선과 몸의 방향이 엇갈리고 좌우로 중심을 옮긴다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+            <picture data-duration="3600">
+              <source media="all" srcset="../assets/images/combat-presentation-v2/motion/sleep-idle.webp">
+              <img src="../assets/images/combat-presentation-v2/motion/sleep-idle.gif" alt="눈을 감고 고개와 어깨를 떨어뜨린다. 무릎이 느슨하게 굽혀지고 수면 표식이 뜬다." width="480" height="560" loading="lazy" decoding="async">
+            </picture>
+          </div>
+          <figcaption hidden>
+            <div class="combat-reel__chapters" role="group" aria-label="상태이상 장면 선택">
+              <button type="button" aria-pressed="true" aria-controls="reel-status-effects">스턴</button>
+              <button type="button" aria-pressed="false" aria-controls="reel-status-effects">혼란</button>
+              <button type="button" aria-pressed="false" aria-controls="reel-status-effects">수면</button>
+            </div>
+            <div class="combat-reel__tools">
+              <button class="combat-reel__mode" type="button" aria-pressed="true" aria-controls="reel-status-effects">
+                <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a3 3 0 0 1 3-3h10m-3-3 3 3-3 3M17 11v2a3 3 0 0 1-3 3H4m3 3-3-3 3-3"/></svg>
+                연속 재생
+              </button>
+              <button class="combat-reel__toggle" type="button" aria-controls="reel-status-effects">정지</button>
+            </div>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </div>
@@ -220,22 +308,7 @@
   <div class="shell shell--narrow"><div class="case-footer"><div class="case-footer__row"><div><p class="case-footer__label">다음 문서</p><p class="case-footer__title">턴 제한 피해 측정 콘텐츠</p></div><a class="arrow-link" href="turn-limit-damage-measure.html">문서 열기</a></div></div></div>
 </main>
 <footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">Content &amp; Systems Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
-<script>
-  (() => {
-    const preview = document.querySelector(".combat-preview");
-    const still = preview.querySelector("source");
-    const button = preview.querySelector("button");
-    const motion = matchMedia(still.media);
-    function setStill(stopped) {
-      still.media = stopped ? "all" : "not all";
-      button.textContent = stopped ? "재생" : "정지";
-    }
-    setStill(motion.matches);
-    button.hidden = false;
-    button.addEventListener("click", () => setStill(still.media !== "all"));
-    motion.addEventListener("change", event => setStill(event.matches));
-  })();
-</script>
+<script src="../assets/js/combat-presentation.js?v=1" defer></script>
 <script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=20" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
 </body>
 </html>
