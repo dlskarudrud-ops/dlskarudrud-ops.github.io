@@ -15,9 +15,9 @@
 <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/css/tokens.css?v=15">
-<link rel="stylesheet" href="../assets/css/global.css?v=16">
-<link rel="stylesheet" href="../assets/css/project.css?v=16">
+<link rel="stylesheet" href="../assets/css/tokens.css?v=16">
+<link rel="stylesheet" href="../assets/css/global.css?v=17">
+<link rel="stylesheet" href="../assets/css/project.css?v=20">
 <link rel="stylesheet" href="../assets/css/tower-prototype.css?v=5">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 <script>
@@ -40,9 +40,12 @@
   <div class="shell nav__inner">
     <a class="nav__brand" href="../index.html">이남경<span class="nav__brand-role">Content &amp; Systems Design</span></a>
     <nav class="nav__links" aria-label="주요 섹션">
-      <a class="nav__link" href="../index.html#profile">프로필</a><a class="nav__link" href="../index.html#practical" aria-current="location">실무 포트폴리오</a>
-      <a class="nav__link" href="../index.html#skills">역량</a><a class="nav__link" href="../index.html#experience">경력</a>
-      <a class="nav__link" href="../index.html#documents">문서</a><a class="nav__link" href="../index.html#contact">연락</a>
+      <a class="nav__link" href="../index.html#profile">프로필</a>
+      <a class="nav__link" href="../index.html#skills">역량</a>
+      <a class="nav__link" href="../index.html#practical" aria-current="location">실무 포트폴리오</a>
+      <a class="nav__link" href="../index.html#experience">경력</a>
+      <a class="nav__link" href="../index.html#documents">문서</a>
+      <a class="nav__link" href="../index.html#contact">연락</a>
     </nav>
     <div class="nav__actions">
       <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="true" aria-label="테마 전환">
@@ -54,8 +57,12 @@
   </div>
 </header>
 <nav class="mobile-menu" id="mobile-menu" data-menu aria-label="모바일 메뉴" aria-hidden="true">
-  <a href="../index.html#profile">프로필</a><a href="../index.html#practical" aria-current="location">실무 포트폴리오</a>
-  <a href="../index.html#skills">역량</a><a href="../index.html#experience">경력</a><a href="../index.html#documents">문서</a><a href="../index.html#contact">연락</a>
+  <a href="../index.html#profile">프로필</a>
+  <a href="../index.html#skills">역량</a>
+  <a href="../index.html#practical" aria-current="location">실무 포트폴리오</a>
+  <a href="../index.html#experience">경력</a>
+  <a href="../index.html#documents">문서</a>
+  <a href="../index.html#contact">연락</a>
 </nav>
 
 <main id="main">
@@ -73,7 +80,7 @@
         <div class="doc-block__label"><h2 id="data-contract">타워 UI 프로토타입</h2><p>입장권, 성장 재료, 강화 효과와 순위는 예시 값입니다.</p></div>
         <div class="doc-block__body">
           <div class="tower-demo print-hide" data-tower-demo hidden>
-            <div class="tower-game" aria-label="타워 게임 화면">
+            <div class="tower-game" role="group" aria-label="타워 게임 화면">
               <header class="tower-game__head">
                 <div class="tower-game__mark"><span aria-hidden="true">◆</span><strong>타워</strong></div>
                 <dl class="tower-game__resources">
@@ -98,7 +105,7 @@
                   <div class="tower-field__focus">
                     <div class="tower-stage">
                       <p class="tower-stage__status" data-tower-floor-status></p>
-                      <h3 data-tower-floor-title></h3>
+                      <h3 data-tower-floor-title>16층</h3>
                       <p data-tower-floor-copy></p>
                     </div>
                     <div class="tower-budget">
@@ -147,7 +154,7 @@
             </section>
             <dialog class="tower-dialog" aria-labelledby="tower-dialog-title" data-tower-dialog>
               <div class="tower-dialog__head">
-                <h3 id="tower-dialog-title" data-tower-dialog-title></h3>
+                <h3 id="tower-dialog-title" data-tower-dialog-title>타워</h3>
                 <button type="button" class="tower-button tower-dialog__close" data-tower-close aria-label="팝업 닫기" autofocus>×</button>
               </div>
               <div class="tower-dialog__body" data-tower-dialog-body></div>
@@ -303,9 +310,11 @@
 
     </div>
   </div>
+
+  <div class="shell shell--narrow"><div class="case-footer"><div class="case-footer__row"><div><p class="case-footer__label">다음 문서</p><p class="case-footer__title">턴 제한 피해 측정 콘텐츠</p></div><a class="arrow-link" href="turn-limit-damage-measure.html">문서 열기</a></div></div></div>
 </main>
 <footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">Content &amp; Systems Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
-<script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=17" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
+<script src="../assets/js/theme.js?v=16" defer></script><script src="../assets/js/main.js?v=17" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
 <script src="../assets/js/tower-ui.js?v=4" defer></script>
 </body>
 </html>

@@ -1,25 +1,34 @@
-// Each sheet has three real GIFs, timed in 40 ms exposures. Keep only the
-// visible shot animated. A still supplies the stop pose and reduced-motion view.
+// Each GIF runs once. The reel owns the replay so a short clip cannot
+// rewind while the browser is still loading the next pose.
 (() => {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const preload = new Set();
+  const preload = new Map();
 
-  function prepare(img) {
-    if (preload.has(img.src) || navigator.connection?.saveData) return;
-    preload.add(img.src);
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = img.src;
-    document.head.append(link);
-    // Preload the next GIF, not a hidden running animation.
-    link.onload = link.onerror = () => link.remove();
+  function prepare(src) {
+    if (navigator.connection?.saveData) return;
+    if (!preload.has(src)) {
+      preload.set(src, new Promise(resolve => {
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.href = src;
+        link.onload = link.onerror = event => {
+          link.remove();
+          if (event.type === "error") preload.delete(src);
+          resolve();
+        };
+        document.head.append(link);
+      }));
+    }
+    return preload.get(src);
   }
 
   function init(sheet) {
     const reel = sheet.querySelector(".combat-reel");
     const screen = reel.querySelector(".combat-reel__screen");
     const frames = [...screen.querySelectorAll("picture")];
+    const sources = frames.map(picture => picture.querySelector("img").src);
+    const runs = frames.map(() => 0);
     const buttons = [...reel.querySelectorAll(".combat-reel__chapters button")];
     const cards = [...sheet.querySelectorAll(".combat-scene__play")];
     const lines = [...sheet.querySelectorAll(".combat-sequence li")];
@@ -37,7 +46,7 @@
     let continuous = true;
     let enabled = !motion.matches;
     let visible = false;
-    let timer, slow, revision = 0;
+    let timer, slow, transition, revision = 0;
 
     function select(next, repeat = false) {
       if (repeat) {
@@ -48,10 +57,17 @@
       sync();
     }
 
-    function sync() {
+    function fade(picture, from, to, duration) {
+      transition = picture.animate([{ opacity: from }, { opacity: to }], {
+        duration, easing: "ease-in-out", fill: "forwards"
+      });
+    }
+
+    function sync(fadeIn = 0) {
       const id = ++revision;
       clearTimeout(timer);
       clearTimeout(slow);
+      transition?.cancel();
       const active = visible && enabled && !document.hidden;
       screen.classList.remove("is-waiting");
       mode.setAttribute("aria-pressed", continuous);
@@ -74,16 +90,33 @@
       const frame = frames[index];
       const img = frame.querySelector("img");
       const after = (index + 1) % frames.length;
+      if (fadeIn) fade(frame, 0, 1, fadeIn);
       // Reset from frame one, including when the same card is picked again.
       slow = setTimeout(() => screen.classList.add("is-waiting"), 350);
       img.onload = () => {
-        if (id !== revision || img.currentSrc !== img.src) return;
+        // Cached responses may report the URL without its replay fragment.
+        if (id !== revision || img.currentSrc.split("#")[0] !== sources[index]) return;
+        img.onload = null;
         clearTimeout(slow);
         screen.classList.remove("is-waiting");
-        if (continuous) {
-          prepare(frames[after].querySelector("img"));
-          timer = setTimeout(() => select(after), Number(frame.dataset.duration));
-        }
+        const ready = continuous && prepare(sources[after]);
+        timer = setTimeout(async () => {
+          await ready;
+          if (id !== revision) return;
+          const death = screen.id === "reel-states" && index === 2;
+          const jump = !continuous && (screen.id === "reel-skill" ||
+            (screen.id === "reel-states" && index === 1));
+          // Preserve the grounded hold. Never blend a kneeling body into
+          // a standing one. Adjacent poses otherwise cut on the same beat.
+          const cut = !motion.matches && frame.animate && (death ? 210 : jump ? 105 : 0);
+          if (cut) {
+            fade(frame, 1, 0, cut);
+            try { await transition.finished; } catch { return; }
+            if (id !== revision) return;
+          }
+          if (continuous) index = after;
+          sync(cut);
+        }, Number(frame.dataset.duration));
       };
       img.onerror = () => {
         if (id !== revision) return;
@@ -92,8 +125,10 @@
         play.textContent = "다시 재생";
       };
       img.loading = "eager";
+      // Give each replay a fresh animation timeline, including in Firefox.
+      // A fragment is local to the browser and keeps the HTTP URL unchanged.
+      img.src = sources[index] + (runs[index]++ ? "#play-" + id : "");
       frame.querySelector("source").media = "not all";
-      img.src = img.src;
     }
 
     cards.forEach((card, i) => {
@@ -120,7 +155,7 @@
       enabled = !event.matches;
       sync();
     });
-    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("visibilitychange", () => sync());
     reel.querySelector("figcaption").hidden = false;
     sync();
     if ("IntersectionObserver" in window) {

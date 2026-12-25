@@ -1323,6 +1323,8 @@ hr {
 .lightbox[data-open="true"] {
   opacity: 1;
   visibility: visible;
+  /* The close button must be focusable as soon as the dialog opens. */
+  transition-property: opacity;
 }
 
 .lightbox__figure {
@@ -1396,6 +1398,12 @@ body.is-locked {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Even a one-frame visibility transition prevents synchronous focus. */
+  .lightbox,
+  .lightbox * {
+    transition-property: none;
   }
 
   [data-reveal] {

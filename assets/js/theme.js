@@ -19,6 +19,7 @@
     root.setAttribute("data-theme", theme);
 
     if (persist) {
+      stored = theme;
       try {
         localStorage.setItem(STORAGE_KEY, theme);
       } catch (err) {
@@ -30,11 +31,15 @@
 
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(theme === "dark"));
-      btn.setAttribute("aria-label", nextLabel + "로 전환");
 
       // Labelled switches spell out the mode they will switch to.
       var label = btn.querySelector("[data-theme-label]");
-      if (label) label.textContent = nextLabel;
+      if (label) {
+        label.textContent = nextLabel;
+        btn.removeAttribute("aria-label");
+      } else {
+        btn.setAttribute("aria-label", nextLabel + "로 전환");
+      }
     });
 
     window.dispatchEvent(
@@ -59,7 +64,7 @@
   if (!stored && window.matchMedia) {
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
     var onChange = function (event) {
-      apply(event.matches ? "dark" : "light", false);
+      if (!stored) apply(event.matches ? "dark" : "light", false);
     };
     if (typeof mq.addEventListener === "function") {
       mq.addEventListener("change", onChange);

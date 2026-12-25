@@ -33,26 +33,26 @@
   var closeBtn = overlay.querySelector(".lightbox__close");
   var lastFocused = null;
 
-  function open(source, text) {
-    lastFocused = document.activeElement;
+  function open(trigger, source, text) {
+    lastFocused = trigger;
     img.src = source.currentSrc || source.src;
     img.alt = source.alt || "";
     caption.textContent = text || "";
     caption.hidden = !text;
     overlay.setAttribute("data-open", "true");
     document.body.classList.add("is-locked");
-    closeBtn.focus();
+    closeBtn.focus({ preventScroll: true });
   }
 
   function close() {
     overlay.setAttribute("data-open", "false");
     document.body.classList.remove("is-locked");
     if (lastFocused && typeof lastFocused.focus === "function") {
-      lastFocused.focus();
+      lastFocused.focus({ preventScroll: true });
     }
     // Release the decoded image once the fade-out has finished.
     window.setTimeout(function () {
-      if (overlay.getAttribute("data-open") === "false") img.src = "";
+      if (overlay.getAttribute("data-open") === "false") img.removeAttribute("src");
     }, 320);
   }
 
@@ -68,21 +68,19 @@
     el.classList.add("media--zoomable");
 
     el.addEventListener("click", function () {
-      open(target, text);
+      open(el, target, text);
     });
 
     el.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        open(target, text);
+        open(el, target, text);
       }
     });
   });
 
-  closeBtn.addEventListener("click", close);
-
   overlay.addEventListener("click", function (event) {
-    if (event.target === overlay || event.target.closest(".lightbox__figure") === null) {
+    if (event.target === overlay || closeBtn.contains(event.target)) {
       close();
     }
   });

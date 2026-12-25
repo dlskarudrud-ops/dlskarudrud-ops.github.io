@@ -1,10 +1,24 @@
+#workshop-prototype .shell {
+  container-type: inline-size;
+}
+
 .workshop-preview__frame {
   display: block;
   width: 100%;
-  height: 42rem;
+  /* Reserve the embedded room's 4:3 canvas, controls and status line
+     before lazy loading. Links below the room keep their scroll position. */
+  height: 41.25rem;
+  height: calc(min(48cqi, 30rem) + 11.25rem);
   min-width: 0;
   border: 0;
   scroll-margin-top: calc(var(--nav-h) + var(--space-3));
+}
+
+@container (max-width: 48rem) {
+  .workshop-preview__frame {
+    /* The decorate button sits below the canvas in the narrow layout. */
+    height: calc(min(75cqi, 24rem) + 13.875rem);
+  }
 }
 
 @media print {

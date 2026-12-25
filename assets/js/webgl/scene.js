@@ -330,8 +330,9 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   });
   stage.addEventListener("click", e => {
     if (lost || !stage.classList.contains("is-ready")) return;
-    // A touch release may be followed by a synthetic click.
-    if (e.detail && (skipTap || (e.pointerType !== "mouse" && e.timeStamp-release < 550))) return;
+    // WebKit can label the compatibility click after a tap as a mouse
+    // click. A genuine second press gets its own pointerdown below.
+    if (e.detail && (skipTap || e.timeStamp-release < 550)) return;
     if (e.detail) activate(e);
     else toggleSequence();
   });
@@ -348,6 +349,7 @@ function mount(T, createCitadel, createHighland, createEncounter, createKnight, 
   });
   stage.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0 || lost || !stage.classList.contains("is-ready")) return;
+    release = -Infinity;
     resetCooldown();
     skipTap = false;
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:current};
