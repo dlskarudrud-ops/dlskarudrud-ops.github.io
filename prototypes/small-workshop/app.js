@@ -39,7 +39,8 @@ const room = byId("room");
 const placementActions = byId("placement-actions");
 const placementRotate = byId("placement-rotate");
 const walkSheets = new Map();
-const { windowPosition: wallPosition, windowSprite, shiftWindow } = roomEnvironment;
+const { windowPosition: wallPosition, windowSprite, shiftWindow, windowFits, freeWindow } = roomEnvironment;
+const layers = new WeakMap();
 
 function fresh() {
   return {
@@ -212,6 +213,65 @@ let roomVisible = typeof IntersectionObserver !== "function";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const selectedItem = () => selected === "companion" ? state.companion : state.items[selected ?? -1];
+const otherWindows = except => state.items.filter(item => item !== except && catalog[item.kind].placement === "wall");
+const canPlace = (item, cell) => onFloor(item) ? isOpen(state, item, cell) : windowFits(cell, otherWindows(item));
+
+// 이전 버전의 겹친 창문만 정리한다. 저장 전에는 취소로 원래 배치를 복원할 수 있다.
+function windowRepairPlan() {
+  const windows = otherWindows();
+  const collisions = windows.filter(item => !windowFits(item, windows.filter(other => other !== item)));
+  const fixed = windows.filter(item => !collisions.includes(item));
+  function arrange(keepFirst) {
+    const placed = [...fixed], moves = new Map(), stored = new Set();
+    for (const item of collisions) {
+      if (keepFirst && windowFits(item, placed)) {
+        placed.push(item);
+        continue;
+      }
+      const slot = freeWindow(placed);
+      if (slot) {
+        placed.push(slot);
+        if (item.x !== slot.x || item.y !== slot.y) moves.set(item, slot);
+      } else stored.add(item);
+    }
+    return { moves, stored };
+  }
+  const original = arrange(true);
+  if (!original.stored.size) return original;
+  const repacked = arrange(false);
+  return repacked.stored.size < original.stored.size ? repacked : original;
+}
+
+function showWindowRepair() {
+  const control = byId("separate-windows");
+  const { moves, stored } = windowRepairPlan();
+  control.hidden = !(moves.size || stored.size);
+  if (control.hidden) return;
+  const plan = [];
+  if (moves.size) plan.push(moves.size + "개 이동");
+  if (stored.size) plan.push(stored.size + "개 수납");
+  control.textContent = "겹친 창문 정리 (" + plan.join(", ") + ")";
+  control.disabled = Boolean(pending || storing);
+}
+
+byId("separate-windows").addEventListener("click", () => {
+  if (pending || finishEditFirst()) return;
+  const { moves, stored } = windowRepairPlan();
+  if (!(moves.size || stored.size)) return;
+  selectRoomItem(null);
+  for (const [item, slot] of moves) Object.assign(item, slot);
+  state.items = state.items.filter(item => !stored.has(item));
+  change("겹친 창문을 정리했습니다. 배치를 확인한 뒤 저장하거나 취소하세요.");
+  byId("save").focus({ preventScroll: true });
+});
+
+function finishEditFirst() {
+  if (!editOrigin) return false;
+  const item = selectedItem();
+  if (!storing && Object.keys(editOrigin).every(key => item[key] === editOrigin[key])) return false;
+  message(storing ? "수납을 확인하거나 취소해 주세요." : "가구 편집을 확인하거나 취소해 주세요.");
+  return true;
+}
 
 function selectRoomItem(id) {
   if (selected === id) return;
@@ -316,7 +376,9 @@ function layoutObject(node, item) {
   let point;
   let position = item;
   const entry = catalog[item.kind];
-  const sprite = entry && furnitureRenderer.has(entry.file) ? furnitureRenderer.draw(entry.file, angle(item)) : null;
+  const sprite = entry?.placement === "wall" ? windowSprite(angle(item)) :
+    entry && furnitureRenderer.has(entry.file) ? furnitureRenderer.draw(entry.file, angle(item)) : null;
+  if (sprite) node.style.aspectRatio = sprite.width / sprite.height;
   if (floorItem) {
     const { rows, cols } = footprint(item);
     point = project(item.row + rows / 2, item.col + cols / 2);
@@ -330,9 +392,7 @@ function layoutObject(node, item) {
       node.style.width = (floor.halfWidth * (rows + cols) / gridSize * scale / grid.width * 100) + "%";
     }
   } else if (entry.placement === "wall") {
-    const { width, height } = windowSprite(angle(item));
-    node.style.width = width / grid.width * 100 + "%";
-    node.style.aspectRatio = width / height;
+    node.style.width = sprite.width / grid.width * 100 + "%";
     position = wallPosition(item.x, item.y);
   } else {
     node.style.width = entry.width + "%";
@@ -341,6 +401,61 @@ function layoutObject(node, item) {
   node.style.top = (point ? point.y / grid.height * 100 : position.y) + "%";
   const { rows, cols } = footprint(item);
   node.style.zIndex = String(item.kind === 8 ? 0 : item.kind === 7 ? 1 : isRug(item) ? 3 : 2 + item.row + item.col + rows + cols);
+  layers.set(node, sprite);
+}
+
+// 편집 중 앞으로 꺼낸 가구도 원래 배치 순서로 판정한다.
+function layerInfo(node) {
+  const sprite = layers.get(node);
+  const rect = node.getBoundingClientRect();
+  return {
+    node, rect, depth: Number(node.style.zIndex),
+    contains(x, y) {
+      if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return false;
+      return !sprite || sprite.covers((x - rect.left) / rect.width, (y - rect.top) / rect.height);
+    }
+  };
+}
+
+function furnitureLayers() {
+  return Array.from(host.querySelectorAll("button.object:not(.wall)"), layerInfo)
+    .reverse().sort((a, b) => b.depth - a.depth);
+}
+
+const pieceId = node => node.id === "companion-piece" ? "companion" : Number(node.id.slice(6));
+const piecesAt = event => furnitureLayers().filter(layer => layer.contains(event.clientX, event.clientY));
+
+// 투명 여백을 빼고 실제 윤곽이 가려지는 비율을 확인한다.
+function coveringPiece(back, objects) {
+  const { left, top, width, height } = back.rect;
+  const front = objects.filter(obj => obj.node !== back.node && !obj.node.classList.contains("companion") &&
+    (obj.depth > back.depth || (obj.depth === back.depth && back.node.compareDocumentPosition(obj.node) & Node.DOCUMENT_POSITION_FOLLOWING)) &&
+    obj.rect.left < left + width && obj.rect.right > left && obj.rect.top < top + height && obj.rect.bottom > top);
+  if (!front.length) return null;
+  let samples = 0, covered = 0, cover = null;
+  for (let i = .5; i < 9; i++) for (let j = .5; j < 9; j++) {
+    const x = left + i * width / 9, y = top + j * height / 9;
+    if (!back.contains(x, y)) continue;
+    samples++;
+    const hit = front.find(obj => obj.contains(x, y));
+    if (hit) {
+      covered++;
+      cover ??= hit.node;
+    }
+  }
+  return covered > samples / 2 ? cover : null;
+}
+
+function pickObject(event, fallback) {
+  if (!event.detail) return fallback;
+  const hits = piecesAt(event);
+  if (!hits.length) return fallback;
+  // 이미 윤곽을 드러낸 가구는 그 앞을 지나는 동료보다 먼저 선택한다.
+  const revealed = hits.find(layer => layer.node.classList.contains("is-behind"));
+  if (revealed) return pieceId(revealed.node);
+  const ids = hits.map(({ node }) => pieceId(node));
+  const current = ids.indexOf(selected);
+  return ids[(current + 1) % ids.length];
 }
 
 function canWalk() {
@@ -409,7 +524,6 @@ function shift(direction) {
     const cell = pending.cell;
     if (onFloor(pending)) {
       const to = { row: cell.row + direction.dr, col: cell.col + direction.dc };
-      if (!footprintFits(pending, to)) return;
       updatePlacement(to);
     } else {
       updatePlacement(shiftWindow(cell, direction));
@@ -422,9 +536,13 @@ function shift(direction) {
     const cell = { row: item.row + direction.dr, col: item.col + direction.dc };
     moveTo(item, cell);
   } else {
-    Object.assign(item, shiftWindow(item, direction));
-    change("창문을 옮겼습니다.");
+    moveWindow(item, shiftWindow(item, direction));
   }
+}
+function moveWindow(item, cell) {
+  if (!canPlace(item, cell)) return change("다른 창문과 겹쳐 옮길 수 없습니다.");
+  Object.assign(item, cell);
+  change("창문을 옮겼습니다.");
 }
 function moveTo(item, cell) {
   if (!footprintFits(item, cell)) return message("8×8 격자 안에서만 옮길 수 있습니다.");
@@ -442,11 +560,13 @@ function pointerPoint(event) {
 }
 function add(kind) {
   closeCatalog();
+  if (finishEditFirst()) return;
   if (state.items.length >= 20) return message("소품은 20개까지 놓을 수 있습니다.");
   const item = { kind, rotation: 0 };
   const { rows, cols } = footprint(item);
   const center = { row: Math.floor((gridSize - rows) / 2), col: Math.floor((gridSize - cols) / 2) };
-  const cell = onFloor(item) ? nearestOpen(state, item, center) ?? center : wallPosition(38, 38);
+  const cell = onFloor(item) ? nearestOpen(state, item, center) ?? center : freeWindow(otherWindows());
+  if (!cell) return message("벽에 창문을 놓을 자리가 없습니다.");
   pending = { ...item, cell };
   selectRoomItem(null);
   draw();
@@ -468,30 +588,36 @@ function positionActions(actions, piece) {
   actions.style.setProperty("--action-top", Math.max(4, top) + "px");
 }
 
-function updatePlacement(cell) {
+function updatePlacement(cell, origin = pending.cell) {
+  pending.outside = onFloor(pending) && !footprintFits(pending, cell);
+  if (pending.outside) cell = origin;
   pending.cell = cell;
   const preview = byId("placement-preview");
-  const available = !onFloor(pending) || isOpen(state, pending, cell);
+  const available = !pending.outside && canPlace(pending, cell);
   updateFurnitureImage(preview, pending);
   layoutObject(preview, { ...pending, ...cell });
-  if (onFloor(pending)) preview.style.zIndex = "24";
+  const cover = available && coveringPiece(layerInfo(preview), furnitureLayers());
+  preview.classList.toggle("is-obscured", Boolean(cover));
   preview.style.opacity = available ? ".72" : ".43";
   byId("placement-confirm").disabled = !available;
-  placementRotate.disabled = isRug(pending);
+  placementRotate.disabled = isRug(pending) || pending.outside;
   positionActions(placementActions, preview);
   drawGrid(pending, cell, available);
-  message(available ? "놓을 위치를 고른 뒤 ✓를 누르세요." : "이미 소품이나 동료가 있는 칸입니다.");
+  if (pending.outside) return message("8×8 격자 안에서 놓을 칸을 다시 고르세요.");
+  if (!available) return message(onFloor(pending) ? "이미 소품이나 동료가 있는 칸입니다." : "다른 창문과 겹칩니다.");
+  message(cover ? "다른 가구에 가려집니다. 배치 후 같은 곳을 다시 누르면 선택할 수 있습니다." : "놓을 위치를 고른 뒤 ✓를 누르세요.");
 }
 
 function confirmPlacement(cell = pending?.cell) {
-  if (!pending) return;
-  if (onFloor(pending) && !isOpen(state, pending, cell)) return;
+  if (!pending || pending.outside) return;
+  if (!canPlace(pending, cell)) return;
+  const obscured = byId("placement-preview").classList.contains("is-obscured");
   const { kind, rotation } = pending;
   const position = onFloor(pending) ? { row: cell.row, col: cell.col } : { x: cell.x, y: cell.y };
   const index = state.items.push({ kind, rotation, ...position }) - 1;
   pending = null;
   selectRoomItem(null);
-  change(catalog[kind].name + " 배치");
+  change(catalog[kind].name + (obscured ? " 배치 완료. 가려진 곳을 두 번 누르면 선택할 수 있습니다." : " 배치"));
   byId("piece-" + index)?.focus({ preventScroll: true });
 }
 
@@ -522,9 +648,7 @@ function bindPreviewDrag(preview) {
     const dy = point.y - start.point.y;
     if (onFloor(pending)) {
       const origin = project(start.cell.row + .5, start.cell.col + .5);
-      const to = cellAt(origin.x + dx, origin.y + dy);
-      if (footprintFits(pending, to)) updatePlacement(to);
-      else message("8×8 격자 안에 놓아 주세요.");
+      updatePlacement(cellAt(origin.x + dx, origin.y + dy), start.cell);
     } else {
       updatePlacement(wallPosition(start.cell.x + dx / grid.width * 100, start.cell.y + dy / grid.height * 100));
     }
@@ -541,13 +665,19 @@ function bindMovement(node, item, id) {
     const direction = directions[event.key];
     if (!direction || pending) return;
     event.preventDefault();
+    if (selected !== id && finishEditFirst()) return;
     selectRoomItem(id);
     shift(direction);
   });
   node.addEventListener("pointerdown", event => {
     if (pending || !event.isPrimary || event.button !== 0) return;
-    drag = { id, pointerId: event.pointerId, start: pointerPoint(event), clientX: event.clientX, clientY: event.clientY };
-    node.setPointerCapture(event.pointerId);
+    const hits = piecesAt(event);
+    const hit = hits.find(o => o.node.matches(".is-obscured, .is-behind")) ?? hits[0];
+    const target = hit?.node ?? node;
+    const dragId = pieceId(target);
+    if (selected !== dragId && finishEditFirst()) return;
+    drag = { id: dragId, pointerId: event.pointerId, start: pointerPoint(event), clientX: event.clientX, clientY: event.clientY };
+    target.setPointerCapture(event.pointerId);
   });
   function destination(event) {
     const point = pointerPoint(event);
@@ -570,7 +700,7 @@ function bindMovement(node, item, id) {
       layoutObject(node, { ...item, ...preview });
       drawGrid(item, to ?? item, Boolean(available));
     } else {
-      layoutObject(node, { ...item, ...to });
+      layoutObject(node, canPlace(item, to) ? { ...item, ...to } : item);
     }
     if (selected === id && !byId("edit").hidden) positionActions(byId("edit"), node);
   });
@@ -589,8 +719,7 @@ function bindMovement(node, item, id) {
       if (!to || !isOpen(state, item, to)) draw();
       moveTo(item, to);
     } else {
-      Object.assign(item, to);
-      change("창문을 옮겼습니다.");
+      moveWindow(item, to);
     }
   });
   node.addEventListener("pointercancel", () => {
@@ -603,10 +732,16 @@ function bindMovement(node, item, id) {
 function renderObject(item, id) {
   const buddy = id === "companion";
   const entry = catalog[item.kind];
-  const node = button(host, buddy ? "companion-piece" : "piece-" + id, "", () => {
+  const node = button(host, buddy ? "companion-piece" : "piece-" + id, "", event => {
     if (pending) return;
-    selectRoomItem(id);
-    change(itemName(item) + " 선택");
+    const pick = pickObject(event, id);
+    if (selected !== pick && finishEditFirst()) return;
+    selectRoomItem(pick);
+    draw();
+    const target = byId(pick === "companion" ? "companion-piece" : "piece-" + pick);
+    target.focus({ preventScroll: true });
+    const hint = host.querySelector(".is-behind") ? ", 윤곽을 누르면 뒤의 가구를 선택합니다." : "";
+    message(itemName(selectedItem()) + " 선택" + hint);
   }, selected === id);
   node.className = "object" + (buddy ? " companion" : item.kind === 8 ? " wall" : "");
   if (onFloor(item) && !isRug(item)) node.classList.add("floor-object");
@@ -644,6 +779,7 @@ function renderObject(item, id) {
 function draw() {
   pauseWalk();
   const focused = document.activeElement?.id;
+  showWindowRepair();
   host.replaceChildren();
   renderObject(state.companion, "companion");
   state.items.forEach(renderObject);
@@ -655,6 +791,7 @@ function draw() {
 
   byId("friends").replaceChildren();
   friends.forEach(([, name], index) => button(byId("friends"), "friend-" + index, name, () => {
+    if (finishEditFirst()) return;
     pending = null;
     state.friend = index;
     selectRoomItem("companion");
@@ -678,6 +815,15 @@ function draw() {
   edit.replaceChildren();
   edit.hidden = !item || item.kind === undefined || Boolean(pending);
   if (!edit.hidden) {
+    const objects = furnitureLayers();
+    const active = byId("piece-" + selected);
+    for (const layer of objects) {
+      if (layer.node === active) {
+        active.classList.toggle("is-obscured", Boolean(coveringPiece(layer, objects)));
+      } else if (layer.node.id !== "companion-piece" && coveringPiece(layer, objects) === active) {
+        layer.node.classList.add("is-behind");
+      }
+    }
     button(edit, "cancel-edit", "취소", cancelEdit);
     button(edit, "flip", "회전", () => {
       const rotated = rotateItem(item);
@@ -713,7 +859,7 @@ function draw() {
     preview.addEventListener("load", () => {
       if (preview.isConnected && pending) positionActions(placementActions, preview);
     });
-    updatePlacement(pending.cell);
+    updatePlacement(pending.outside ? null : pending.cell);
   } else {
     drawGrid();
   }
@@ -734,8 +880,7 @@ host.addEventListener("click", event => {
     const point = pendingTouchPoint ?? pointerPoint(event);
     pendingTouchPoint = undefined;
     const cell = onFloor(pending) ? cellAt(point.x, point.y) : wallPosition(point.x / grid.width * 100, point.y / grid.height * 100);
-    if (!onFloor(pending) || footprintFits(pending, cell)) updatePlacement(cell);
-    else message("8×8 격자 안에 놓아 주세요.");
+    updatePlacement(cell);
     return;
   }
   if (event.target !== host) return;
@@ -745,8 +890,7 @@ host.addEventListener("click", event => {
   if (onFloor(item)) {
     moveTo(item, cellAt(point.x, point.y));
   } else {
-    Object.assign(item, wallPosition(point.x / grid.width * 100, point.y / grid.height * 100));
-    change("창문을 옮겼습니다.");
+    moveWindow(item, wallPosition(point.x / grid.width * 100, point.y / grid.height * 100));
   }
 });
 byId("placement-confirm").addEventListener("click", () => confirmPlacement());
@@ -832,7 +976,7 @@ button(byId("session"), "cancel", "취소", () => {
 });
 button(byId("session"), "save", "저장", () => {
   if (pending) return message("소품을 놓거나 배치를 취소하세요.");
-  if (storing) return message("확인을 눌러 수납을 마쳐 주세요.");
+  if (finishEditFirst()) return;
   try {
     localStorage.setItem(storageKey + layoutVersion, JSON.stringify(state));
     saved = structuredClone(state);

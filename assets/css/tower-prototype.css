@@ -198,8 +198,15 @@
 .tower-effect:hover { border-bottom-color: var(--tower-gold); }
 
 .tower-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem 1rem; }
-.tower-actions__message { color: var(--tower-muted); font-size: var(--fs-tag); }
-.tower-actions__buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tower-actions__message { color: var(--tower-muted); font-size: var(--fs-tag); word-break: keep-all; }
+.tower-actions__buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: 100%; }
+.tower-actions__buttons button { flex: 1 1 auto; word-break: keep-all; }
+.tower-actions__buttons small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: var(--fs-tag);
+  font-weight: 530;
+}
 .tower-button {
   min-height: 2.75rem;
   padding: 0.45rem 0.8rem;
@@ -308,7 +315,7 @@
     background-position: center, center, 59% 50%;
   }
   .tower-actions__buttons { width: 100%; }
-  .tower-actions__buttons button { flex: 1 0 auto; }
+  .tower-actions__buttons button { padding-inline: 0.55rem; }
 }
 
 @media (max-width: 34rem) {

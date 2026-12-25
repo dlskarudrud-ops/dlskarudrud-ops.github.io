@@ -21,10 +21,8 @@ python scripts/build_project_detail_pdfs.py
 python scripts/generate_practical_portfolio_pdf.py pdf
 ```
 
-홈의 전체 자료 ZIP은 화이트모드 PDF와 편집 가능한 화이트모드 PPTX를 담습니다.
-연출 슬라이드를 갱신할 때는 `node scripts/build_character_presentation.mjs --theme light`로
-화이트모드 PPTX를 만들고, 문서 갱신을 마친 뒤 `python scripts/build_portfolio_zip.py`로
-다운로드 파일을 다시 만듭니다.
+문서 갱신을 마친 뒤 `python scripts/build_portfolio_zip.py`로 홈의 전체 자료 ZIP을 다시 만듭니다.
+ZIP에는 화이트모드 PDF 10개만 담습니다. 환영검 GIF는 캐릭터 연출 웹 문서에서 재생합니다.
 
 ## 구조
 
@@ -75,7 +73,7 @@ web/
 
 ## 문서 연결 방식
 
-각 문서 행을 선택하면 웹에서 읽을 수 있습니다. 화이트모드 PDF와 PPTX는 홈의 전체 자료 ZIP에서 받습니다.
+각 문서 행을 선택하면 웹에서 읽을 수 있습니다. 화이트모드 PDF는 홈의 전체 자료 ZIP에서 받습니다.
 
 | 문서 | 웹 버전 | 원본 PDF |
 | --- | --- | --- |

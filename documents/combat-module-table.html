@@ -109,7 +109,7 @@
             <li class="flow__step"><b class="flow__title">발동 판정</b><span class="flow__text">설정된 확률 방식을 적용.</span></li>
             <li class="flow__step"><b class="flow__title">기능 실행</b><span class="flow__text">계산 전용 또는 연출 포함 처리로 결과 반영.</span></li>
           </ol>
-          <blockquote class="callout"><strong>처리 기준:</strong> 각 전투 상태의 기본 처리가 끝난 뒤 효과를 호출한다.</blockquote>
+          <blockquote class="callout"><strong>회복 대상 선정 예시</strong><br>내 턴이 시작되면 출혈 상태인 아군 중 남은 HP 비율이 가장 낮은 한 명을 고른다. 선택한 아군의 최대 HP를 기준으로 15%를 회복한다.</blockquote>
         </div>
       </section>
 
@@ -133,6 +133,7 @@
         <div class="doc-block__body">
           <h3 class="h3">테스트 케이스(QA)</h3>
           <ul class="facts">
+            <li>남은 HP가 10%인 A는 출혈이 없고 20%인 B는 출혈 상태라면 B만 회복한다. 출혈 상태인 아군이 없으면 회복하지 않는다.</li>
             <li>실행 기능마다 기능 인수의 의미와 자료형이 달라 입력 검사가 필요하다.</li>
             <li>문자열 안에 추가 값을 넣는 형식은 빈 값, 구분자, 잘못된 열거값 처리가 필요하다.</li>
             <li>명칭 변경 기록과 본문 명칭이 실제 열거값과 일치하는지 대조한다.</li>

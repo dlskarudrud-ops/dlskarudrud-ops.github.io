@@ -11,6 +11,65 @@
   background: var(--bg-primary);
 }
 
+@media screen {
+  .combat-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 54%);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .combat-intro .page-hero__lede {
+    word-break: keep-all;
+  }
+
+  .combat-preview {
+    width: 100%;
+    max-width: 42rem;
+    justify-self: end;
+  }
+
+  .combat-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    background: #101322;
+  }
+
+  .combat-preview figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    color: var(--text-secondary);
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+
+  .combat-preview button {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 2rem;
+    color: var(--text-primary);
+    font: inherit;
+  }
+
+  .combat-preview button:hover,
+  .combat-preview button:focus-visible {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .combat-intro { grid-template-columns: 1fr; gap: 1.5rem; }
+  .combat-preview { justify-self: center; }
+  .combat-intro .page-hero__lede { max-width: none; }
+}
+
 .combat-slide-scroll {
   overflow-x: auto;
   padding: 0.25rem 0 1rem;

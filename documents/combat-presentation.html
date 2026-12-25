@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
 <link rel="stylesheet" href="../assets/css/project.css?v=16">
-<link rel="stylesheet" href="../assets/css/combat-presentation.css?v=13">
+<link rel="stylesheet" href="../assets/css/combat-presentation.css?v=14">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 <script>
   (function () {
@@ -61,9 +61,24 @@
 <main id="main">
   <section class="page-hero">
     <div class="shell">
-      <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../index.html#practical">실무 포트폴리오</a><span aria-hidden="true">/</span><span aria-current="page">캐릭터 연출</span></nav>
-      <h1 class="page-hero__title">캐릭터 연출</h1>
-      <p class="page-hero__lede">이기어검 제자리 공격, 대기, 자신의 턴, 사망과 스턴, 혼란, 수면 상태의 제작 요구사항을 세 장에 정리했다.</p>
+      <div class="combat-intro">
+        <div>
+          <nav class="page-hero__crumb print-hide" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../index.html#practical">실무 포트폴리오</a><span aria-hidden="true">/</span><span aria-current="page">캐릭터 연출</span></nav>
+          <h1 class="page-hero__title">캐릭터 연출</h1>
+          <p class="page-hero__lede">이기어검 제자리 공격, 대기, 자신의 턴, 사망과 스턴, 혼란, 수면 상태의 제작 요구사항을 세 장에 정리했다.</p>
+        </div>
+        <figure class="combat-preview print-hide">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="../assets/images/combat-presentation-v2/phantom-sword.webp">
+            <img id="phantom-sword" src="../assets/images/combat-presentation-v2/phantom-sword.gif" width="672" height="420"
+                 alt="캐릭터가 제자리에서 환영검 다섯 자루를 생성하고 손을 뻗어 방출한다. 검은 대상에 꽂힌 뒤 1초 후부터 사라진다.">
+          </picture>
+          <figcaption>
+            <span>이기어검, 환영검 방출</span>
+            <button type="button" aria-controls="phantom-sword" hidden>정지</button>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -205,6 +220,22 @@
   <div class="shell shell--narrow"><div class="case-footer"><div class="case-footer__row"><div><p class="case-footer__label">다음 문서</p><p class="case-footer__title">턴 제한 피해 측정 콘텐츠</p></div><a class="arrow-link" href="turn-limit-damage-measure.html">문서 열기</a></div></div></div>
 </main>
 <footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">Content &amp; Systems Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
+<script>
+  (() => {
+    const preview = document.querySelector(".combat-preview");
+    const still = preview.querySelector("source");
+    const button = preview.querySelector("button");
+    const motion = matchMedia(still.media);
+    function setStill(stopped) {
+      still.media = stopped ? "all" : "not all";
+      button.textContent = stopped ? "재생" : "정지";
+    }
+    setStill(motion.matches);
+    button.hidden = false;
+    button.addEventListener("click", () => setStill(still.media !== "all"));
+    motion.addEventListener("change", event => setStill(event.matches));
+  })();
+</script>
 <script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=20" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
 </body>
 </html>

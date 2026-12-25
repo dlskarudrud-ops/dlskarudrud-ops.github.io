@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../assets/css/tokens.css?v=15">
 <link rel="stylesheet" href="../assets/css/global.css?v=16">
 <link rel="stylesheet" href="../assets/css/project.css?v=16">
-<link rel="stylesheet" href="../assets/css/tower-prototype.css?v=4">
+<link rel="stylesheet" href="../assets/css/tower-prototype.css?v=5">
 <link rel="stylesheet" href="../assets/css/print.css?v=15" media="print">
 <script>
   (function () {
@@ -115,7 +115,7 @@
                       <div class="tower-effects__nodes" data-tower-effects></div>
                     </div>
                     <div class="tower-actions">
-                      <p class="tower-actions__message" data-tower-feedback role="status"></p>
+                      <p id="tower-cost" class="tower-actions__message" data-tower-feedback role="status"></p>
                       <div class="tower-actions__buttons">
                         <button type="button" class="tower-button" data-tower-action="repeat">반복 전투</button>
                         <button type="button" class="tower-button tower-button--primary" data-tower-action="progress">다음 층 도전</button>
@@ -160,12 +160,12 @@
       <section class="doc-block" id="progress">
         <div class="doc-block__label"><h2>01 진행 규칙</h2><p>현재 진행 상태에 따라 입장 가능한 층을 제한.</p></div>
         <div class="doc-block__body">
-          <h3 class="h3">진행, 반복 보상, 미션 재도전의 구분</h3>
-          <p class="case-prose">층을 고르면 입장 상태와 보상이 바뀝니다. 다음 층 도전, 반복 전투, 미션 재도전 버튼을 선택한 층에 맞춰 표시합니다.</p>
+          <h3 class="h3">다음 층 도전, 반복 전투, 미션 재도전</h3>
+          <p class="case-prose">입장권을 쓰기 전에 각 버튼에서 받는 보상을 확인할 수 있습니다. 시안에서는 반복 전투로 성장 재료만 받기 때문에 시즌 상한에 도달하면 반복 전투만 막습니다.</p>
           <div class="table-wrap"><table class="spec"><caption>입장 가능한 층</caption><thead><tr><th scope="col">구분</th><th scope="col">대상 층</th><th scope="col">목적</th></tr></thead><tbody>
-            <tr><th scope="row">진행</th><td>다음 미클리어 층</td><td>다음 층을 열고 최초 보상과 반복 보상을 함께 획득.</td></tr>
-            <tr><th scope="row">재도전</th><td>가장 최근에 클리어한 층</td><td>반복 보상 획득.</td></tr>
-            <tr><th scope="row">미션</th><td>이미 클리어한 미션 층</td><td>달성하지 못한 층 목표 재도전.</td></tr>
+            <tr><th scope="row">다음 층 도전</th><td>다음 미클리어 층</td><td>최초 휘장과 남은 한도 내 성장 재료 획득, 최고 기록 갱신.</td></tr>
+            <tr><th scope="row">반복 전투</th><td>가장 최근에 클리어한 층</td><td>성장 재료만 획득. 미션 달성 단계 유지.</td></tr>
+            <tr><th scope="row">미션 재도전</th><td>클리어한 층의 미완료 미션</td><td>강화 효과 획득. 재료와 최고 기록 유지.</td></tr>
             <tr><th scope="row">입장 불가</th><td>위 조건에 해당하지 않는 일반 클리어 층</td><td>진행 경로와 반복 보상 지점을 제한.</td></tr>
           </tbody></table></div>
           <ul class="facts"><li>전투 진입 시 전용 입장 재화를 사용한다.</li><li>속성과 희귀도를 복수 편성 제한으로 사용할 수 있다.</li><li>특정 층의 클리어 상태를 상품 노출 조건으로 사용할 수 있다.</li></ul>
@@ -179,7 +179,7 @@
           <p class="case-prose">선택한 층의 보상과 이번 시즌에 더 받을 수 있는 성장 재료를 함께 표시합니다. 강화 효과를 누르면 단계별 조건과 현재 적용 중인 효과를 확인할 수 있습니다.</p>
           <div class="table-wrap"><table class="spec"><caption>보상 처리</caption><thead><tr><th scope="col">상황</th><th scope="col">지급</th><th scope="col">추가 처리</th></tr></thead><tbody>
             <tr><th scope="row">다음 층 최초 클리어</th><td>최초 보상 + 반복 보상</td><td>진행 상태와 순위 기록 갱신.</td></tr>
-            <tr><th scope="row">최근 클리어 층 재도전</th><td>반복 보상</td><td>월간 재료 상한 확인.</td></tr>
+            <tr><th scope="row">반복 전투</th><td>반복 보상</td><td>재료 상한 도달 시 비활성화, 입장권 차감 없음.</td></tr>
             <tr><th scope="row">미션 재도전</th><td>달성 단계에 대응하는 효과 한 건</td><td>하위 단계 효과는 중복 적용하지 않음.</td></tr>
             <tr><th scope="row">상한 초과</th><td>남은 수량까지만 지급</td><td>초과분은 지급하지 않음.</td></tr>
           </tbody></table></div>
@@ -209,15 +209,22 @@
         <div class="doc-block__label"><h2>04 월간 초기화</h2><p>진행, 미션, 보상, 순위 상태를 월 단위로 교체.</p></div>
         <div class="doc-block__body">
           <h3 class="h3">초기화 대상과 전투 귀속 시점</h3>
-          <p class="case-prose">시즌이 끝나면 전투 버튼을 닫고 타워 재입장을 표시합니다. 재입장하면 이전 시즌 보상을 받은 뒤 새 시즌이 시작됩니다.</p>
+          <p class="case-prose">시즌이 끝나면 전투 버튼 대신 타워 재입장을 표시합니다. 시안의 시즌 종료 화면은 이전 시즌 순위가 확정되고 보상 지급을 기다리는 상태입니다.</p>
           <ul class="facts">
             <li>층 진행과 클리어 기록을 초기화한다.</li>
             <li>스테이지 보상으로 획득한 전용 재료 수량을 초기화한다.</li>
             <li>미션 보상 상태, 관련 구매 기록, 순위 상태를 초기화한다.</li>
-            <li>이전 시즌 순위를 기준으로 보상을 정하고, 다음 타워 화면 진입 시 지급한다.</li>
+            <li>이전 시즌 순위가 확정되면 다음 타워 화면 진입 시 보상을 지급한다.</li>
             <li>초기화 전에 시작한 전투를 이후에 끝내도 시작 시점의 시즌으로 정산한다.</li>
           </ul>
           <blockquote class="callout">화면 진입 시 지급하는 이전 시즌 보상은 미접속, 재접속, 중복 요청을 구분하는 지급 상태가 필요하다.</blockquote>
+          <h3 class="h3">시즌 종료 직후 순위가 바뀌는 경우, QA 제안</h3>
+          <p class="case-prose">시즌 종료 전에 입장한 전투만 이전 시즌의 결과 접수 마감까지 반영합니다. 마감 시각은 운영 설정값으로 두고, 마감 이후 도착한 결과는 확정 순위에서 제외합니다.</p>
+          <div class="table-wrap"><table class="spec"><caption>10위와 11위의 순위가 바뀌는 예시</caption><thead><tr><th scope="col">시점</th><th scope="col">상황</th><th scope="col">기대 결과</th></tr></thead><tbody>
+            <tr><th scope="row">마감 전</th><td>잠정 10위인 A가 재입장한다.</td><td>이전 시즌 순위 정산 중으로 표시하고 지급을 보류한다.</td></tr>
+            <tr><th scope="row">마감 직전</th><td>B가 이전 시즌에 시작한 전투를 끝내고 A를 추월한다.</td><td>B의 기록을 반영하고 마감 시 B를 10위, A를 11위로 확정한다.</td></tr>
+            <tr><th scope="row">확정 후</th><td>두 유저가 타워에 다시 입장한다.</td><td>B는 휘장 150개와 메달 15개, A는 휘장 100개와 메달 10개를 받는다. 같은 시즌에 다시 입장해도 중복 지급하지 않는다.</td></tr>
+          </tbody></table></div>
         </div>
       </section>
 
@@ -239,17 +246,25 @@
         <div class="doc-block__label"><h2>06 테스트 케이스(QA)</h2><p>검증 조건과 추가 확인 사항.</p></div>
         <div class="doc-block__body">
           <h3 class="h3 tower-anchor" id="material-cap-check">재료 상한에서 전투 보상 확인</h3>
-          <p>시즌 성장 재료는 남은 한도만큼 지급합니다. 최초 클리어 보상인 휘장은 따로 지급합니다.</p>
+          <p>시안에서는 전투당 입장권 1장을 사용합니다. 재료를 모두 받았다면 반복 전투는 막고, 다음 층 도전과 미션 재도전은 열어 둡니다.</p>
           <div class="table-wrap">
             <table class="spec">
               <thead><tr><th scope="col">순서</th><th scope="col">조작</th><th scope="col">확인 결과</th></tr></thead>
               <tbody>
                 <tr><th scope="row">시작 상태</th><td>검증 시나리오에서 재료 상한 직전을 선택합니다.</td><td>재료 97/100, 최고 기록 15층</td></tr>
                 <tr><th scope="row">반복 전투</th><td>15층 반복 전투를 누릅니다.</td><td>성장 재료 3개 지급, 재료 100/100</td></tr>
-                <tr><th scope="row">최초 클리어</th><td>결과를 닫고 16층 도전을 누릅니다.</td><td>최초 보상 휘장 20개, 성장 재료 0개</td></tr>
+                <tr><th scope="row">상한 도달</th><td>결과를 닫고 15층 반복 전투를 확인합니다.</td><td>반복 전투 비활성화, 입장권 5장 유지</td></tr>
+                <tr><th scope="row">최초 클리어</th><td>16층 도전을 누릅니다.</td><td>최초 보상 휘장 20개, 성장 재료 0개</td></tr>
               </tbody>
             </table>
           </div>
+          <h3 class="h3">20층에서 입장권이 1장 남았을 때</h3>
+          <p>기본 진행에서 16층부터 20층까지 클리어하면 재료는 100/100, 20층 미션은 미완료 상태입니다. 같은 조건에서 세 버튼을 각각 확인합니다.</p>
+          <div class="table-wrap"><table class="spec"><caption>마지막 입장권 사용 예시</caption><thead><tr><th scope="col">선택</th><th scope="col">남은 입장권</th><th scope="col">결과</th></tr></thead><tbody>
+            <tr><th scope="row">20층 반복 전투</th><td>1장</td><td>재료 상한 도달로 입장 불가, 미션 미완료.</td></tr>
+            <tr><th scope="row">21층 도전</th><td>0장</td><td>최초 휘장 20개, 재료 0개. 최고 기록 21층, 20층 미션 미완료.</td></tr>
+            <tr><th scope="row">미션 재도전</th><td>0장</td><td>공격력 2단계(+8%) 적용. 최고 기록 20층 유지.</td></tr>
+          </tbody></table></div>
           <h3 class="h3">진행 연결과 전투 결과 확인</h3>
           <div class="table-wrap"><table class="spec"><caption>결과 검사</caption><thead><tr><th scope="col">항목</th><th scope="col">처리</th><th scope="col">추가 확인</th></tr></thead><tbody>
             <tr><th scope="row">층 건너뛰기</th><td>선행 층과 다음 층의 연결 관계를 서버에서 확인.</td><td>동시 완료 요청의 순서 처리.</td></tr>
@@ -291,6 +306,6 @@
 </main>
 <footer class="footer"><div class="shell"><div class="footer__inner"><div><div class="footer__name">이남경</div><div class="footer__role">Content &amp; Systems Designer</div></div><div class="footer__links"><a href="mailto:dlskarudrud@gmail.com">dlskarudrud@gmail.com</a><a href="tel:+821063897045">010-6389-7045</a><a href="../index.html">포트폴리오 홈</a></div></div><div class="footer__colophon"><span>© <span data-year>2026</span> 이남경. All rights reserved.</span><span>Built with HTML, CSS, JavaScript, WebGL</span></div></div></footer>
 <script src="../assets/js/theme.js?v=15" defer></script><script src="../assets/js/main.js?v=17" defer></script><script src="../assets/js/motion.js?v=15" defer></script>
-<script src="../assets/js/tower-ui.js?v=3" defer></script>
+<script src="../assets/js/tower-ui.js?v=4" defer></script>
 </body>
 </html>

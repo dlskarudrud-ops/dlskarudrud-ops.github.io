@@ -28,6 +28,7 @@ const roomEnvironment = (() => {
   const frameWidth = 176;
   const frameHeight = 138;
   const frameClearance = 12;
+  const frameStep = { x: frameWidth + 6, y: frameHeight + 8 };
   const windows = new Map();
   const lists = {
     wall: document.getElementById("wall-colors"),
@@ -107,7 +108,14 @@ const roomEnvironment = (() => {
     rect(handle + 1, rail + 10, 3, 9, "#f0cb85");
     rect(-1, frameHeight - 4, frameWidth + 2, 4, "#a97353");
 
-    const result = { src: sprite.toDataURL(), width: sprite.width, height: sprite.height };
+    const result = {
+      src: sprite.toDataURL(), width: sprite.width, height: sprite.height,
+      covers(u, v) {
+        const x = (u - .5) * sprite.width;
+        const y = (v - .5) * sprite.height - x * wallSlope;
+        return Math.abs(x) <= frameWidth / 2 && Math.abs(y) <= frameHeight / 2;
+      }
+    };
     windows.set(handedness, result);
     return result;
   }
@@ -128,6 +136,47 @@ const roomEnvironment = (() => {
     const destination = windowPosition(x + dx, y);
     const projectedShift = (destination.x - x) * canvas.width / canvas.height * wallSlope;
     return windowPosition(destination.x, y + dy + projectedShift);
+  }
+
+  // Compare frames in wall space. The slant of the wall is not part of the glass height.
+  function wallPoint(cell) {
+    const point = windowPosition(cell.x, cell.y);
+    const x = point.x * canvas.width / 100;
+    return { x, y: point.y * canvas.height / 100 - wallSlope * x };
+  }
+
+  function windowFits(cell, others) {
+    const p = wallPoint(cell);
+    return others.every(other => {
+      const q = wallPoint(other);
+      return Math.abs(p.x - q.x) >= frameStep.x - .001 ||
+        Math.abs(p.y - q.y) >= frameStep.y - .001;
+    });
+  }
+
+  function freeWindow(others) {
+    // 위쪽부터 채워 두 번째 창문을 놓을 높이를 남긴다.
+    const start = windowPosition(38, 0);
+    if (windowFits(start, others)) return start;
+    const origin = wallPoint(start);
+    const occupied = others.map(wallPoint);
+    const xs = [origin.x, 0, canvas.width];
+    const ys = [origin.y, 0, canvas.height];
+    for (const p of occupied) {
+      xs.push(p.x - frameStep.x, p.x + frameStep.x);
+      ys.push(p.y - frameStep.y, p.y + frameStep.y);
+    }
+    let best = null, distance = Infinity;
+    for (const x of xs) for (const y of ys) {
+      const cell = windowPosition(x * 100 / canvas.width, (y + wallSlope * x) * 100 / canvas.height);
+      const point = wallPoint(cell);
+      const d = Math.hypot(point.x - origin.x, point.y - origin.y);
+      if (d < distance && windowFits(cell, others)) {
+        best = cell;
+        distance = d;
+      }
+    }
+    return best;
   }
 
   function floorPoint(row, col) {
@@ -178,5 +227,5 @@ const roomEnvironment = (() => {
     if (values.floor) floor(palettes.floor[values.floor].color);
   }
 
-  return { defaults, isValid, draw, windowPosition, windowSprite, shiftWindow };
+  return { defaults, isValid, draw, windowPosition, windowSprite, shiftWindow, windowFits, freeWindow };
 })();

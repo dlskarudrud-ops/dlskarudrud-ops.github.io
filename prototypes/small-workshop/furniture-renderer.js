@@ -176,7 +176,20 @@ const furnitureRenderer = (() => {
       rasterize(a, c, d, color, frame);
     }
     context.putImageData(image, 0, 0);
-    const result = { src: canvas.toDataURL(), width, height, anchorX: -left, anchorY: -top };
+    // Keep a compact silhouette for picking through clear corners of the sprite.
+    const mask = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const pixel = (y * pixelScale * canvas.width + x * pixelScale) * 4;
+        mask[y * width + x] = image.data[pixel + 3];
+      }
+    }
+    const result = {
+      src: canvas.toDataURL(), width, height, anchorX: -left, anchorY: -top,
+      covers(u, v) {
+        return u >= 0 && u < 1 && v >= 0 && v < 1 && mask[Math.floor(v * height) * width + Math.floor(u * width)] > 0;
+      }
+    };
     cache.set(key, result);
     return result;
   }

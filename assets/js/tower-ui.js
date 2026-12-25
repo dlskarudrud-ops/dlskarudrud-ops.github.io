@@ -47,7 +47,7 @@
     return {
       highest: 15, selected: 16, center: 15, tickets: 6, material: 68,
       marks: 0, medals: 0, earned: [10], ended: false, days: 8,
-      rankPayment: "none", message: "", scenario, ...scenarios[scenario]
+      rankPayment: "none", scenario, ...scenarios[scenario]
     };
   }
 
@@ -72,7 +72,7 @@
   }
 
   function grantableMaterial() {
-    return Math.min(REPEAT_MATERIAL, MATERIAL_CAP - state.material);
+    return Math.max(0, Math.min(REPEAT_MATERIAL, MATERIAL_CAP - state.material));
   }
 
   function floorDescription(floor) {
@@ -84,20 +84,40 @@
       return "최초 보상 휘장 " + FIRST_MARKS + "개, 반복 보상 성장 재료 " + grantableMaterial() + "개";
     }
     if (floor > state.highest) return (floor - 1) + "층을 먼저 클리어하세요.";
-    if (pendingMission(floor)) return "미완료 미션이 있습니다. 재도전하면 강화 효과를 획득합니다.";
-    if (floor === state.highest) return "반복 전투에서 성장 재료 " + grantableMaterial() + "개를 획득합니다.";
+    if (pendingMission(floor)) return "강화 효과는 미션 재도전으로만 획득합니다.";
+    if (floor === state.highest) return grantableMaterial() ?
+      "반복 전투에서 성장 재료 " + grantableMaterial() + "개를 획득합니다." : "시즌 성장 재료를 모두 획득해 반복 전투를 할 수 없습니다.";
     return "반복 전투는 가장 최근에 클리어한 층에서 진행할 수 있습니다.";
   }
 
   function battleAllowed(action) {
     if (battleBlock()) return false;
     if (action === "repeat") {
-      return state.highest > 0 && (state.selected === state.highest || state.selected === state.highest + 1);
+      return state.highest > 0 && grantableMaterial() > 0 &&
+        (state.selected === state.highest || state.selected === state.highest + 1);
     }
     if (action === "progress") {
       return state.highest < MAX_FLOOR && (state.selected === state.highest || state.selected === state.highest + 1);
     }
     return action === "mission" && pendingMission(state.selected);
+  }
+
+  function battlePreview(action) {
+    const materials = grantableMaterial();
+    const current = state.selected === state.highest || state.selected === state.highest + 1;
+    if (action === "mission") {
+      const effect = EFFECTS.find(item => item.floor === state.selected);
+      return ["미션 재도전", "공격력 +" + effect.bonus + "%"];
+    }
+    if (action === "repeat") {
+      if (!state.highest) return ["반복 전투", "첫 클리어 필요"];
+      const title = state.highest + "층 반복 전투";
+      if (!current) return [title, "최근 층 선택"];
+      return [title, materials ? "재료 " + materials + "개" : "재료 상한 도달"];
+    }
+    if (state.highest >= MAX_FLOOR) return ["최상층 클리어", "진행 완료"];
+    if (!current) return ["다음 층 도전", "도전할 층 선택"];
+    return [(state.highest + 1) + "층 도전", "휘장 " + FIRST_MARKS + "개, 재료 " + materials + "개"];
   }
 
   function renderFloors() {
@@ -147,20 +167,19 @@
         continue;
       }
       button.hidden = state.ended || (action === "mission" && !pendingMission(state.selected));
+      if (button.hidden) continue;
       button.disabled = !battleAllowed(action);
-      if (action === "repeat") {
-        button.textContent = state.highest && battleAllowed(action) ? state.highest + "층 반복 전투" : "반복 전투";
-      }
-      if (action === "progress") {
-        button.textContent = state.highest >= MAX_FLOOR ? "최상층 클리어" :
-          battleAllowed(action) ? (state.highest + 1) + "층 도전" : "다음 층 도전";
-      }
+      const [title, detail] = battlePreview(action);
+      const hint = document.createElement("small");
+      hint.textContent = detail;
+      button.replaceChildren(title, hint);
+      button.setAttribute("aria-describedby", "tower-cost");
     }
 
     const prompt = state.ended ? "재입장하면 이전 시즌 랭킹 보상을 지급합니다." :
-      state.tickets === 0 ? "입장권이 부족합니다. 전투에 1장이 필요합니다." :
-      state.highest && remaining === 0 ? "반복 보상 성장 재료는 0개입니다." : "전투 입장권 1장 소모";
-    set("feedback", state.message || prompt);
+      state.tickets === 0 ? "입장권 부족, 전투당 1장 필요" :
+      state.tickets === 1 ? "마지막 입장권, 전투당 1장 소모" : "전투당 입장권 1장 소모";
+    set("feedback", prompt);
     caseSelect.value = state.scenario;
     get("undo").disabled = previous === null;
   }
@@ -170,7 +189,6 @@
     if (Math.abs(floor - state.center) > 2) {
       state.center = Math.min(MAX_FLOOR - 2, Math.max(3, floor));
     }
-    state.message = "";
   }
 
   function effectPopup(floor, from) {
@@ -227,7 +245,6 @@
     const medals = state.medals + priorReward.medals;
     const scenario = state.scenario;
     state = { ...startingState("paid"), marks, medals, scenario };
-    state.message = "새 시즌이 시작되었습니다. 이전 시즌 보상을 지급했습니다.";
     render();
     openResult("이전 시즌 보상", [["휘장", "+" + priorReward.marks + "개"], ["메달", "+" + priorReward.medals + "개"]],
       "이전 시즌 42위 보상을 지급했습니다. 새 시즌의 1층에 도전할 수 있습니다.", from);
@@ -242,7 +259,6 @@
     if (action === "mission") {
       const effect = EFFECTS.find(item => item.floor === floor);
       state.earned = [...state.earned, floor];
-      state.message = floor + "층 미션 완료, 강화 효과 획득";
       render();
       openResult(floor + "층 미션 완료", [["강화 효과", "공격력 +" + effect.bonus + "%"]],
         "획득한 효과 중 가장 높은 단계가 적용됩니다.", from);
@@ -257,7 +273,6 @@
       state.marks += FIRST_MARKS;
       rewards.unshift(["최초 보상 휘장", "+" + FIRST_MARKS + "개"]);
     }
-    state.message = floor + "층 클리어, 성장 재료 " + material + "개 획득";
     render();
     const note = material < REPEAT_MATERIAL ? "성장 재료는 남은 시즌 한도만큼 지급했습니다." :
       action === "progress" && pendingMission(floor) ? "이 층의 미완료 미션에 다시 도전할 수 있습니다." :

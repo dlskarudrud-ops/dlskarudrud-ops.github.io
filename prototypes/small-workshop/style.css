@@ -64,7 +64,8 @@ button {
 }
 button:hover:enabled { color: var(--text-primary); background: var(--surface-tint); }
 button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-button[aria-pressed="true"], #save { color: var(--accent); border-color: var(--accent-line); }
+button[aria-pressed="true"], #save, #separate-windows { color: var(--accent); border-color: var(--accent-line); }
+#separate-windows { margin-inline-start: auto; word-break: keep-all; }
 button:disabled { opacity: 0.52; cursor: default; }
 .decorate {
   position: absolute;
@@ -213,10 +214,16 @@ button:disabled { opacity: 0.52; cursor: default; }
   transform: translate(-50%, -50%);
 }
 .object img { display: block; width: 100%; pointer-events: none; }
-#placement-preview { cursor: grab; }
+#placement-preview { cursor: grab; z-index: 24 !important; }
 #placement-preview:active { cursor: grabbing; }
 .floor-object { transform: translate(-50%, -100%); }
 .object[aria-pressed="true"] { filter: drop-shadow(0 0 2px #73521c); }
+.object.is-behind, .object.is-obscured {
+  filter: drop-shadow(1.5px 0 #fff4cb) drop-shadow(-1.5px 0 #fff4cb)
+          drop-shadow(0 1.5px #fff4cb) drop-shadow(0 -1.5px #fff4cb) drop-shadow(0 1px 2px #562f10);
+}
+.object.is-behind { z-index: 21 !important; opacity: .56; }
+.object.is-obscured { z-index: 22 !important; }
 .object--stored { opacity: .38; }
 .wall { pointer-events: none; }
 .companion {
